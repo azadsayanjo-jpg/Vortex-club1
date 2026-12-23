@@ -2365,8 +2365,11 @@
       </div>
       <div class="modal-body">
         <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">
-          هر عضوی که حداقل یک‌بار ربات را <b>Start</b> کرده باشد اینجا نمایش داده می‌شود تا با یک کلیک آیدی عددی او ثبت شود.
+          لیست اعضای اخیر ربات (بدون نیاز به خاموش کردن وب‌هوک) از طریق <b>Firebase</b> خوانده می‌شود. با یک کلیک، آیدی عددی و مشخصات عضو جایگذاری می‌شود.
         </p>
+        <div class="form-group" style="margin-bottom:10px;">
+          <input id="botUpdatesSearch" class="input input-sm" type="text" placeholder="جستجوی نام، آیدی تلگرام یا Chat ID..." oninput="window.TelegramBotEngine.filterBotUpdates()" />
+        </div>
         <div id="botUpdatesBody"></div>
       </div>
       <div class="modal-footer">
@@ -3109,7 +3112,7 @@
 
       // Optional: You can paste your Firebase RTDB URL right here to hardcode it into index.html
       const DEFAULT_FIREBASE_CFG = {
-        dbUrl: '',
+        dbUrl: 'https://vortex-e4751-default-rtdb.firebaseio.com',
         nodePath: 'vortex_club_v4',
         authSecret: '',
         enabled: true
@@ -3163,7 +3166,7 @@
           if (raw) stored = JSON.parse(raw);
         } catch {}
         cfg = {
-          dbUrl: normalizeDbUrl((stored && stored.dbUrl !== undefined) ? stored.dbUrl : DEFAULT_FIREBASE_CFG.dbUrl),
+          dbUrl: normalizeDbUrl((stored && stored.dbUrl) ? stored.dbUrl : DEFAULT_FIREBASE_CFG.dbUrl),
           nodePath: normalizeNodePath((stored && stored.nodePath) ? stored.nodePath : DEFAULT_FIREBASE_CFG.nodePath),
           authSecret: String((stored && stored.authSecret !== undefined) ? stored.authSecret : DEFAULT_FIREBASE_CFG.authSecret).trim(),
           enabled: stored && stored.enabled !== undefined ? Boolean(stored.enabled) : Boolean(DEFAULT_FIREBASE_CFG.enabled)
@@ -3753,11 +3756,45 @@
         });
       }
 
+      function getConfig() {
+        return { ...loadConfig() };
+      }
+
+      async function fetchBotUsers() {
+        const c = loadConfig();
+        const base = normalizeDbUrl(c.dbUrl);
+        if (!base) {
+          return { ok: false, configured: false, error: 'آدرس Firebase در پنل تنظیم نشده است.' };
+        }
+        const node = normalizeNodePath(c.nodePath);
+        const authQ = c.authSecret ? `?auth=${encodeURIComponent(c.authSecret)}` : '';
+        const url = `${base}/${node}_bot_users.json${authQ}`;
+        const res = await fbFetch(url, { method: 'GET' });
+        if (!res.ok) {
+          return { ok: false, configured: true, error: res.error };
+        }
+        const raw = res.data || {};
+        const users = Object.values(raw)
+          .filter(u => u && u.id)
+          .map(u => ({
+            id: String(u.id),
+            name: String(u.name || 'عضو تلگرام'),
+            username: u.username ? (String(u.username).startsWith('@') ? String(u.username) : `@${u.username}`) : '',
+            phone: u.phone ? String(u.phone) : '',
+            lastAction: u.lastAction ? String(u.lastAction) : '',
+            lastSeen: Number(u.lastSeen) || 0
+          }))
+          .sort((a, b) => b.lastSeen - a.lastSeen)
+          .slice(0, 100);
+        return { ok: true, configured: true, users };
+      }
+
       return {
         init, connect, schedulePush, pushNow, pullNow,
         saveAndConnect, testConnection, forcePush, forcePull,
         copyQuickConnectLink, toggleAuthVisibility, populateSettingsForm,
-        openSettingsCard, flushPendingUiRefresh, getDeviceId
+        openSettingsCard, flushPendingUiRefresh, getDeviceId,
+        getConfig, fetchBotUsers
       };
     })();
 
@@ -7197,21 +7234,141 @@
         }
       }
 
+      let updatesSourceLabel = '';
+
       function openBotUpdatesModal(targetInputId = null) {
         updatesTargetInputId = targetInputId;
+        const sInp = document.getElementById('botUpdatesSearch');
+        if (sInp) sInp.value = '';
         window.UIRenderer.openModal('botUpdatesModal');
         refreshBotUpdates();
+      }
+
+      function renderBotUpdatesList() {
+        const body = document.getElementById('botUpdatesBody');
+        if (!body) return;
+        const q = (document.getElementById('botUpdatesSearch')?.value || '').trim().toLowerCase();
+        const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+        const sourceBanner = updatesSourceLabel
+          ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px;font-size:11px;color:var(--emerald);background:var(--emerald-bg);border:1px solid rgba(25,184,122,0.3);border-radius:9px;padding:6px 10px;">
+               <span>${updatesSourceLabel}</span>
+               <span>${window.MathEngine.toFa(cachedUpdatesUsers.length)} عضو</span>
+             </div>`
+          : '';
+
+        if (!cachedUpdatesUsers.length) {
+          body.innerHTML = sourceBanner + '<div class="empty-state">هنوز هیچ عضوی در لیست ثبت نشده است.<br/><span style="font-size:11.5px;color:var(--text-dim);">به محض اینکه کاربری ربات را Start کند یا پیامی بفرستد، اینجا ظاهر می‌شود.</span></div>';
+          return;
+        }
+
+        const filtered = cachedUpdatesUsers.filter(u =>
+          !q || `${u.name} ${u.username} ${u.id} ${u.phone || ''}`.toLowerCase().includes(q)
+        );
+        if (!filtered.length) {
+          body.innerHTML = sourceBanner + '<div class="empty-state">موردی مطابق با جستجوی شما یافت نشد.</div>';
+          return;
+        }
+
+        body.innerHTML = sourceBanner + filtered.map(u => {
+          const seenTxt = u.lastSeen ? window.MathEngine.formatDateFa(u.lastSeen) : '';
+          const metaParts = [u.lastAction, seenTxt].filter(Boolean).join(' • ');
+          return `
+            <div class="bot-update-row">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:800;font-size:13px;word-break:break-word;">${esc(u.name)} ${u.username ? `<span style="color:var(--vortex-light);font-size:11.5px;direction:ltr;display:inline-block;">${esc(u.username)}</span>` : ''}</div>
+                <div style="font-size:11.5px;color:var(--gold-light);direction:ltr;text-align:right;">Chat ID: <b>${esc(u.id)}</b></div>
+                ${metaParts ? `<div style="font-size:10.5px;color:var(--text-dim);margin-top:2px;">${esc(metaParts)}</div>` : ''}
+              </div>
+              <button type="button" class="btn btn-emerald btn-sm" onclick="window.TelegramBotEngine.pickChatId('${esc(u.id)}')">${updatesTargetInputId ? '✅ انتخاب' : '📋 کپی'}</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function filterBotUpdates() {
+        renderBotUpdatesList();
+      }
+
+      async function fetchUsersFromWorkerEndpoint(cfg) {
+        const base = normalizeBaseUrl(cfg.proxyUrl || '');
+        if (!base || base === 'https://api.telegram.org') return { ok: false, configured: false };
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 9000) : null;
+        try {
+          const url = `${base}/api/bot-users?token=${encodeURIComponent(cfg.token || '')}`;
+          const resp = await fetch(url, ctrl ? { signal: ctrl.signal } : {});
+          const raw = await resp.text();
+          let data = null;
+          try { data = JSON.parse(raw); } catch {}
+          if (resp.ok && data && data.ok && Array.isArray(data.users)) {
+            return { ok: true, configured: true, users: data.users };
+          }
+          return { ok: false, configured: Boolean(data && data.configured), error: data?.error || '' };
+        } catch {
+          return { ok: false, configured: false };
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
       }
 
       async function refreshBotUpdates() {
         const body = document.getElementById('botUpdatesBody');
         if (!body) return;
         const cfg = getConfig();
-        if (!cfg.token) { body.innerHTML = '<div class="alert-box alert-ruby">ابتدا توکن ربات را در تنظیمات ذخیره کنید.</div>'; return; }
-        body.innerHTML = '<div class="alert-box alert-info">⏳ در حال دریافت لیست کاربران اخیر از ربات...</div>';
+        updatesSourceLabel = '';
+        body.innerHTML = '<div class="alert-box alert-info">⏳ در حال دریافت لیست اعضای اخیر از Firebase...</div>';
 
+        // 1) اولویت اول: خواندن مستقیم از Firebase Realtime Database (با حفظ وب‌هوک فعال)
+        if (window.FirebaseSyncEngine && window.FirebaseSyncEngine.fetchBotUsers) {
+          const fbRes = await window.FirebaseSyncEngine.fetchBotUsers();
+          if (fbRes.ok) {
+            cachedUpdatesUsers = fbRes.users || [];
+            updatesSourceLabel = '🔥 متصل به Firebase (وب‌هوک فعال)';
+            renderBotUpdatesList();
+            return;
+          }
+          if (fbRes.configured && fbRes.error) {
+            body.innerHTML = `<div class="alert-box alert-ruby">❌ <b>خطای خواندن از Firebase:</b><br/>${fbRes.error}</div>`;
+            return;
+          }
+        }
+
+        // 2) اولویت دوم: دریافت از مسیر /api/bot-users در کلودفلر ورکر (اگر Firebase فقط در Worker تنظیم شده باشد)
+        if (cfg.proxyUrl) {
+          const wkRes = await fetchUsersFromWorkerEndpoint(cfg);
+          if (wkRes.ok) {
+            cachedUpdatesUsers = wkRes.users || [];
+            updatesSourceLabel = '⚡ دریافت از Worker + Firebase (وب‌هوک فعال)';
+            renderBotUpdatesList();
+            return;
+          }
+        }
+
+        // 3) اولویت سوم: متد getUpdates تلگرام (فقط وقتی وب‌هوک خاموش و Firebase تنظیم نشده باشد)
+        if (!cfg.token) {
+          body.innerHTML = '<div class="alert-box alert-ruby">ابتدا آدرس Firebase یا توکن ربات را در تنظیمات ذخیره کنید.</div>';
+          return;
+        }
         const res = await apiCall('getUpdates', { limit: 50 });
-        if (!res.ok) { body.innerHTML = `<div class="alert-box alert-ruby">❌ ${res.error}</div>`; return; }
+        if (!res.ok) {
+          const isWebhookErr = String(res.rawError || res.error || '').toLowerCase().includes('webhook') || String(res.error || '').includes('وب‌هوک');
+          if (isWebhookErr) {
+            body.innerHTML = `
+              <div class="alert-box alert-vortex" style="line-height:1.8;">
+                <b>🔥 وب‌هوک ربات فعال است — اتصال لیست به Firebase:</b><br/>
+                برای نمایش خودکار لیست اعضای ربات بدون خاموش کردن وب‌هوک:<br/>
+                ۱. آدرس <b>Firebase Realtime Database</b> را در تنظیمات همین پنل ذخیره کنید.<br/>
+                ۲. همان آدرس را در <code>FIREBASE_DB_URL</code> فایل <code>worker.js</code> کلودفلر قرار داده و Deploy کنید.<br/>
+                <div style="margin-top:10px;">
+                  <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.closeModal('botUpdatesModal'); window.FirebaseSyncEngine.openSettingsCard();">🔥 باز کردن تنظیمات Firebase</button>
+                </div>
+              </div>`;
+          } else {
+            body.innerHTML = `<div class="alert-box alert-ruby">❌ ${res.error}</div>`;
+          }
+          return;
+        }
 
         const seen = new Map();
         (res.result || []).forEach(u => {
@@ -7221,34 +7378,36 @@
             seen.set(String(from.id), {
               id: String(from.id),
               name: [from.first_name, from.last_name].filter(Boolean).join(' ') || 'کاربر تلگرام',
-              username: from.username ? `@${from.username}` : ''
+              username: from.username ? `@${from.username}` : '',
+              lastAction: 'پیام تلگرام',
+              lastSeen: (msg?.date ? msg.date * 1000 : 0)
             });
           }
         });
 
         cachedUpdatesUsers = Array.from(seen.values()).reverse();
-        if (!cachedUpdatesUsers.length) {
-          body.innerHTML = '<div class="empty-state">هنوز هیچ کاربری ربات را Start نکرده است.</div>';
-          return;
-        }
-        const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        body.innerHTML = cachedUpdatesUsers.map(u => `
-          <div class="bot-update-row">
-            <div>
-              <div style="font-weight:800;font-size:13px;">${esc(u.name)} ${u.username ? `<span style="color:var(--vortex-light);font-size:11.5px;">${esc(u.username)}</span>` : ''}</div>
-              <div style="font-size:11.5px;color:var(--gold-light);direction:ltr;text-align:right;">Chat ID: <b>${esc(u.id)}</b></div>
-            </div>
-            <button type="button" class="btn btn-emerald btn-sm" onclick="window.TelegramBotEngine.pickChatId('${esc(u.id)}')">${updatesTargetInputId ? '✅ انتخاب' : '📋 کپی'}</button>
-          </div>
-        `).join('');
+        updatesSourceLabel = '🤖 دریافت مستقیم از تلگرام';
+        renderBotUpdatesList();
       }
 
       function pickChatId(chatId) {
+        const picked = cachedUpdatesUsers.find(u => String(u.id) === String(chatId)) || null;
         if (updatesTargetInputId) {
           const inp = document.getElementById(updatesTargetInputId);
           if (inp) inp.value = chatId;
+
+          // اگر داخل فرم ثبت/ویرایش عضو هستیم و نام یا آیدی تلگرام خالی است، خودکار پر شود!
+          if (updatesTargetInputId === 'cTgChatId' && picked) {
+            const nameInp = document.getElementById('cName');
+            const contactInp = document.getElementById('cContact');
+            if (nameInp && !nameInp.value.trim() && picked.name) nameInp.value = picked.name;
+            if (contactInp && !contactInp.value.trim()) {
+              contactInp.value = picked.username || picked.phone || '';
+            }
+          }
+
           window.UIRenderer.closeModal('botUpdatesModal');
-          window.UIRenderer.toast(`آیدی عددی ${chatId} جایگذاری شد ✅`);
+          window.UIRenderer.toast(picked ? `مشخصات ${picked.name} (${chatId}) جایگذاری شد ✅` : `آیدی عددی ${chatId} جایگذاری شد ✅`);
         } else {
           if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(chatId).catch(() => {});
           window.UIRenderer.toast(`آیدی ${chatId} کپی شد 📋`);
@@ -7283,7 +7442,7 @@
         getConfig, populateBotSettings, saveBotSettings, useDirectMode, resetToLatestBot, toggleTokenVisibility,
         testConnection, sendTestChannelMessage, updateStudioBotBar,
         sendFromStudio, confirmSendPvModal, autoDispatch,
-        openBotUpdatesModal, refreshBotUpdates, pickChatId, renderLogs, clearLogs
+        openBotUpdatesModal, refreshBotUpdates, filterBotUpdates, pickChatId, renderLogs, clearLogs
       };
     })();
 
