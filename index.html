@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>VORTEX CLUB | کلاب وورتکس — نسخه نهایی کلاب (v9)</title>
+  <title>VORTEX CLUB | کلاب وورتکس — نسخه ابری آنلاین (v10 Cloud)</title>
   <link id="vortexFavicon" rel="icon" type="image/jpeg" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1032,6 +1032,42 @@
       cursor: pointer;
     }
     .studio-promo-toggle input { width: 16px; height: 16px; accent-color: var(--vortex); cursor: pointer; }
+    .cloud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 99px;
+      font-size: 10.5px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cloud-pill.online {
+      border-color: rgba(25, 184, 122, 0.48);
+      background-color: var(--emerald-bg);
+      color: var(--emerald);
+    }
+    .cloud-pill.syncing {
+      border-color: rgba(255, 130, 26, 0.5);
+      background-color: var(--vortex-bg);
+      color: var(--vortex-light);
+    }
+    .cloud-pill.error {
+      border-color: rgba(240, 79, 103, 0.5);
+      background-color: var(--ruby-bg);
+      color: var(--ruby);
+    }
+    .cloud-pill .cdot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: currentColor;
+      flex-shrink: 0;
+    }
     .quick-grid-5 {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -1061,7 +1097,10 @@
         <div style="font-size:10px;color:var(--vortex-light);font-weight:700;">@VortexCycle • @VortexClub24_bot</div>
       </div>
     </div>
-    <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openRequestModal()">➕ شروع مرحله</button>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <button type="button" id="mobileCloudStatus" class="cloud-pill" onclick="window.FirebaseSyncEngine.openSettingsCard()" title="وضعیت همگام‌سازی ابری Firebase"><span class="cdot"></span><span>آفلاین</span></button>
+      <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openRequestModal()">➕ شروع</button>
+    </div>
   </header>
 
   <div class="app-shell">
@@ -1071,8 +1110,11 @@
         <img data-vortex-src="club_icon" alt="VORTEX CLUB" class="brand-logo-img" />
         <div>
           <div id="sidebarBrandName" class="brand-title">VORTEX CLUB | کلاب وورتکس</div>
-          <div class="brand-sub">نسخه نهایی کلاب • v9</div>
+          <div class="brand-sub">نسخه ابری آنلاین • v10 Cloud</div>
         </div>
+      </div>
+      <div style="margin:-6px 0 12px;display:flex;justify-content:center;">
+        <button type="button" id="sidebarCloudStatus" class="cloud-pill" style="width:100%;justify-content:center;padding:6px 10px;" onclick="window.FirebaseSyncEngine.openSettingsCard()"><span class="cdot"></span><span>حالت آفلاین (اتصال به Firebase)</span></button>
       </div>
       <nav class="nav-list">
         <button type="button" class="nav-btn active" data-tab="dashboard" onclick="window.UIRenderer.switchTab('dashboard')"><span>📊</span> داشبورد</button>
@@ -1088,7 +1130,7 @@
       <div style="padding-top:14px;border-top:1px solid var(--border);font-size:11px;color:var(--text-dim);text-align:center;">
         <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;">
           <img data-vortex-src="bot_icon" alt="VORTEX BOT" class="bot-logo-img" style="width:26px;height:26px;border-radius:7px;" />
-          <span style="font-weight:800;color:var(--text-muted);">VORTEX CLUB &amp; BOT v9</span>
+          <span style="font-weight:800;color:var(--text-muted);">VORTEX CLUB &amp; BOT v10</span>
         </div>
         <div class="vortex-link-strip">
           <a class="vortex-pill" href="https://t.me/VortexCycle" target="_blank" rel="noopener">@VortexCycle</a>
@@ -1565,6 +1607,70 @@
 
         <div id="archive-sub-settings" class="subtab-pane">
           <div class="cards-grid" style="grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));">
+            <div class="card" id="firebaseSyncCard" style="border-color:rgba(255,130,26,0.42);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                <div>
+                  <h3 style="font-size:15px;font-weight:900;color:var(--gold-light);">🔥 همگام‌سازی ابری لحظه‌ای (Firebase)</h3>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">اتصال آنلاین گوشی، لپ‌تاپ و همه دستگاه‌ها به یک دیتابیس واحد</div>
+                </div>
+                <span id="fbStatusBadge" class="badge badge-ruby">⚪ آفلاین</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">آدرس دیتابیس Firebase Realtime Database *</label>
+                <input id="setFbDbUrl" class="input" type="text" dir="ltr" style="text-align:left;" placeholder="https://your-project-default-rtdb.firebaseio.com" autocomplete="off" />
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">نام مسیر ذخیره (Node Path)</label>
+                  <input id="setFbNodePath" class="input" type="text" dir="ltr" style="text-align:left;" placeholder="vortex_club_v4" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">کلید امنیتی auth (اختیاری)</label>
+                  <div class="input-with-btn">
+                    <input id="setFbAuthSecret" class="input" type="password" dir="ltr" style="text-align:left;" placeholder="خالی در حالت استاندارد" autocomplete="off" />
+                    <button type="button" class="btn btn-ghost btn-sm" onclick="window.FirebaseSyncEngine.toggleAuthVisibility()" title="نمایش/مخفی">👁️</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="bot-check-row">
+                  <span>⚡ همگام‌سازی خودکار و لحظه‌ای روی همه دستگاه‌ها</span>
+                  <input id="setFbAutoSync" type="checkbox" checked />
+                </label>
+              </div>
+
+              <div id="fbLastSyncLbl" style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px;">آخرین همگام‌سازی: هنوز متصل نشده</div>
+              <div id="fbTestResultBox" style="display:none;margin-bottom:10px;"></div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button type="button" id="btnFbSaveConnect" class="btn btn-gold" onclick="window.FirebaseSyncEngine.saveAndConnect()">💾 ذخیره و اتصال به Firebase</button>
+                <div class="footer-row">
+                  <button type="button" id="btnFbTest" class="btn btn-info btn-sm" onclick="window.FirebaseSyncEngine.testConnection()">🔌 تست اتصال</button>
+                  <button type="button" id="btnFbQuickLink" class="btn btn-purple btn-sm" onclick="window.FirebaseSyncEngine.copyQuickConnectLink()">🔗 لینک اتصال سریع</button>
+                </div>
+                <div class="footer-row">
+                  <button type="button" id="btnFbPush" class="btn btn-emerald btn-sm" onclick="window.FirebaseSyncEngine.forcePush()">⬆️ ارسال این دستگاه به ابر</button>
+                  <button type="button" id="btnFbPull" class="btn btn-ghost btn-sm" onclick="window.FirebaseSyncEngine.forcePull()">⬇️ دریافت نسخه ابر</button>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+              <details class="worker-guide">
+                <summary>📘 راهنمای ۱ دقیقه‌ای ساخت و اتصال Firebase Realtime Database</summary>
+                <div style="margin-top:8px;line-height:1.9;">
+                  ۱. وارد <code>console.firebase.google.com</code> شوید و یک پروژه بسازید (یا پروژه قبلی را باز کنید).<br/>
+                  ۲. از منوی <b>Build ← Realtime Database</b> روی <b>Create Database</b> بزنید و حالت <b>Test Mode</b> را انتخاب کنید.<br/>
+                  ۳. در تب <b>Rules</b> مطمئن شوید قوانین زیر ثبت و Publish شده باشد:<br/>
+                  <code style="display:block;direction:ltr;text-align:left;background:#0d0b10;padding:6px 8px;border-radius:7px;margin:4px 0;color:#6ee7b7;">{"rules":{".read":true,".write":true}}</code>
+                  ۴. آدرس بالای تب <b>Data</b> (شبیه <code>https://xxx-default-rtdb.firebaseio.com</code>) را در کادر بالا وارد کرده و <b>ذخیره و اتصال</b> را بزنید.<br/>
+                  ۵. برای باز کردن روی گوشی یا سیستم دیگر، دکمه <b>🔗 لینک اتصال سریع</b> را بزنید و آن لینک را روی دستگاه دوم باز کنید تا خودکار متصل شود!
+                </div>
+              </details>
+            </div>
+
             <div class="card">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
                 <img data-vortex-src="club_full" alt="VORTEX CLUB" class="brand-logo-img" style="width:44px;height:44px;" />
@@ -2894,26 +3000,59 @@
             const parsed = JSON.parse(raw);
             if (parsed && parsed.settings && parsed.adminFund && Array.isArray(parsed.customers)) {
               state = ensureSchema(parsed);
+              if (!state._meta) state._meta = { updatedAt: 0, deviceId: '' };
               return state;
             }
           }
         } catch (e) {}
         state = ensureSchema(createSampleState());
-        save();
+        state._isDefaultSample = true;
+        state._meta = { updatedAt: 0, deviceId: '' };
+        save({ skipCloud: true });
         return state;
       }
 
-      function save() {
+      function save(opts = {}) {
+        const skipCloud = Boolean(opts && opts.skipCloud);
+        if (state && !skipCloud) {
+          state._isDefaultSample = false;
+          state._meta = {
+            updatedAt: Date.now(),
+            deviceId: (window.FirebaseSyncEngine && window.FirebaseSyncEngine.getDeviceId)
+              ? window.FirebaseSyncEngine.getDeviceId()
+              : ''
+          };
+        }
         try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+        if (!skipCloud && window.FirebaseSyncEngine && window.FirebaseSyncEngine.schedulePush) {
+          window.FirebaseSyncEngine.schedulePush();
+        }
+      }
+
+      function applyRemoteState(parsed, remoteMeta) {
+        if (!parsed || !parsed.settings || !parsed.adminFund || !Array.isArray(parsed.customers)) return false;
+        state = ensureSchema(parsed);
+        state._isDefaultSample = false;
+        state._meta = {
+          updatedAt: Number(remoteMeta?.updatedAt) || Date.now(),
+          deviceId: String(remoteMeta?.deviceId || '')
+        };
+        save({ skipCloud: true });
+        return true;
       }
 
       function get() { return state || load(); }
-      function resetSample() { state = ensureSchema(createSampleState()); save(); }
+      function resetSample() {
+        state = ensureSchema(createSampleState());
+        state._isDefaultSample = false;
+        save();
+      }
       function clearAll() {
         state.adminFund = { balance: 0, ledger: [] };
         state.customers = [];
         state.cycles = [];
         state.codes = [];
+        state._isDefaultSample = false;
         save();
       }
 
@@ -2955,8 +3094,670 @@
       }
 
       return {
-        load, save, get, uid, genInvoiceNo, resetSample, clearAll, exportJSON, importJSON,
+        load, save, applyRemoteState, get, uid, genInvoiceNo, resetSample, clearAll, exportJSON, importJSON,
         defaultSystemModel, buildDefaultStages, defaultStageRatesForPattern, normalizeCode
+      };
+    })();
+
+    /* =========================================================================
+       MODULE 1.2: FirebaseSyncEngine (REAL-TIME CLOUD SYNC VIA FIREBASE RTDB)
+       Zero External SDK Dependencies — REST PUT/GET + Live SSE Stream + Fallback Poll
+       ========================================================================= */
+    window.FirebaseSyncEngine = (() => {
+      const CFG_KEY = 'vortex_club_firebase_cfg';
+      const DEV_KEY = 'vortex_club_device_id';
+
+      // Optional: You can paste your Firebase RTDB URL right here to hardcode it into index.html
+      const DEFAULT_FIREBASE_CFG = {
+        dbUrl: '',
+        nodePath: 'vortex_club_v4',
+        authSecret: '',
+        enabled: true
+      };
+
+      let cfg = null;
+      let deviceId = '';
+      let sse = null;
+      let pollTimer = null;
+      let pushTimer = null;
+      let isPushing = false;
+      let pushQueued = false;
+      let lastPushedAt = 0;
+      let lastSyncAt = 0;
+      let statusMode = 'offline'; // 'offline' | 'connecting' | 'syncing' | 'online' | 'error'
+      let statusDetail = '';
+      let pendingUiRefresh = false;
+
+      function getDeviceId() {
+        if (deviceId) return deviceId;
+        try {
+          const saved = window.localStorage.getItem(DEV_KEY);
+          if (saved) { deviceId = saved; return deviceId; }
+        } catch {}
+        deviceId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+        try { window.localStorage.setItem(DEV_KEY, deviceId); } catch {}
+        return deviceId;
+      }
+
+      function normalizeDbUrl(raw) {
+        let s = String(raw || '').trim();
+        if (!s) return '';
+        if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+        s = s.replace(/\/+$/, '');
+        // Strip accidental trailing .json
+        s = s.replace(/\/[^/]+\.json(\?.*)?$/i, '');
+        return s;
+      }
+
+      function normalizeNodePath(raw) {
+        let p = String(raw || 'vortex_club_v4').trim();
+        p = p.replace(/^\/+|\/+$/g, '').replace(/\.json$/i, '').replace(/[^A-Za-z0-9_\-/]/g, '');
+        return p || 'vortex_club_v4';
+      }
+
+      function loadConfig() {
+        if (cfg) return cfg;
+        let stored = null;
+        try {
+          const raw = window.localStorage.getItem(CFG_KEY);
+          if (raw) stored = JSON.parse(raw);
+        } catch {}
+        cfg = {
+          dbUrl: normalizeDbUrl((stored && stored.dbUrl !== undefined) ? stored.dbUrl : DEFAULT_FIREBASE_CFG.dbUrl),
+          nodePath: normalizeNodePath((stored && stored.nodePath) ? stored.nodePath : DEFAULT_FIREBASE_CFG.nodePath),
+          authSecret: String((stored && stored.authSecret !== undefined) ? stored.authSecret : DEFAULT_FIREBASE_CFG.authSecret).trim(),
+          enabled: stored && stored.enabled !== undefined ? Boolean(stored.enabled) : Boolean(DEFAULT_FIREBASE_CFG.enabled)
+        };
+        return cfg;
+      }
+
+      function saveConfig(next) {
+        cfg = {
+          dbUrl: normalizeDbUrl(next.dbUrl),
+          nodePath: normalizeNodePath(next.nodePath),
+          authSecret: String(next.authSecret || '').trim(),
+          enabled: Boolean(next.enabled)
+        };
+        try { window.localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch {}
+        return cfg;
+      }
+
+      function bootstrapFromUrl() {
+        try {
+          const hashStr = String(window.location.hash || '').replace(/^#/, '');
+          const searchStr = String(window.location.search || '').replace(/^\?/, '');
+          const combined = hashStr.includes('fb=') ? hashStr : (searchStr.includes('fb=') ? searchStr : '');
+          if (!combined) return false;
+          const params = new URLSearchParams(combined);
+          const fb = params.get('fb');
+          if (!fb) return false;
+          const path = params.get('path') || 'vortex_club_v4';
+          const auth = params.get('auth') || '';
+          saveConfig({ dbUrl: fb, nodePath: path, authSecret: auth, enabled: true });
+          // Clean sensitive params from browser address bar
+          if (window.history && window.history.replaceState) {
+            const cleanUrl = window.location.origin + window.location.pathname;
+            window.history.replaceState(null, '', cleanUrl);
+          }
+          return true;
+        } catch {
+          return false;
+        }
+      }
+
+      function buildUrl(subPath = '', overrideCfg = null) {
+        const c = overrideCfg || loadConfig();
+        const base = normalizeDbUrl(c.dbUrl);
+        if (!base) return '';
+        const node = normalizeNodePath(c.nodePath);
+        const tail = subPath ? `${node}/${subPath}.json` : `${node}.json`;
+        const authQ = c.authSecret ? `?auth=${encodeURIComponent(c.authSecret)}` : '';
+        return `${base}/${tail}${authQ}`;
+      }
+
+      function translateError(status, rawText) {
+        const txt = String(rawText || '').toLowerCase();
+        if (status === 401 || status === 403 || txt.includes('permission denied')) {
+          return 'خطای دسترسی Firebase (Permission Denied): در تب Rules دیتابیس، مجوز .read و .write را فعال کنید یا کلید auth را وارد نمایید.';
+        }
+        if (status === 404 || txt.includes('not found')) {
+          return 'آدرس دیتابیس Firebase پیدا نشد! مطمئن شوید آدرس Realtime Database را دقیقاً از کنسول Firebase کپی کرده‌اید.';
+        }
+        if (txt.includes('timeout') || txt.includes('abort')) {
+          return 'زمان اتصال به Firebase تمام شد. وضعیت اینترنت یا فیلترشکن خود را بررسی کنید.';
+        }
+        if (txt.includes('failed to fetch') || txt.includes('networkerror') || txt.includes('load failed')) {
+          return 'عدم دسترسی شبکه به سرور Firebase! اتصال اینترنت یا فیلترشکن را چک کنید.';
+        }
+        return rawText || `خطای سرور (HTTP ${status || 'Network'})`;
+      }
+
+      async function fbFetch(url, options = {}) {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+        try {
+          const opts = { ...options };
+          if (ctrl) opts.signal = ctrl.signal;
+          const resp = await fetch(url, opts);
+          const text = await resp.text();
+          let data = null;
+          try { data = JSON.parse(text); } catch {}
+          if (!resp.ok) {
+            const errMsg = (data && data.error) ? data.error : text;
+            return { ok: false, status: resp.status, error: translateError(resp.status, errMsg) };
+          }
+          return { ok: true, data };
+        } catch (err) {
+          const msg = err?.name === 'AbortError' ? 'Timeout' : (err?.message || 'Failed to fetch');
+          return { ok: false, status: 0, error: translateError(0, msg) };
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      function updateStatusUI(mode, detail = '') {
+        statusMode = mode;
+        statusDetail = detail;
+
+        const mob = document.getElementById('mobileCloudStatus');
+        const sb = document.getElementById('sidebarCloudStatus');
+        const badge = document.getElementById('fbStatusBadge');
+        const lastLbl = document.getElementById('fbLastSyncLbl');
+
+        const map = {
+          online:     { cls: 'online',  mobTxt: 'ابری آنلاین', sbTxt: 'متصل به Firebase (همگام)', badgeCls: 'badge-emerald', badgeTxt: '🟢 متصل • همگام‌سازی زنده' },
+          syncing:    { cls: 'syncing', mobTxt: 'همگام‌سازی...', sbTxt: 'در حال همگام‌سازی ابری...', badgeCls: 'badge-vortex',  badgeTxt: '🟡 در حال همگام‌سازی...' },
+          connecting: { cls: 'syncing', mobTxt: 'اتصال...',     sbTxt: 'در حال اتصال به Firebase...', badgeCls: 'badge-info',    badgeTxt: '🔵 در حال اتصال...' },
+          error:      { cls: 'error',   mobTxt: 'خطای ابر',     sbTxt: 'خطا در اتصال Firebase',   badgeCls: 'badge-ruby',    badgeTxt: '🔴 خطای اتصال ابر' },
+          offline:    { cls: '',        mobTxt: 'آفلاین',       sbTxt: 'حالت آفلاین (اتصال به Firebase)', badgeCls: 'badge-ruby', badgeTxt: '⚪ آفلاین (تنظیم نشده)' }
+        };
+        const m = map[mode] || map.offline;
+
+        if (mob) {
+          mob.className = `cloud-pill ${m.cls}`.trim();
+          mob.innerHTML = `<span class="cdot"></span><span>${m.mobTxt}</span>`;
+        }
+        if (sb) {
+          sb.className = `cloud-pill ${m.cls}`.trim();
+          sb.innerHTML = `<span class="cdot"></span><span>${m.sbTxt}</span>`;
+        }
+        if (badge) {
+          badge.className = `badge ${m.badgeCls}`;
+          badge.textContent = m.badgeTxt;
+        }
+        if (lastLbl) {
+          if (lastSyncAt > 0) {
+            lastLbl.textContent = `آخرین همگام‌سازی موفق: ${window.MathEngine.formatDateFa(lastSyncAt)}${detail ? ` • ${detail}` : ''}`;
+          } else {
+            lastLbl.textContent = detail || 'آخرین همگام‌سازی: هنوز انجام نشده';
+          }
+        }
+      }
+
+      function showFbResult(type, htmlMsg) {
+        const box = document.getElementById('fbTestResultBox');
+        if (!box) return;
+        box.style.display = 'block';
+        box.className = `alert-box ${type === 'ok' ? 'alert-emerald' : (type === 'info' ? 'alert-info' : 'alert-ruby')}`;
+        box.innerHTML = htmlMsg;
+      }
+
+      function populateSettingsForm() {
+        const c = loadConfig();
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? ''; };
+        const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = Boolean(v); };
+        setVal('setFbDbUrl', c.dbUrl);
+        setVal('setFbNodePath', c.nodePath);
+        setVal('setFbAuthSecret', c.authSecret);
+        setChk('setFbAutoSync', c.enabled);
+        updateStatusUI(statusMode, statusDetail);
+      }
+
+      function readSettingsForm() {
+        return {
+          dbUrl: normalizeDbUrl(document.getElementById('setFbDbUrl')?.value || ''),
+          nodePath: normalizeNodePath(document.getElementById('setFbNodePath')?.value || 'vortex_club_v4'),
+          authSecret: (document.getElementById('setFbAuthSecret')?.value || '').trim(),
+          enabled: Boolean(document.getElementById('setFbAutoSync')?.checked)
+        };
+      }
+
+      function toggleAuthVisibility() {
+        const el = document.getElementById('setFbAuthSecret');
+        if (el) el.type = el.type === 'password' ? 'text' : 'password';
+      }
+
+      function unpackCloudEnvelope(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        // New lossless envelope format: { meta, snapshot }
+        if (typeof raw.snapshot === 'string') {
+          try {
+            const parsed = JSON.parse(raw.snapshot);
+            const meta = raw.meta && typeof raw.meta === 'object' ? raw.meta : { updatedAt: Date.now(), deviceId: '' };
+            return { state: parsed, meta };
+          } catch {
+            return null;
+          }
+        }
+        // Fallback: raw direct state object saved manually
+        if (raw.settings && raw.adminFund) {
+          const meta = raw._meta && typeof raw._meta === 'object' ? raw._meta : { updatedAt: Date.now(), deviceId: '' };
+          return { state: raw, meta };
+        }
+        return null;
+      }
+
+      function applyIncomingPayload(rawData, { silent = false, force = false } = {}) {
+        const unpacked = unpackCloudEnvelope(rawData);
+        if (!unpacked || !unpacked.state) return false;
+
+        const remoteUpdatedAt = Number(unpacked.meta?.updatedAt) || 0;
+        const remoteDev = String(unpacked.meta?.deviceId || '');
+        const localState = window.StateStore.get();
+        const localUpdatedAt = Number(localState?._meta?.updatedAt) || 0;
+        const localIsSample = Boolean(localState?._isDefaultSample);
+
+        // Ignore echo from our own device
+        if (!force && remoteDev && remoteDev === getDeviceId() && remoteUpdatedAt <= lastPushedAt) {
+          return false;
+        }
+        // Ignore older cloud snapshots unless forced or local is untouched default sample
+        if (!force && !localIsSample && remoteUpdatedAt > 0 && remoteUpdatedAt <= localUpdatedAt) {
+          return false;
+        }
+
+        const ok = window.StateStore.applyRemoteState(unpacked.state, unpacked.meta);
+        if (!ok) return false;
+
+        lastSyncAt = Date.now();
+        updateStatusUI('online', 'دریافت از ابر');
+
+        const anyModalOpen = Boolean(document.querySelector('.modal-backdrop.open'));
+        if (anyModalOpen && !force) {
+          pendingUiRefresh = true;
+          if (!silent) window.UIRenderer.toast('☁️ تغییرات جدید از ابر دریافت شد (پس از بستن پنجره اعمال می‌شود)', 'gold');
+        } else {
+          pendingUiRefresh = false;
+          window.UIRenderer.renderAll();
+          if (!silent) window.UIRenderer.toast('☁️ اطلاعات با آخرین نسخه ابر همگام شد');
+        }
+        return true;
+      }
+
+      function flushPendingUiRefresh() {
+        if (!pendingUiRefresh) return;
+        pendingUiRefresh = false;
+        window.UIRenderer.renderAll();
+      }
+
+      async function pushNow({ manual = false } = {}) {
+        const c = loadConfig();
+        if (!c.dbUrl || (!c.enabled && !manual)) return { ok: false, error: 'آدرس Firebase تنظیم نشده است.' };
+
+        if (isPushing) {
+          pushQueued = true;
+          return { ok: true, queued: true };
+        }
+
+        const url = buildUrl();
+        if (!url) return { ok: false, error: 'آدرس دیتابیس نامعتبر است.' };
+
+        isPushing = true;
+        updateStatusUI('syncing', 'ارسال به ابر...');
+
+        const st = window.StateStore.get();
+        const nowTs = Math.max(Date.now(), Number(st?._meta?.updatedAt) || 0);
+        st._isDefaultSample = false;
+        st._meta = { updatedAt: nowTs, deviceId: getDeviceId() };
+
+        const envelope = {
+          meta: {
+            updatedAt: nowTs,
+            deviceId: getDeviceId(),
+            brandName: st.settings?.brandName || 'VORTEX CLUB',
+            customersCount: Array.isArray(st.customers) ? st.customers.length : 0,
+            cyclesCount: Array.isArray(st.cycles) ? st.cycles.length : 0,
+            fundBalance: Number(st.adminFund?.balance) || 0
+          },
+          snapshot: JSON.stringify(st)
+        };
+
+        const res = await fbFetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(envelope)
+        });
+
+        isPushing = false;
+
+        if (res.ok) {
+          lastPushedAt = nowTs;
+          lastSyncAt = Date.now();
+          updateStatusUI('online', 'ذخیره در ابر انجام شد');
+          if (manual) {
+            showFbResult('ok', '✅ تمام اطلاعات فعلی این دستگاه با موفقیت در Firebase ذخیره شد.');
+            window.UIRenderer.toast('اطلاعات در Firebase ذخیره شد ☁️✅');
+          }
+        } else {
+          updateStatusUI('error', res.error);
+          if (manual) {
+            showFbResult('err', `❌ <b>ارسال ناموفق:</b><br/>${res.error}`);
+            window.UIRenderer.toast('خطا در ارسال به Firebase', 'ruby');
+          }
+        }
+
+        if (pushQueued) {
+          pushQueued = false;
+          schedulePush();
+        }
+        return res;
+      }
+
+      function schedulePush() {
+        const c = loadConfig();
+        if (!c.enabled || !c.dbUrl) return;
+        if (pushTimer) clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => {
+          pushTimer = null;
+          pushNow({ manual: false });
+        }, 450);
+      }
+
+      async function pullNow({ manual = false, force = false } = {}) {
+        const c = loadConfig();
+        if (!c.dbUrl) {
+          if (manual) showFbResult('err', '❌ ابتدا آدرس دیتابیس Firebase را وارد و ذخیره کنید.');
+          return { ok: false, error: 'آدرس دیتابیس خالی است.' };
+        }
+        const url = buildUrl();
+        updateStatusUI('syncing', 'دریافت از ابر...');
+        const res = await fbFetch(url, { method: 'GET' });
+        if (!res.ok) {
+          updateStatusUI('error', res.error);
+          if (manual) {
+            showFbResult('err', `❌ <b>دریافت ناموفق:</b><br/>${res.error}`);
+            window.UIRenderer.toast('خطا در دریافت از Firebase', 'ruby');
+          }
+          return res;
+        }
+
+        if (res.data === null) {
+          updateStatusUI('online', 'دیتابیس ابر خالی است');
+          if (manual) {
+            showFbResult('info', 'ℹ️ هنوز داده‌ای در این مسیر Firebase ثبت نشده است. برای ارسال داده‌های این دستگاه، دکمه «ارسال این دستگاه به ابر» را بزنید.');
+          }
+          return { ok: true, empty: true };
+        }
+
+        const applied = applyIncomingPayload(res.data, { silent: !manual, force });
+        lastSyncAt = Date.now();
+        updateStatusUI('online', applied ? 'بروزرسانی از ابر' : 'کاملاً همگام');
+        if (manual) {
+          showFbResult('ok', applied
+            ? '✅ آخرین نسخه ابری با موفقیت دریافت و جایگزین شد.'
+            : '✅ اطلاعات این دستگاه هم‌اکنون با نسخه ابری کاملاً یکسان و به‌روز است.');
+        }
+        return { ok: true, applied };
+      }
+
+      async function pollMetaCheck() {
+        const c = loadConfig();
+        if (!c.enabled || !c.dbUrl) return;
+        if (document.visibilityState === 'hidden' || isPushing) return;
+        const metaUrl = buildUrl('meta');
+        if (!metaUrl) return;
+        const res = await fbFetch(metaUrl, { method: 'GET' });
+        if (!res.ok) {
+          if (statusMode === 'online') updateStatusUI('error', res.error);
+          return;
+        }
+        if (statusMode === 'error') updateStatusUI('online', 'اتصال برقرار شد');
+        if (!res.data || typeof res.data !== 'object') return;
+
+        const remoteTs = Number(res.data.updatedAt) || 0;
+        const remoteDev = String(res.data.deviceId || '');
+        const localSt = window.StateStore.get();
+        const localTs = Number(localSt?._meta?.updatedAt) || 0;
+        const localIsSample = Boolean(localSt?._isDefaultSample);
+
+        if (remoteDev === getDeviceId() && remoteTs <= lastPushedAt) return;
+        if (localIsSample || remoteTs > localTs) {
+          await pullNow({ manual: false, force: false });
+        }
+      }
+
+      function stopListeners() {
+        if (sse) { try { sse.close(); } catch {} sse = null; }
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      }
+
+      function startRealtimeStream() {
+        stopListeners();
+        const c = loadConfig();
+        if (!c.enabled || !c.dbUrl) return;
+
+        // 1. Native Firebase REST SSE Stream (Instant real-time push across all devices!)
+        if (typeof EventSource !== 'undefined') {
+          try {
+            const url = buildUrl();
+            sse = new EventSource(url);
+            sse.addEventListener('put', (ev) => {
+              try {
+                const msg = JSON.parse(ev.data);
+                if (!msg) return;
+                if (msg.path === '/' && msg.data) {
+                  applyIncomingPayload(msg.data, { silent: false, force: false });
+                } else if (msg.path && msg.path !== '/') {
+                  // Partial update on child path -> trigger lightweight meta check/pull
+                  pollMetaCheck();
+                }
+              } catch {}
+            });
+            sse.addEventListener('patch', () => { pollMetaCheck(); });
+            sse.onerror = () => {
+              // EventSource auto-reconnects; fallback poll continues seamlessly
+            };
+          } catch {}
+        }
+
+        // 2. Ultra-lightweight 10s meta.json fallback poll (guarantees sync even behind strict proxies)
+        pollTimer = setInterval(pollMetaCheck, 10000);
+      }
+
+      async function connect() {
+        stopListeners();
+        const c = loadConfig();
+        populateSettingsForm();
+        if (!c.enabled || !c.dbUrl) {
+          updateStatusUI('offline', 'برای همگام‌سازی بین دستگاه‌ها آدرس Firebase را وارد کنید');
+          return;
+        }
+
+        updateStatusUI('connecting', 'در حال اتصال به Firebase...');
+        const url = buildUrl();
+        const res = await fbFetch(url, { method: 'GET' });
+
+        if (!res.ok) {
+          updateStatusUI('error', res.error);
+          return;
+        }
+
+        const localSt = window.StateStore.get();
+        const localTs = Number(localSt?._meta?.updatedAt) || 0;
+        const localIsSample = Boolean(localSt?._isDefaultSample);
+
+        if (res.data === null) {
+          // Cloud is completely empty -> initialize with current device's data
+          await pushNow({ manual: false });
+        } else {
+          const unpacked = unpackCloudEnvelope(res.data);
+          const remoteTs = Number(unpacked?.meta?.updatedAt) || 0;
+          if (unpacked && (localIsSample || remoteTs >= localTs)) {
+            applyIncomingPayload(res.data, { silent: true, force: true });
+          } else if (!localIsSample && localTs > remoteTs) {
+            await pushNow({ manual: false });
+          } else {
+            lastSyncAt = Date.now();
+            updateStatusUI('online', 'همگام با ابر');
+          }
+        }
+
+        startRealtimeStream();
+      }
+
+      async function saveAndConnect() {
+        const next = readSettingsForm();
+        saveConfig(next);
+        populateSettingsForm();
+
+        if (!next.dbUrl) {
+          stopListeners();
+          updateStatusUI('offline', 'حالت آفلاین فعال شد');
+          showFbResult('info', 'ℹ️ آدرس Firebase خالی است؛ برنامه در حالت آفلاین ذخیره شد.');
+          window.UIRenderer.toast('حالت آفلاین ذخیره شد');
+          return;
+        }
+        if (!next.enabled) {
+          stopListeners();
+          updateStatusUI('offline', 'همگام‌سازی خودکار خاموش است');
+          showFbResult('info', 'ℹ️ تنظیمات ذخیره شد اما همگام‌سازی خودکار غیرفعال است.');
+          window.UIRenderer.toast('تنظیمات Firebase ذخیره شد');
+          return;
+        }
+
+        const btn = document.getElementById('btnFbSaveConnect');
+        if (btn) btn.classList.add('is-loading');
+        showFbResult('info', '⏳ در حال اتصال و همگام‌سازی اولیه با Firebase...');
+        await connect();
+        if (btn) btn.classList.remove('is-loading');
+
+        if (statusMode === 'online') {
+          showFbResult('ok', '✅ <b>اتصال به Firebase برقرار شد!</b> از این لحظه تمام تغییرات روی همه دستگاه‌ها به‌صورت خودکار و لحظه‌ای همگام می‌شوند.');
+          window.UIRenderer.toast('اتصال ابری Firebase فعال شد 🔥✅');
+        } else if (statusMode === 'error') {
+          showFbResult('err', `❌ <b>خطا در اتصال:</b><br/>${statusDetail}`);
+          window.UIRenderer.toast('خطا در اتصال به Firebase', 'ruby');
+        }
+      }
+
+      async function testConnection() {
+        const draft = readSettingsForm();
+        if (!draft.dbUrl) {
+          showFbResult('err', '❌ ابتدا آدرس دیتابیس Firebase را وارد کنید.');
+          return;
+        }
+        const btn = document.getElementById('btnFbTest');
+        if (btn) btn.classList.add('is-loading');
+        showFbResult('info', '⏳ در حال بررسی دسترسی خواندن و نوشتن در Firebase...');
+
+        const testUrl = buildUrl('_ping', draft);
+        const pingPayload = { at: Date.now(), dev: getDeviceId() };
+        const writeRes = await fbFetch(testUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(pingPayload)
+        });
+
+        if (btn) btn.classList.remove('is-loading');
+        if (writeRes.ok) {
+          showFbResult('ok', `✅ <b>تست خواندن و نوشتن Firebase کاملاً موفق بود!</b><br/>مسیر دیتابیس: <code dir="ltr">${draft.dbUrl}/${draft.nodePath}</code>`);
+          window.UIRenderer.toast('اتصال Firebase تایید شد ✅');
+        } else {
+          showFbResult('err', `❌ <b>تست ناموفق:</b><br/>${writeRes.error}`);
+          window.UIRenderer.toast('خطا در تست Firebase', 'ruby');
+        }
+      }
+
+      function forcePush() {
+        const draft = readSettingsForm();
+        saveConfig(draft);
+        if (!draft.dbUrl) {
+          showFbResult('err', '❌ ابتدا آدرس دیتابیس Firebase را وارد کنید.');
+          return;
+        }
+        window.UIRenderer.confirm(
+          'ارسال اطلاعات این دستگاه به ابر',
+          'داده‌های فعلی همین دستگاه جایگزین نسخه موجود در Firebase می‌شوند و روی سایر دستگاه‌ها نیز اعمال می‌گردند. ادامه می‌دهید؟',
+          () => { pushNow({ manual: true }); }
+        );
+      }
+
+      function forcePull() {
+        const draft = readSettingsForm();
+        saveConfig(draft);
+        if (!draft.dbUrl) {
+          showFbResult('err', '❌ ابتدا آدرس دیتابیس Firebase را وارد کنید.');
+          return;
+        }
+        window.UIRenderer.confirm(
+          'دریافت آخرین نسخه از ابر',
+          'اطلاعات ذخیره‌شده در Firebase دریافت و جایگزین داده‌های فعلی این دستگاه می‌شود. ادامه می‌دهید؟',
+          () => { pullNow({ manual: true, force: true }); }
+        );
+      }
+
+      function copyQuickConnectLink() {
+        const draft = readSettingsForm();
+        if (!draft.dbUrl) {
+          showFbResult('err', '❌ ابتدا آدرس دیتابیس Firebase را وارد کنید.');
+          window.UIRenderer.toast('ابتدا آدرس Firebase را وارد کنید', 'ruby');
+          return;
+        }
+        saveConfig(draft);
+        const basePage = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+          ? (window.location.origin + window.location.pathname)
+          : window.location.href.split('#')[0].split('?')[0];
+        const params = new URLSearchParams();
+        params.set('fb', draft.dbUrl);
+        if (draft.nodePath && draft.nodePath !== 'vortex_club_v4') params.set('path', draft.nodePath);
+        if (draft.authSecret) params.set('auth', draft.authSecret);
+        const link = `${basePage}#${params.toString()}`;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link)
+            .then(() => {
+              showFbResult('ok', '🔗 <b>لینک اتصال سریع کپی شد!</b><br/>این لینک را در گوشی یا لپ‌تاپ دیگر باز کنید تا بدون نیاز به تنظیم مجدد، خودکار به همین دیتابیس Firebase وصل شود.');
+              window.UIRenderer.toast('لینک اتصال سریع کپی شد 🔗✅');
+            })
+            .catch(() => {
+              window.prompt('لینک اتصال سریع را کپی کنید:', link);
+            });
+        } else {
+          window.prompt('لینک اتصال سریع را کپی کنید:', link);
+        }
+      }
+
+      function openSettingsCard() {
+        window.UIRenderer.switchTab('archive', 'settings');
+        setTimeout(() => {
+          const card = document.getElementById('firebaseSyncCard');
+          if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      }
+
+      function init() {
+        getDeviceId();
+        const fromUrl = bootstrapFromUrl();
+        populateSettingsForm();
+        if (fromUrl) {
+          window.UIRenderer.toast('تنظیمات ابری Firebase از لینک دریافت شد 🔥', 'gold');
+        }
+        connect();
+
+        window.addEventListener('online', () => {
+          const c = loadConfig();
+          if (c.enabled && c.dbUrl) connect();
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') pollMetaCheck();
+        });
+      }
+
+      return {
+        init, connect, schedulePush, pushNow, pullNow,
+        saveAndConnect, testConnection, forcePush, forcePull,
+        copyQuickConnectLink, toggleAuthVisibility, populateSettingsForm,
+        openSettingsCard, flushPendingUiRefresh, getDeviceId
       };
     })();
 
@@ -6517,7 +7318,10 @@
       function closeModal(id) {
         const el = document.getElementById(id);
         if (el) el.classList.remove('open');
-        if (!document.querySelector('.modal-backdrop.open')) document.body.classList.remove('modal-open');
+        if (!document.querySelector('.modal-backdrop.open')) {
+          document.body.classList.remove('modal-open');
+          if (window.FirebaseSyncEngine) window.FirebaseSyncEngine.flushPendingUiRefresh();
+        }
       }
 
       function confirm(title, msg, onOk) {
@@ -8543,6 +9347,7 @@
         document.getElementById('setBaseAmount').value = s.baseAmount;
         document.getElementById('setBaseProfit').value = s.baseProfitPct;
         if (window.TelegramBotEngine) window.TelegramBotEngine.populateBotSettings();
+        if (window.FirebaseSyncEngine) window.FirebaseSyncEngine.populateSettingsForm();
       }
 
       function saveSettings() {
@@ -8612,6 +9417,7 @@
         window.VortexAssets.hydrateDom();
         window.StateStore.load();
         window.UIRenderer.renderAll();
+        if (window.FirebaseSyncEngine) window.FirebaseSyncEngine.init();
         setInterval(window.UIRenderer.tickTimers, 1000);
       } catch (err) {
         console.error('VORTEX CLUB v7 Init Error:', err);
