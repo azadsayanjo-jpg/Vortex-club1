@@ -4366,6 +4366,40 @@
           };
         }
 
+        // Auto-recover any AdminFund topup/withdraw entries that were added without updating smartPool
+        if (Array.isArray(st.adminFund?.ledger) && st.smartPool && st.smartPool.accounts) {
+          const initEntry = (st.smartPool.ledger || []).find(e => e.id === 'de_init_1');
+          const initTs = initEntry ? (Number(initEntry.createdAt) || 0) : 0;
+          const unsynced = st.adminFund.ledger
+            .filter(l => (l.type === 'topup' || l.type === 'withdraw') && !l.syncedToSmartPool && (Number(l.createdAt) || 0) > initTs)
+            .reverse();
+          if (unsynced.length) {
+            unsynced.forEach(l => {
+              const delta = Math.round(Number(l.amount) || 0);
+              if (delta !== 0) {
+                st.smartPool.accounts.reserve_account = Math.max(0, Math.round((Number(st.smartPool.accounts.reserve_account) || 0) + delta));
+                st.smartPool.ledger.unshift({
+                  id: `de_sync_${l.id}`,
+                  txType: delta > 0 ? 'admin_reserve_in' : 'admin_reserve_out',
+                  debitAccount: delta > 0 ? 'reserve_account' : 'external_bank',
+                  creditAccount: delta > 0 ? 'external_bank' : 'reserve_account',
+                  amount: Math.abs(delta),
+                  ref: delta > 0 ? 'ADM-IN' : 'ADM-OUT',
+                  note: l.note || (delta > 0 ? 'همگام‌سازی خودکار پشتوانه مدیر به ذخیره صندوق' : 'همگام‌سازی برداشت مدیر'),
+                  accountDeltas: { reserve_account: delta },
+                  actorRole: 'super_admin',
+                  ruleVersion: st.ruleVersion || 'v13.1',
+                  reversedBy: null,
+                  createdAt: Number(l.createdAt) || Date.now()
+                });
+              }
+              l.syncedToSmartPool = true;
+            });
+            const a = st.smartPool.accounts;
+            st.adminFund.balance = Math.max(0, (Number(a.pool_assets) || 0) + (Number(a.reserve_account) || 0) + (Number(a.operating_account) || 0));
+          }
+        }
+
         // Cycles
         if (Array.isArray(st.cycles)) {
           st.cycles.forEach(cy => {
@@ -4592,6 +4626,10 @@
       }
       function clearAll() {
         state.adminFund = { balance: 0, ledger: [] };
+        state.smartPool = {
+          accounts: { pool_assets: 0, member_liabilities: 0, operating_account: 0, reserve_account: 0 },
+          realizedYieldTotal: 0, projectedYieldTotal: 0, ledger: [], reconciliations: []
+        };
         state.customers = [];
         state.cycles = [];
         state.codes = [];
@@ -6032,14 +6070,16 @@
       function getNetReserve() { return getBalance() - getTotalLiability(); }
       function canCover(amount) { return getBalance() >= (Number(amount) || 0); }
 
-      function record(type, delta, note) {
+      function record(type, delta, note, extra = {}) {
         const st = window.StateStore.get();
         const next = (Number(st.adminFund.balance) || 0) + delta;
         st.adminFund.balance = next;
         st.adminFund.ledger.unshift({
           id: window.StateStore.uid('fl'),
           type, amount: delta, balanceAfter: next,
-          note: note || '', createdAt: Date.now()
+          note: note || '',
+          syncedToSmartPool: Boolean(extra.syncedToSmartPool),
+          createdAt: Date.now()
         });
         window.StateStore.save();
       }
@@ -6047,7 +6087,11 @@
       function topUp(amount, note) {
         const amt = Math.round(Number(amount) || 0);
         if (amt <= 0) return { ok: false, error: 'مبلغ شارژ باید بیشتر از صفر باشد' };
-        record('topup', amt, note || 'شارژ دستی صندوق مدیریت');
+        const txt = note || 'شارژ پشتوانه صندوق توسط مدیر';
+        record('topup', amt, txt, { syncedToSmartPool: true });
+        if (window.PoolFinanceEngine && window.PoolFinanceEngine.syncAdminFundTopUp) {
+          window.PoolFinanceEngine.syncAdminFundTopUp({ amount: amt, note: txt });
+        }
         return { ok: true };
       }
 
@@ -6055,7 +6099,11 @@
         const amt = Math.round(Number(amount) || 0);
         if (amt <= 0) return { ok: false, error: 'مبلغ برداشت باید بیشتر از صفر باشد' };
         if (amt > getBalance()) return { ok: false, error: 'موجودی صندوق کافی نیست' };
-        record('withdraw', -amt, note || 'برداشت مدیریتی از صندوق');
+        const txt = note || 'برداشت مدیریتی از صندوق';
+        record('withdraw', -amt, txt, { syncedToSmartPool: true });
+        if (window.PoolFinanceEngine && window.PoolFinanceEngine.syncAdminFundWithdraw) {
+          window.PoolFinanceEngine.syncAdminFundWithdraw({ amount: amt, note: txt });
+        }
         return { ok: true };
       }
 
@@ -6204,12 +6252,16 @@
       }
 
       function getPublicLine() {
+        const bk = window.PoolFinanceEngine ? window.PoolFinanceEngine.getBackingBreakdown() : null;
+        const totalBacking = bk ? bk.totalClubBacking : getTotals().totalSupport;
+        if (totalBacking <= 0) return '';
         const actives = getActive().filter(s => s.showOnReports !== false);
-        const t = getTotals();
-        if (!actives.length || t.totalSupport <= 0) return '';
+        if (!actives.length) {
+          return `کل پشتوانه مالی کلاب: ${window.MathEngine.formatMoney(totalBacking)}`;
+        }
         const names = actives.slice(0, 2).map(s => s.name).join(' و ');
         const more = actives.length > 2 ? ` (+${window.MathEngine.toFa(actives.length - 2)})` : '';
-        return `پشتوانه اسپانسرها (${names}${more}): ${window.MathEngine.formatMoney(t.totalSupport)}`;
+        return `کل پشتوانه مالی کلاب (مدیریت و حامیان: ${names}${more}): ${window.MathEngine.formatMoney(totalBacking)}`;
       }
 
       return { getAll, getActive, getTotals, saveSponsor, addInjection, toggleStatus, remove, getPublicLine };
@@ -6747,11 +6799,21 @@
           });
         }
         if (type === 'reserve_topup') {
-          return postEntry({
+          const txt = note || 'تزریق نقدینگی احتیاطی به حساب ذخیره (Reserve)';
+          const r = postEntry({
             txType: 'reserve_topup', debitAccount: 'reserve_account', creditAccount: 'external_bank',
-            amount: amt, ref, note: note || 'تزریق نقدینگی احتیاطی به حساب ذخیره (Reserve)',
+            amount: amt, ref, note: txt,
             accountDeltas: { reserve_account: amt }
           });
+          if (r.ok && window.StateStore) {
+            const st = window.StateStore.get();
+            st.adminFund.ledger.unshift({
+              id: window.StateStore.uid('fl'), type: 'topup', amount: amt,
+              balanceAfter: st.adminFund.balance, note: txt, syncedToSmartPool: true, createdAt: Date.now()
+            });
+            window.StateStore.save();
+          }
+          return r;
         }
         if (type === 'reserve_release') {
           if (amt > a.reserve_account) return { ok: false, error: 'موجودی حساب ذخیره کافی نیست' };
@@ -6831,6 +6893,82 @@
           amount, ref: 'SP-RES', note: `تخصیص بودجه اسپانسر «${sponsorName}» به ذخیره نقدینگی`,
           accountDeltas: { reserve_account: amount }
         });
+      }
+
+      function syncAdminFundTopUp({ amount, note = '' }) {
+        postEntry({
+          txType: 'admin_reserve_in', debitAccount: 'reserve_account', creditAccount: 'external_bank',
+          amount, ref: 'ADM-IN', note: note || 'شارژ پشتوانه صندوق توسط مدیر',
+          accountDeltas: { reserve_account: amount }
+        });
+      }
+
+      function syncAdminFundWithdraw({ amount, note = '' }) {
+        const a = getAccounts();
+        const fromRes = Math.min(amount, Math.max(0, a.reserve_account));
+        const rem = Math.max(0, amount - fromRes);
+        const fromOp = Math.min(rem, Math.max(0, a.operating_account));
+        const rem2 = Math.max(0, rem - fromOp);
+        const deltas = {};
+        if (fromRes > 0) deltas.reserve_account = -fromRes;
+        if (fromOp > 0) deltas.operating_account = -fromOp;
+        if (rem2 > 0) deltas.pool_assets = -rem2;
+        postEntry({
+          txType: 'admin_reserve_out', debitAccount: 'external_bank', creditAccount: 'reserve_account',
+          amount, ref: 'ADM-OUT', note: note || 'برداشت مدیریتی از صندوق',
+          accountDeltas: deltas
+        });
+      }
+
+      function syncWalletManualDeposit({ amount, memberName, note = '' }) {
+        postEntry({
+          txType: 'wallet_deposit_in', debitAccount: 'pool_assets', creditAccount: 'member_liabilities',
+          amount, ref: 'WL-IN', note: `شارژ نقدی کیف پول — ${memberName}${note ? ` (${note})` : ''}`,
+          accountDeltas: { pool_assets: amount, member_liabilities: amount }
+        });
+      }
+
+      function getBackingBreakdown() {
+        const a = getAccounts();
+        const spTotals = window.SponsorEngine
+          ? window.SponsorEngine.getTotals()
+          : { totalSupport: 0, profitSupport: 0, infraSupport: 0, activeCount: 0, totalProfitNeeded: 0 };
+
+        const poolCashBacking = Math.max(0, a.reserve_account + a.operating_account);
+        const af = window.AdminFundEngine;
+        const fundCashBacking = af
+          ? Math.max(0, af.getBalance() - af.getActivePrincipal() - af.getTotalWalletsBalance())
+          : poolCashBacking;
+        const totalCashBacking = Math.max(poolCashBacking, fundCashBacking);
+
+        const ledgerSponsorIn = (getPool().ledger || [])
+          .filter(e => e.txType === 'sponsor_reserve_in' && !e.reversedBy)
+          .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const sponsorInjected = Math.min(spTotals.profitSupport, ledgerSponsorIn);
+        const sponsorUninjected = Math.max(0, spTotals.totalSupport - sponsorInjected);
+
+        const adminBacking = Math.max(0, totalCashBacking - sponsorInjected);
+        const sponsorBacking = spTotals.totalSupport;
+        const totalClubBacking = adminBacking + sponsorBacking;
+
+        const totalProfitNeeded = spTotals.totalProfitNeeded || 0;
+        const totalCoveragePct = totalProfitNeeded > 0
+          ? Math.min(999, Math.round((totalClubBacking / totalProfitNeeded) * 100))
+          : (totalClubBacking > 0 ? 100 : 0);
+
+        return {
+          adminBacking,
+          sponsorBacking,
+          sponsorProfitSupport: spTotals.profitSupport,
+          sponsorInfraSupport: spTotals.infraSupport,
+          sponsorInjected,
+          sponsorUninjected,
+          totalCashBacking,
+          totalClubBacking,
+          activeSponsorsCount: spTotals.activeCount,
+          totalProfitNeeded,
+          totalCoveragePct
+        };
       }
 
       function computeFinancialHealth() {
@@ -6953,7 +7091,7 @@
 
       return {
         ACCT_LABELS, getPool, getAccounts, postEntry, executeManualTx, reverseEntry,
-        syncDepositConfirmed, syncSettlement, syncWalletBankWithdraw, syncSponsorProfitFunding,
+        syncDepositConfirmed, syncSettlement, syncWalletBankWithdraw, syncSponsorProfitFunding, syncAdminFundTopUp, syncAdminFundWithdraw, syncWalletManualDeposit, getBackingBreakdown,
         computeFinancialHealth, checkBatchLaunchGate, runDailyReconciliation
       };
     })();
@@ -7169,7 +7307,10 @@
         cust.walletLedger.unshift(tx);
 
         if (addCashToFund) {
-          window.AdminFundEngine.record('wallet_deposit_in', amt, `شارژ نقدی کیف پول — ${cust.name}${note ? ` (${note})` : ''}`);
+          window.AdminFundEngine.record('wallet_deposit_in', amt, `شارژ نقدی کیف پول — ${cust.name}${note ? ` (${note})` : ''}`, { syncedToSmartPool: true });
+          if (window.PoolFinanceEngine && window.PoolFinanceEngine.syncWalletManualDeposit) {
+            window.PoolFinanceEngine.syncWalletManualDeposit({ amount: amt, memberName: cust.name, note });
+          }
         } else {
           window.StateStore.save();
         }
@@ -8758,9 +8899,11 @@
           const cCnt = ME.toFa(p.confCount ?? 0);
           const eCnt = ME.toFa(p.exitCount ?? 0);
           const sCnt = ME.toFa(p.settledCount ?? 0);
-          const spTotals = window.SponsorEngine ? window.SponsorEngine.getTotals() : null;
-          const spLine = (sponsorBannerEnabled && spTotals && spTotals.totalSupport > 0)
-            ? `🤝 پشتوانه اسپانسرها: *${ME.formatMoney(spTotals.totalSupport)}* (پوشش ${ME.toFa(spTotals.coveragePct)}٪ سودها)`
+          const bk = window.PoolFinanceEngine ? window.PoolFinanceEngine.getBackingBreakdown() : null;
+          const totalBacking = p.totalClubBacking !== undefined ? Number(p.totalClubBacking) : (bk ? bk.totalClubBacking : 0);
+          const covPct = p.totalCoveragePct !== undefined ? Number(p.totalCoveragePct) : (bk ? bk.totalCoveragePct : 100);
+          const spLine = totalBacking > 0
+            ? `🛡️ کل پشتوانه مالی صندوق: *${ME.formatMoney(totalBacking)}*${covPct > 0 ? ` (پوشش ${ME.toFa(covPct)}٪ سودها)` : ''}`
             : null;
 
           if (tone === 'sport') {
@@ -10026,8 +10169,8 @@
         const settledCycles = st.cycles.filter(c => c.status === 'archived');
         const settledTotal = settledCycles.reduce((s, c) => s + (Number(c.calcSnapshot.totalPayout) || 0), 0);
         const princ = window.AdminFundEngine.getActivePrincipal();
-        const spTot = window.SponsorEngine ? window.SponsorEngine.getTotals().totalSupport : 0;
-        const reserve = Math.max(0, window.AdminFundEngine.getBalance() - princ);
+        const bk = window.PoolFinanceEngine ? window.PoolFinanceEngine.getBackingBreakdown() : null;
+        const totalBacking = bk ? bk.totalClubBacking : Math.max(0, window.AdminFundEngine.getBalance() - princ);
         const clubName = shortClubBrand(st.settings.brandName);
 
         open({
@@ -10037,14 +10180,18 @@
           memberName: `${ME.toFa(st.customers.length)} عضو فعال کلاب`,
           tierLabel: `${ME.toFa(activeCount)} چرخه فعال • ${ME.toFa(settledCycles.length)} تسویه`,
           headline: `گزارش زنده ${clubName}`,
-          subHeadline: 'وضعیت چرخه‌های در جریان، تسویه‌ها و پشتوانه مالی',
+          subHeadline: 'وضعیت چرخه‌های در جریان، تسویه‌ها و کل پشتوانه مالی صندوق',
           lbl1: 'سرمایه در جریان',
-          lbl2: spTot > 0 ? 'پشتوانه اسپانسرها' : 'ذخیره پشتوانه',
+          lbl2: 'کل پشتوانه مالی صندوق',
           lbl2Prefix: '',
           lbl3: 'مجموع تسویه‌شده',
           payableDeposit: princ,
-          netProfit: spTot > 0 ? spTot : reserve,
+          netProfit: totalBacking,
           totalPayout: settledTotal,
+          totalClubBacking: totalBacking,
+          adminBacking: bk ? bk.adminBacking : totalBacking,
+          sponsorBacking: bk ? bk.sponsorBacking : 0,
+          totalCoveragePct: bk ? bk.totalCoveragePct : 100,
           membersCount: st.customers.length,
           activeCount, confCount, exitCount,
           settledCount: settledCycles.length,
@@ -12233,32 +12380,33 @@
           sbSp.style.display = totals.activeCount > 0 ? 'inline-block' : 'none';
           sbSp.textContent = ME.toFa(totals.activeCount);
         }
+        const bk = window.PoolFinanceEngine ? window.PoolFinanceEngine.getBackingBreakdown() : { adminBacking: 0, sponsorBacking: totals.totalSupport, totalClubBacking: totals.totalSupport, totalCoveragePct: totals.coveragePct, totalProfitNeeded: totals.totalProfitNeeded };
         const dashPill = document.getElementById('dashBannerSponsorPill');
         if (dashPill) {
-          dashPill.textContent = totals.totalSupport > 0
-            ? `🤝 پشتوانه اسپانسرها: ${ME.formatMoney(totals.totalSupport)} (${ME.toFa(totals.coveragePct)}٪ پوشش سود)`
-            : `🤝 هنوز اسپانسر ثبت نشده — افزودن حامی مالی`;
+          dashPill.textContent = bk.totalClubBacking > 0
+            ? `🛡️ کل پشتوانه صندوق: ${ME.formatMoney(bk.totalClubBacking)} (${ME.toFa(bk.totalCoveragePct)}٪ پوشش)`
+            : `🤝 ثبت پشتوانه مدیر یا حامی مالی`;
         }
 
-        const meterPct = Math.min(100, Math.max(0, totals.coveragePct));
+        const meterPct = Math.min(100, Math.max(0, bk.totalCoveragePct));
         const stripHtml = `
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
             <div>
-              <div style="font-size:14.5px;font-weight:900;color:var(--gold-light);">🤝 مرکز اسپانسرها، تأمین سود و زیرساخت جذب مشتری</div>
+              <div style="font-size:14.5px;font-weight:900;color:var(--gold-light);">🛡️ کل پشتوانه مالی کلاب: ${ME.formatMoney(bk.totalClubBacking)}</div>
               <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
-                ${ME.toFa(totals.activeCount)} اسپانسر فعال • تأمین سود: <b style="color:var(--emerald);">${ME.formatMoney(totals.profitSupport)}</b> • زیرساخت و جذب: <b style="color:var(--vortex-light);">${ME.formatMoney(totals.infraSupport)}</b>
+                پشتوانه مدیریت: <b style="color:var(--emerald);">${ME.formatMoney(bk.adminBacking)}</b> • ${ME.toFa(totals.activeCount)} حامی مالی: <b style="color:var(--gold-light);">${ME.formatMoney(totals.totalSupport)}</b> (سود: ${ME.formatNum(totals.profitSupport)} | زیرساخت: ${ME.formatNum(totals.infraSupport)})
               </div>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
               <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openSponsorModal()">➕ ثبت اسپانسر</button>
-              <button type="button" class="btn btn-purple btn-sm" onclick="window.UIRenderer.openSponsorsOverviewPoster()">📸 پوستر حامیان</button>
+              <button type="button" class="btn btn-purple btn-sm" onclick="window.UIRenderer.openSponsorsOverviewPoster()">📸 پوستر پشتوانه</button>
               <button type="button" class="btn btn-ghost btn-sm" onclick="window.UIRenderer.switchTab('fund', 'sponsors')">مدیریت کامل ←</button>
             </div>
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;margin-bottom:5px;">
-              <span style="color:var(--text-muted);">ضریب پوشش سود چرخه‌ها توسط بودجه اسپانسرها</span>
-              <span style="color:${totals.coveragePct >= 100 ? 'var(--emerald)' : 'var(--gold-light)'};">${ME.toFa(totals.coveragePct)}٪ (${ME.formatMoney(totals.profitSupport)} از ${ME.formatMoney(totals.totalProfitNeeded)})</span>
+              <span style="color:var(--text-muted);">ضریب پوشش سود چرخه‌ها (پشتوانه مدیر + حامیان مالی)</span>
+              <span style="color:${bk.totalCoveragePct >= 100 ? 'var(--emerald)' : 'var(--gold-light)'};">${ME.toFa(bk.totalCoveragePct)}٪ (${ME.formatMoney(bk.totalClubBacking)} در برابر ${ME.formatMoney(bk.totalProfitNeeded)})</span>
             </div>
             <div class="sponsor-meter-track"><div class="sponsor-meter-fill" style="width:${meterPct}%;"></div></div>
           </div>
@@ -12504,36 +12652,36 @@
         const ME = window.MathEngine;
         const totals = SE.getTotals();
         const actives = SE.getActive();
-        if (!totals.totalCount) { toast('ابتدا حداقل یک اسپانسر ثبت کنید', 'ruby'); return; }
-        const listLines = actives.map(s =>
-          `• *${s.name}* (${s.category}): ${ME.formatMoney((Number(s.profitBudget) || 0) + (Number(s.infraBudget) || 0))}`
-        );
+        const bk = window.PoolFinanceEngine ? window.PoolFinanceEngine.getBackingBreakdown() : { adminBacking: 0, sponsorBacking: totals.totalSupport, totalClubBacking: totals.totalSupport, totalCoveragePct: totals.coveragePct };
+        if (bk.totalClubBacking <= 0) { toast('ابتدا پشتوانه صندوق یا یک حامی مالی ثبت کنید', 'ruby'); return; }
+        const listLines = actives.map(s => `• *${s.name}* (${s.category})`);
         const details = [
-          `🏆 مجموع کل پشتوانه اسپانسرها: *${ME.formatMoney(totals.totalSupport)}*`,
-          `💰 بودجه تأمین سود چرخه‌ها: *${ME.formatMoney(totals.profitSupport)}* (پوشش ${ME.toFa(totals.coveragePct)}٪ سودها)`,
-          `🚀 بودجه زیرساخت و جذب مشتری: *${ME.formatMoney(totals.infraSupport)}*`,
-          ``,
-          `حامیان فعال کلاب:`,
+          `🏆 کل پشتوانه مالی صندوق وورتکس: *${ME.formatMoney(bk.totalClubBacking)}*`,
+          `🛡️ پشتوانه اختصاصی مدیریت کلاب: *${ME.formatMoney(bk.adminBacking)}*`,
+          totals.totalSupport > 0 ? `🤝 حمایت مالی حامیان و اسپانسرها (${ME.toFa(totals.activeCount)} حامی فعال): *${ME.formatMoney(totals.totalSupport)}*` : null,
+          `✅ ضریب پوشش سود چرخه‌ها: *${ME.toFa(bk.totalCoveragePct)}٪*`,
+          listLines.length ? '' : null,
+          listLines.length ? 'حامیان رسمی همراه کلاب:' : null,
           ...listLines
-        ].join('\n');
+        ].filter(x => x !== null).join('\n');
 
         window.TelegramStudio.open({
-          studioTitle: '📸 پوستر کل اسپانسرها و پشتوانه مالی',
+          studioTitle: '📸 پوستر کل پشتوانه مالی و حامیان',
           eventType: 'sponsor_showcase',
-          invoiceNo: 'BACKERS',
-          memberName: `${ME.toFa(totals.activeCount)} اسپانسر فعال کلاب`,
-          tierLabel: `پوشش ${ME.toFa(totals.coveragePct)}٪ سودها`,
-          headline: 'پشتوانه مالی و اسپانسرهای کلاب وورتکس',
-          subHeadline: 'تأمین سود منظم چرخه‌ها + بودجه زیرساخت و جذب مشتری',
-          lbl1: 'کل بودجه تأمین سود',
-          lbl2: 'کل بودجه زیرساخت و جذب',
-          lbl3: 'مجموع پشتیبانی مالی',
-          payableDeposit: totals.profitSupport,
-          netProfit: totals.infraSupport,
-          totalPayout: totals.totalSupport,
+          invoiceNo: 'BACKING',
+          memberName: totals.activeCount > 0 ? `مدیریت + ${ME.toFa(totals.activeCount)} حامی فعال` : 'پشتوانه اختصاصی کلاب',
+          tierLabel: `پوشش ${ME.toFa(bk.totalCoveragePct)}٪ سودها`,
+          headline: 'کل پشتوانه مالی و حامیان کلاب وورتکس',
+          subHeadline: 'مجموع پشتوانه مدیریت و حمایت حامیان رسمی برای تسویه منظم چرخه‌ها',
+          lbl1: 'پشتوانه مدیریت کلاب',
+          lbl2: 'حمایت حامیان و اسپانسرها',
+          lbl3: 'کل پشتوانه مالی صندوق',
+          payableDeposit: bk.adminBacking,
+          netProfit: bk.sponsorBacking,
+          totalPayout: bk.totalClubBacking,
           finalDays: 1,
-          durationLabel: `${ME.toFa(totals.activeCount)} حامی فعال`,
-          footerNote: `پوشش ${ME.toFa(totals.coveragePct)}٪ سود چرخه‌ها توسط اسپانسرهای کلاب`,
+          durationLabel: `پوشش ${ME.toFa(bk.totalCoveragePct)}٪`,
+          footerNote: `مجموع پشتوانه نقدی و حمایتی صندوق: ${ME.formatMoney(bk.totalClubBacking)}`,
           sponsorDetailsText: details,
           allowPrivacy: false,
           createdAt: Date.now()
