@@ -544,7 +544,8 @@
     .filter-bar .input { flex: 1; min-width: 180px; }
 
     .form-group { margin-bottom: 12px; }
-    .form-label { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+    .form-label { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+    .form-label > button, .form-label > .badge { margin-right: auto; }
     .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     @media (max-width: 560px) { .form-row-2, .form-row-3 { grid-template-columns: 1fr; } }
@@ -1578,7 +1579,7 @@
       <img data-vortex-src="club_icon" alt="VORTEX CLUB" class="brand-logo-img" style="width:38px;height:38px;border-radius:11px;" />
       <div>
         <div id="mobileBrandName" class="brand-title" style="font-size:13.5px;">VORTEX CLUB | کلاب وورتکس</div>
-        <div style="font-size:10px;color:var(--vortex-light);font-weight:700;">@VortexCycle • @VortexClub24_bot</div>
+        <div dir="ltr" style="font-size:10px;color:var(--vortex-light);font-weight:700;text-align:right;unicode-bidi:isolate;">@VortexCycle • @VortexClub24_bot</div>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:6px;">
@@ -2367,51 +2368,73 @@
               <button type="button" class="btn btn-purple btn-sm" onclick="window.UIRenderer.openGoalRoadmapPoster()">📸 پوستر بنری نقشه راه هدف</button>
             </div>
 
+            <div class="alert-box alert-emerald" style="margin-bottom:12px;font-size:11.5px;">
+              ✅ <b>محاسبه ۱۰۰٪ دقیق بر اساس جدول مراحل واقعی شما:</b> این برنامه‌ریز مستقیماً مراحل، مبلغ ورود، مدت زمان و درصد سود واقعی تعریف‌شده در <b>«جدول مراحل»</b> را به‌صورت پلکانی محاسبه می‌کند تا اعداد کاملاً منطبق باشند.
+            </div>
+
             <div class="form-row-3">
               <div class="form-group">
                 <label class="form-label">افق هدف کاربر</label>
                 <select id="gpHorizon" class="select" onchange="window.UIRenderer.runGoalPlanner()">
-                  <option value="3">📅 برنامه ۳ ماهه (شروع و تثبیت)</option>
-                  <option value="6">📅 برنامه ۶ ماهه (رشد میان‌مدت)</option>
-                  <option value="12" selected>🏆 برنامه ۱ ساله (مسیر VIP محبوب)</option>
-                  <option value="24">👑 برنامه ۲ ساله (ساخت سرمایه بلندمدت)</option>
+                  <option value="3" selected>📅 برنامه ۳ ماهه (۹۰ روز — شروع و تثبیت)</option>
+                  <option value="6">📅 برنامه ۶ ماهه (۱۸۰ روز — رشد میان‌مدت)</option>
+                  <option value="12">🏆 برنامه ۱ ساله (۳۶۵ روز — مسیر VIP محبوب)</option>
+                  <option value="24">👑 برنامه ۲ ساله (۷۳۰ روز — ساخت سرمایه بلندمدت)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label">سرمایه شروع عضو (<span class="currency-lbl">تومان</span>)</label>
-                <input id="gpStartCapital" class="input" type="number" step="50000" min="50000" value="200000" oninput="window.UIRenderer.runGoalPlanner()" />
+                <label class="form-label">شروع از مرحله شماره</label>
+                <input id="gpStartStage" class="input" type="number" min="1" max="50" value="1" oninput="window.UIRenderer.runGoalPlanner()" />
               </div>
               <div class="form-group">
-                <label class="form-label">میانگین چرخه در هر ماه</label>
-                <input id="gpCyclesPerMonth" class="input" type="number" min="1" max="15" value="4" oninput="window.UIRenderer.runGoalPlanner()" />
+                <label class="form-label">وقفه بین هر دو مرحله (روز)</label>
+                <input id="gpGapDays" class="input" type="number" min="0" max="30" step="0.5" value="0" oninput="window.UIRenderer.runGoalPlanner()" />
               </div>
             </div>
 
             <div class="form-row-3">
               <div class="form-group">
-                <label class="form-label">انتخاب سبک دوره و تخفیف</label>
+                <label class="form-label">حالت زمان دوره‌ها</label>
                 <select id="gpDurationMode" class="select" onchange="window.UIRenderer.runGoalPlanner()">
-                  <option value="normal">⏱️ دوره عادی (چرخش سریع‌تر)</option>
-                  <option value="extend25" selected>⏳ دوره +۲۵٪ زمان (بونوس سود اضافه)</option>
-                  <option value="extend50">🔥 دوره +۵۰٪ زمان (حداکثر سود و تعهد)</option>
+                  <option value="normal" selected>⏱️ زمان عادی (دقیقاً مطابق جدول مراحل)</option>
+                  <option value="extend25">⏳ +۲۵٪ زمان (بونوس سود اضافه هر مرحله)</option>
+                  <option value="extend50">🔥 +۵۰٪ زمان (حداکثر سود هر مرحله)</option>
                 </select>
               </div>
               <div class="form-group">
-                <label class="form-label">درصد سود میانگین هر دوره (%)</label>
-                <input id="gpAvgProfitPct" class="input" type="number" step="0.5" min="1" value="10" oninput="window.UIRenderer.runGoalPlanner()" />
+                <label class="form-label">کد ویژه اختیاری در طول مسیر</label>
+                <select id="gpCodeId" class="select" onchange="window.UIRenderer.runGoalPlanner()">
+                  <option value="">بدون کد ویژه</option>
+                </select>
               </div>
               <div class="form-group">
-                <label class="form-label">استراتژی سود ماهانه کاربر</label>
+                <label class="form-label">استراتژی مدیریت سود پایان هر مرحله</label>
                 <select id="gpCompoundMode" class="select" onchange="window.UIRenderer.runGoalPlanner()">
-                  <option value="half" selected>⚖️ ۵۰٪ برداشت + ۵۰٪ ترکیب در چرخه بعد (متعادل)</option>
-                  <option value="full">🚀 ۱۰۰٪ ترکیب (حداکثر رشد مرکب هدف)</option>
-                  <option value="none">💸 برداشت کامل سود در پایان هر دوره (درآمد ثابت)</option>
+                  <option value="full">🚀 ۱۰۰٪ در کیف پول جهت کاهش مابه‌تفاوت مرحله بعد</option>
+                  <option value="half">⚖️ ۵۰٪ برداشت نقدی سود + ۵۰٪ کمک به مابه‌تفاوت مرحله بعد</option>
+                  <option value="none" selected>💸 برداشت کامل سود نقدی در پایان هر مرحله</option>
                 </select>
               </div>
             </div>
 
             <div id="gpResultKpis" class="grid-kpi" style="margin-top:6px;"></div>
             <div id="gpMilestonesBox" class="alert-box alert-info" style="margin-top:8px;"></div>
+
+            <div class="table-wrap" style="margin-top:10px;">
+              <table class="compact-table">
+                <thead>
+                  <tr>
+                    <th>مرحله</th>
+                    <th>مبلغ ورود</th>
+                    <th>مدت / تجمعی</th>
+                    <th>درصد و سود خالص</th>
+                    <th>مابه‌تفاوت نقدی</th>
+                    <th>برداشت سود</th>
+                  </tr>
+                </thead>
+                <tbody id="gpBreakdownBody"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="card" style="border-color:rgba(240,79,103,0.45);">
@@ -3955,15 +3978,24 @@
             ? m.baseDays + (s - 1) * m.daysGrowthVal
             : m.baseDays * Math.pow(m.daysGrowthVal, s - 1);
           const prof = Number((m.baseProfitPct + (s - 1) * (m.profitStepPct || 0)).toFixed(2));
+          const roundedDep = Math.max(1000, Math.round(dep));
           list.push({
             id: `stg_${s}`,
             stageNumber: s,
+            code: `VX-${String(s).padStart(3, '0')}`,
             title: `مرحله ${toFaLocal(s)}`,
-            depositAmount: Math.max(1000, Math.round(dep)),
+            depositAmount: roundedDep,
             durationDays: Math.max(0.5, Number(days.toFixed(1))),
             profitPct: Math.max(0, prof),
             extend25BonusPct: Number(m.extend25BonusPct ?? 2),
             extend50BonusPct: Number(m.extend50BonusPct ?? 4),
+            lifecycleStatus: 'active',
+            capacityCap: Math.max(5000000, roundedDep * 40),
+            relatedFeePct: 1,
+            yieldMethod: 'سهم متناسب از بازده واقعی قابل‌ردیابی استخر',
+            renewalTerms: 'تمدید پس از تطبیق نقدینگی و تایید ظرفیت دوره',
+            riskLevel: s <= 2 ? 'low' : (s <= 4 ? 'medium' : 'high'),
+            ruleVersion: 'v13.1',
             active: true,
             notes: ''
           });
@@ -4234,7 +4266,10 @@
         st.stages.forEach((stg, idx) => {
           const n = Number(stg.stageNumber) || (idx + 1);
           if (!stg.code) stg.code = `VX-${String(n).padStart(3, '0')}`;
-          if (!stg.lifecycleStatus) stg.lifecycleStatus = stg.active === false ? 'inactive' : (n === 3 ? 'experimental' : 'active');
+          if (!stg.lifecycleStatus) stg.lifecycleStatus = stg.active === false ? 'inactive' : 'active';
+          if (!st._v13_fixed_stg3_exp && n === 3 && stg.lifecycleStatus === 'experimental' && stg.active !== false) {
+            stg.lifecycleStatus = 'active';
+          }
           if (!stg.capacityCap || !Number.isFinite(Number(stg.capacityCap))) stg.capacityCap = Math.max(5000000, (Number(stg.depositAmount) || 100000) * 40);
           if (!stg.yieldMethod) stg.yieldMethod = 'سهم متناسب از بازده واقعی قابل‌ردیابی استخر';
           if (stg.relatedFeePct === undefined) stg.relatedFeePct = 1;
@@ -4243,6 +4278,7 @@
           if (!stg.ruleVersion) stg.ruleVersion = st.ruleVersion;
           if (!stg.tierTag) stg.tierTag = defaultNames[idx] || `Tier ${n}`;
         });
+        st._v13_fixed_stg3_exp = true;
 
         if (Array.isArray(st.customers)) {
           st.customers.forEach(c => {
@@ -6419,44 +6455,120 @@
         };
       }
 
-      function calculateGoalRoadmap({ months = 12, startCapital = 200000, cyclesPerMonth = 4, durationMode = 'extend25', avgProfitPct = 10, compoundMode = 'half' }) {
+      function calculateGoalRoadmap({ months = 3, startStage = 1, gapDays = 0, durationMode = 'normal', codeId = '', compoundMode = 'none' }) {
         const cfg = getConfig();
         const st = window.StateStore.get();
-        const m = st.systemModel || {};
-        const durBonus = durationMode === 'extend50' ? (Number(m.extend50BonusPct) || 4) : (durationMode === 'extend25' ? (Number(m.extend25BonusPct) || 2) : 0);
-        const effProfitPct = Math.max(1, (Number(avgProfitPct) || 10) + durBonus);
-        const totalMonths = Math.max(1, parseInt(months, 10) || 12);
-        const cpm = Math.max(1, Math.min(15, parseInt(cyclesPerMonth, 10) || 4));
-        const totalCycles = totalMonths * cpm;
+        const ME = window.MathEngine;
+        const totalMonths = Math.max(1, parseInt(months, 10) || 3);
+        const horizonDays = totalMonths === 12 ? 365 : (totalMonths === 24 ? 730 : totalMonths * 30);
+        const sStart = Math.max(1, Math.min(50, parseInt(startStage, 10) || 1));
+        const gap = Math.max(0, Math.min(30, Number(gapDays) || 0));
+        const codeObj = codeId ? (st.codes || []).find(c => c.id === codeId || c.code === codeId) : null;
+        const loyaltyAfter = Math.max(1, Number(cfg.loyaltyDiscountAfterCycles) || 3);
+        const loyaltyPct = Math.max(0, Number(cfg.loyaltyDiscountPct) || 15);
 
-        let capital = Math.max(10000, Number(startCapital) || 200000);
+        let usedDays = 0;
+        let wallet = 0;
+        let netCashIn = 0;
         let totalProfitEarned = 0;
+        let totalCodeCost = 0;
         let totalWithdrawn = 0;
-        const maxCapitalCap = capital * 25;
+        let lastStageCalc = null;
+        const steps = [];
 
-        for (let i = 1; i <= totalCycles; i++) {
-          const loyaltyBonus = i > (Number(cfg.loyaltyDiscountAfterCycles) || 3) ? 1 : 0;
-          const cycleProfit = Math.round(capital * ((effProfitPct + loyaltyBonus) / 100));
-          totalProfitEarned += cycleProfit;
-          if (compoundMode === 'full') {
-            capital = Math.min(maxCapitalCap, capital + cycleProfit);
-          } else if (compoundMode === 'half') {
-            const reinvest = Math.round(cycleProfit * 0.5);
-            capital = Math.min(maxCapitalCap, capital + reinvest);
-            totalWithdrawn += (cycleProfit - reinvest);
-          } else {
-            totalWithdrawn += cycleProfit;
+        for (let idx = 0; idx < 50; idx++) {
+          const s = sStart + idx;
+          if (s > 50) break;
+          const calc = ME.calculateStage({ stage: s, timeMode: durationMode, codeObj });
+          const stepGap = idx === 0 ? 0 : gap;
+          const stepDays = Number(calc.finalDays) || 1;
+
+          // Always include at least the first stage; afterwards stop if adding next stage exceeds horizonDays
+          if (idx > 0 && (usedDays + stepGap + stepDays) > horizonDays + 0.001) {
+            break;
           }
+
+          usedDays = Number((usedDays + stepGap + stepDays).toFixed(1));
+          const rawCodePrice = Number(calc.codePrice) || 0;
+          const hasLoyaltyDisc = idx >= loyaltyAfter && rawCodePrice > 0;
+          const effectiveCodePrice = hasLoyaltyDisc
+            ? Math.max(0, Math.round(rawCodePrice * (1 - loyaltyPct / 100)))
+            : rawCodePrice;
+
+          const stepDue = Number(calc.payableDeposit) + effectiveCodePrice;
+          const cashTopUp = Math.max(0, stepDue - wallet);
+          const walletUsed = Math.min(wallet, stepDue);
+          wallet = wallet - walletUsed;
+          netCashIn += cashTopUp;
+          totalCodeCost += effectiveCodePrice;
+
+          const profit = Number(calc.netProfit) || 0;
+          totalProfitEarned += profit;
+
+          let withdrawnThisStep = 0;
+          if (compoundMode === 'none') {
+            withdrawnThisStep = profit;
+            wallet += Number(calc.payableDeposit);
+          } else if (compoundMode === 'half') {
+            withdrawnThisStep = Math.round(profit * 0.5);
+            wallet += Number(calc.payableDeposit) + (profit - withdrawnThisStep);
+          } else {
+            // full: 100% stays in wallet to reduce next stage out-of-pocket difference
+            wallet += Number(calc.totalPayout);
+          }
+          totalWithdrawn += withdrawnThisStep;
+          lastStageCalc = calc;
+
+          steps.push({
+            stage: s,
+            stageTitle: calc.stageTitle,
+            deposit: Number(calc.payableDeposit),
+            codePrice: effectiveCodePrice,
+            days: stepDays,
+            cumDays: usedDays,
+            profitPct: Number(calc.effectiveProfitPct),
+            netProfit: profit,
+            totalPayout: Number(calc.totalPayout),
+            cashTopUp,
+            withdrawn: withdrawnThisStep,
+            walletAfter: wallet
+          });
         }
 
-        const totalWealth = capital + totalWithdrawn;
-        const roiPct = Math.round(((totalWealth - startCapital) / Math.max(1, startCapital)) * 100);
-        const loyaltyPct = Number(cfg.loyaltyDiscountPct) || 15;
+        const totalCycles = steps.length;
+        const startDeposit = steps.length ? steps[0].deposit : 100000;
+        const endStage = steps.length ? steps[steps.length - 1].stage : sStart;
+        const netProfitAfterCodes = totalProfitEarned - totalCodeCost;
+        const totalWealth = wallet + totalWithdrawn;
+        const roiPct = netCashIn > 0 ? Number(((netProfitAfterCodes / netCashIn) * 100).toFixed(1)) : 0;
+        const avgProfitPct = totalCycles > 0
+          ? Number((steps.reduce((s, x) => s + x.profitPct, 0) / totalCycles).toFixed(2))
+          : 0;
 
         return {
-          totalMonths, totalCycles, startCapital, finalCapital: capital,
-          totalProfitEarned, totalWithdrawn, totalWealth, roiPct,
-          effProfitPct, loyaltyPct, durationMode, compoundMode
+          totalMonths,
+          horizonDays,
+          usedDays,
+          startStage: sStart,
+          endStage,
+          totalCycles,
+          startCapital: startDeposit,
+          netCashIn,
+          finalWallet: wallet,
+          finalCapital: lastStageCalc ? Number(lastStageCalc.payableDeposit) : startDeposit,
+          totalProfitEarned,
+          totalCodeCost,
+          netProfitAfterCodes,
+          totalWithdrawn,
+          totalWealth,
+          roiPct,
+          avgProfitPct,
+          loyaltyPct,
+          loyaltyAfter,
+          durationMode,
+          compoundMode,
+          codeUsed: codeObj ? codeObj.code : '',
+          steps
         };
       }
 
@@ -12389,90 +12501,113 @@
         );
       }
 
+      function syncGpCodeSelect() {
+        const sel = document.getElementById('gpCodeId');
+        if (!sel) return;
+        const st = window.StateStore.get();
+        const prev = sel.value;
+        const activeCodes = (st.codes || []).filter(c => c.active !== false);
+        sel.innerHTML = '<option value="">بدون کد ویژه</option>' + activeCodes.map(c => `<option value="${c.id}">🎟️ ${esc(c.code)} — ${esc(c.title)}</option>`).join('');
+        if (prev && activeCodes.some(c => c.id === prev)) sel.value = prev;
+      }
+
+      function readGoalPlannerInputs() {
+        return {
+          months: Number(document.getElementById('gpHorizon')?.value) || 3,
+          startStage: Number(document.getElementById('gpStartStage')?.value) || 1,
+          gapDays: Number(document.getElementById('gpGapDays')?.value) || 0,
+          durationMode: document.getElementById('gpDurationMode')?.value || 'normal',
+          codeId: document.getElementById('gpCodeId')?.value || '',
+          compoundMode: document.getElementById('gpCompoundMode')?.value || 'none'
+        };
+      }
+
       function runGoalPlanner() {
         const AB = window.AntiAbuseEngine;
         const ME = window.MathEngine;
         const kpiEl = document.getElementById('gpResultKpis');
         const boxEl = document.getElementById('gpMilestonesBox');
+        const tbody = document.getElementById('gpBreakdownBody');
         if (!AB || !kpiEl) return;
 
-        const g = AB.calculateGoalRoadmap({
-          months: Number(document.getElementById('gpHorizon')?.value) || 12,
-          startCapital: Number(document.getElementById('gpStartCapital')?.value) || 200000,
-          cyclesPerMonth: Number(document.getElementById('gpCyclesPerMonth')?.value) || 4,
-          durationMode: document.getElementById('gpDurationMode')?.value || 'extend25',
-          avgProfitPct: Number(document.getElementById('gpAvgProfitPct')?.value) || 10,
-          compoundMode: document.getElementById('gpCompoundMode')?.value || 'half'
-        });
+        syncGpCodeSelect();
+        const g = AB.calculateGoalRoadmap(readGoalPlannerInputs());
 
         kpiEl.innerHTML = `
           <div class="kpi-card">
-            <div class="kpi-label"><span>تعداد کل چرخه‌ها</span><span>🔄</span></div>
-            <div class="kpi-value">${ME.toFa(g.totalCycles)} دوره</div>
-            <div class="kpi-sub">در افق ${ME.toFa(g.totalMonths)} ماهه</div>
+            <div class="kpi-label"><span>مراحل طی‌شده در افق</span><span>🪜</span></div>
+            <div class="kpi-value">${ME.toFa(g.totalCycles)} مرحله</div>
+            <div class="kpi-sub">مرحله ${ME.toFa(g.startStage)} تا ${ME.toFa(g.endStage)} (${ME.formatDuration(g.usedDays)} از ${ME.toFa(g.horizonDays)} روز)</div>
           </div>
           <div class="kpi-card kpi-emerald">
-            <div class="kpi-label"><span>مجموع سود انباشته</span><span>⚡</span></div>
+            <div class="kpi-label"><span>مجموع سود واقعی مراحل</span><span>⚡</span></div>
             <div class="kpi-value">+${ME.formatMoney(g.totalProfitEarned)}</div>
-            <div class="kpi-sub">سود موثر هر دوره: ${ME.formatPct(g.effProfitPct)}</div>
+            <div class="kpi-sub">میانگین سود: ${ME.formatPct(g.avgProfitPct)}${g.totalCodeCost > 0 ? ` • هزینه کد: ${ME.formatNum(g.totalCodeCost)}` : ''}</div>
+          </div>
+          <div class="kpi-card kpi-info">
+            <div class="kpi-label"><span>خالص نقدینگی واریزی عضو</span><span>💳</span></div>
+            <div class="kpi-value">${ME.formatMoney(g.netCashIn)}</div>
+            <div class="kpi-sub">شروع از ${ME.formatMoney(g.startCapital)} + مابه‌تفاوت‌ها</div>
           </div>
           <div class="kpi-card kpi-gold">
             <div class="kpi-label"><span>ارزش کل پایان مسیر</span><span>🏆</span></div>
             <div class="kpi-value">${ME.formatMoney(g.totalWealth)}</div>
-            <div class="kpi-sub">رشد تجمیعی: ${ME.toFa(g.roiPct)}٪</div>
-          </div>
-          <div class="kpi-card kpi-info">
-            <div class="kpi-label"><span>تخفیف وفاداری فعال‌شده</span><span>🎟️</span></div>
-            <div class="kpi-value">${ME.formatPct(g.loyaltyPct)} تخفیف</div>
-            <div class="kpi-sub">روی کدهای ویژه پس از چرخه ${ME.toFa(AB.getConfig().loyaltyDiscountAfterCycles)}</div>
+            <div class="kpi-sub">بازدهی روی نقدینگی: +${ME.formatPct(g.roiPct)}</div>
           </div>
         `;
 
         if (boxEl) {
           boxEl.innerHTML = `
-            🎯 <b>جمع‌بندی مسیر ${ME.toFa(g.totalMonths)} ماهه:</b> با شروع از <b>${ME.formatMoney(g.startCapital)}</b> و انجام منظم <b>${ME.toFa(g.totalCycles)}</b> دوره، عضو هم <b>${ME.formatMoney(g.totalWithdrawn)}</b> سود نقدی برداشت می‌کند و هم سرمایه فعالش به <b>${ME.formatMoney(g.finalCapital)}</b> می‌رسد (مجموع دارایی و سود: <b>${ME.formatMoney(g.totalWealth)}</b>).
+            🎯 <b>جمع‌بندی دقیق مسیر ${ME.toFa(g.totalMonths)} ماهه (مرحله ${ME.toFa(g.startStage)} تا ${ME.toFa(g.endStage)} در ${ME.formatDuration(g.usedDays)}):</b>
+            عضو در مجموع <b>${ME.formatMoney(g.netCashIn)}</b> نقدینگی خالص وارد می‌کند (پس از کسر گردش کیف پول)، در پایان مسیر <b>${ME.formatMoney(g.totalWithdrawn)}</b> سود نقدی برداشت کرده و <b>${ME.formatMoney(g.finalWallet)}</b> در کیف پول/سرمایه فعال دارد — مجموع دارایی و سود: <b>${ME.formatMoney(g.totalWealth)}</b> (سود خالص مراحل: <b>+${ME.formatMoney(g.totalProfitEarned)}</b>${g.totalCodeCost > 0 ? ` و پس از کسر ${ME.formatMoney(g.totalCodeCost)} هزینه کد: <b>+${ME.formatMoney(g.netProfitAfterCodes)}</b>` : ''}).
           `;
+        }
+
+        if (tbody) {
+          tbody.innerHTML = g.steps.map(st => `
+            <tr>
+              <td><span class="badge badge-vortex">مرحله ${ME.toFa(st.stage)}</span></td>
+              <td style="font-weight:800;">${ME.formatMoney(st.deposit)}${st.codePrice > 0 ? `<div style="font-size:10px;color:var(--info);">+${ME.formatNum(st.codePrice)} کد</div>` : ''}</td>
+              <td>${ME.formatDuration(st.days)} <span style="color:var(--text-dim);font-size:10.5px;">(روز ${ME.toFa(st.cumDays)})</span></td>
+              <td style="color:var(--emerald);font-weight:800;">+${ME.formatMoney(st.netProfit)} <span style="font-size:10.5px;color:var(--text-muted);">(${ME.formatPct(st.profitPct)})</span></td>
+              <td style="color:var(--gold-light);font-weight:700;">${st.cashTopUp > 0 ? ME.formatMoney(st.cashTopUp) : '۰ (پوشش کیف پول ✅)'}</td>
+              <td style="color:var(--info);">${st.withdrawn > 0 ? ME.formatMoney(st.withdrawn) : '—'}</td>
+            </tr>
+          `).join('');
         }
       }
 
       function openGoalRoadmapPoster() {
         const AB = window.AntiAbuseEngine;
         const ME = window.MathEngine;
-        const g = AB.calculateGoalRoadmap({
-          months: Number(document.getElementById('gpHorizon')?.value) || 12,
-          startCapital: Number(document.getElementById('gpStartCapital')?.value) || 200000,
-          cyclesPerMonth: Number(document.getElementById('gpCyclesPerMonth')?.value) || 4,
-          durationMode: document.getElementById('gpDurationMode')?.value || 'extend25',
-          avgProfitPct: Number(document.getElementById('gpAvgProfitPct')?.value) || 10,
-          compoundMode: document.getElementById('gpCompoundMode')?.value || 'half'
-        });
+        const g = AB.calculateGoalRoadmap(readGoalPlannerInputs());
 
         const hLabel = g.totalMonths === 24 ? '۲ ساله VIP' : (g.totalMonths === 12 ? '۱ ساله طلایی' : `${ME.toFa(g.totalMonths)} ماهه`);
         const details = [
-          `🎯 برنامه هدفمند: *${hLabel}* (${ME.toFa(g.totalCycles)} چرخه منظم)`,
-          `💰 سرمایه شروع: *${ME.formatMoney(g.startCapital)}*`,
-          `⚡ مجموع سود پیش‌بینی‌شده: *+${ME.formatMoney(g.totalProfitEarned)}*`,
-          `🏆 ارزش کل پایان مسیر: *${ME.formatMoney(g.totalWealth)}* (${ME.toFa(g.roiPct)}٪ رشد)`,
-          `🎟️ امتیاز وفاداری: *${ME.formatPct(g.loyaltyPct)} تخفیف* دائمی روی کدهای ویژه پس از دوره ${ME.toFa(AB.getConfig().loyaltyDiscountAfterCycles)}`
+          `🎯 برنامه هدفمند: *${hLabel}* (مرحله ${ME.toFa(g.startStage)} تا ${ME.toFa(g.endStage)} — ${ME.formatDuration(g.usedDays)})`,
+          `💳 خالص نقدینگی موردنیاز عضو: *${ME.formatMoney(g.netCashIn)}*`,
+          `⚡ مجموع سود خالص مراحل: *+${ME.formatMoney(g.netProfitAfterCodes)}*`,
+          `🏆 ارزش کل پایان مسیر: *${ME.formatMoney(g.totalWealth)}* (+${ME.formatPct(g.roiPct)} بازدهی روی نقدینگی)`,
+          `🎟️ امتیاز وفاداری: *${ME.formatPct(g.loyaltyPct)} تخفیف* روی کدهای ویژه پس از دوره ${ME.toFa(g.loyaltyAfter)}`
         ].join('\n');
 
         window.TelegramStudio.open({
           studioTitle: `📸 پوستر نقشه راه ${hLabel}`,
           eventType: 'goal_roadmap',
           invoiceNo: `GOAL-${g.totalMonths}M`,
-          memberName: `برنامه هدف ${hLabel}`,
-          tierLabel: `${ME.toFa(g.totalCycles)} چرخه • تخفیف وفاداری ${ME.formatPct(g.loyaltyPct)}`,
+          memberName: `برنامه هدف ${hLabel} (مرحله ${ME.toFa(g.startStage)} تا ${ME.toFa(g.endStage)})`,
+          tierLabel: `${ME.toFa(g.totalCycles)} مرحله • ${ME.formatDuration(g.usedDays)}`,
           headline: `نقشه راه ${hLabel} کلاب وورتکس`,
-          subHeadline: `شروع از ${ME.formatMoney(g.startCapital)} با استمرار منظم و تخفیف وفاداری`,
-          lbl1: 'سرمایه شروع مسیر',
-          lbl2: 'سود انباشته مسیر',
+          subHeadline: `محاسبه دقیق مطابق جدول مراحل رسمی (شروع از ${ME.formatMoney(g.startCapital)})`,
+          lbl1: 'خالص نقدینگی عضو',
+          lbl2: 'سود خالص کل مسیر',
           lbl3: 'ارزش کل پایان مسیر',
-          payableDeposit: g.startCapital,
-          netProfit: g.totalProfitEarned,
+          payableDeposit: g.netCashIn,
+          netProfit: Math.max(0, g.netProfitAfterCodes),
           totalPayout: g.totalWealth,
           finalDays: 1,
-          durationLabel: hLabel,
-          footerNote: `با تکمیل ${ME.toFa(AB.getConfig().loyaltyDiscountAfterCycles)} چرخه، ${ME.formatPct(g.loyaltyPct)} تخفیف وفاداری کدها فعال می‌شود`,
+          durationLabel: ME.formatDuration(g.usedDays),
+          footerNote: `مرحله ${ME.toFa(g.startStage)} تا ${ME.toFa(g.endStage)} • تخفیف وفاداری ${ME.formatPct(g.loyaltyPct)} پس از مرحله ${ME.toFa(g.loyaltyAfter)}`,
           goalDetailsText: details,
           allowPrivacy: false,
           createdAt: Date.now()
