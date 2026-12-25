@@ -2510,7 +2510,7 @@
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <input id="infJumpInput" class="input" type="number" min="1" max="50" placeholder="شماره مرحله دلخواه (۱ تا ۵۰)..." style="flex:1;min-width:160px;" />
-              <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.jumpInfiniteStage()">📸 پوستر / پیش‌فاکتور این مرحله</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.jumpInfiniteStage()">📣 بنر تبلیغاتی این مرحله</button>
             </div>
           </div>
 
@@ -6008,7 +6008,7 @@
        MODULE 5: AdminFundEngine
        ========================================================================= */
     window.AdminFundEngine = (() => {
-      const IN_POOL_STATUSES = ['deposit_confirmed', 'active', 'exit_queue'];
+      const IN_POOL_STATUSES = ['deposit_confirmed', 'active', 'exit_queue', 'settlement_verified'];
       const getBalance = () => Number(window.StateStore.get().adminFund.balance) || 0;
 
       function getActivePrincipal() {
@@ -7963,6 +7963,7 @@
               ``,
               `سلام *${textName}* عزیز، ورودی تو ثبت شد و رفتی توی صف استارت:`,
               `💰 مبلغ دور ${stageFa}: *${ME.formatMoney(p.payableDeposit)}*`,
+              `⏱️ مدت چرخه: *${durText}* | ⚡ سود هدف: *+${ME.formatMoney(p.netProfit)}*`,
               codeLine,
               walletUsed > 0 ? `👛 کسر از کیف پول: ${ME.formatMoney(walletUsed)} | مابه‌تفاوت: *${ME.formatMoney(cashToPay)}*` : null,
               p.depositRef ? `🔖 پیگیری: ${p.depositRef}` : null,
@@ -7974,7 +7975,7 @@
               `💳 *تایید واریز و صف استارت دور ${stageFa}* ⚡`,
               ``,
               `👤 عضو کلاب: *${textName}* (${tierClean})`,
-              `🔥 مبلغ ثبت‌شده: *${ME.formatMoney(p.payableDeposit)}*`,
+              `🔥 مبلغ ثبت‌شده: *${ME.formatMoney(p.payableDeposit)}* | ⏱️ مدت: ${durText}`,
               codeLine,
               `🚀 وضعیت: تاییدشده — در نوبت استارت چرخه`,
               ...footCh
@@ -7984,7 +7985,8 @@
               `*تایید واریز دور ${stageFa} | ${clubName}*`,
               ``,
               `• عضو: ${textName}`,
-              `• مبلغ دور: *${ME.formatMoney(p.payableDeposit)}*`,
+              `• مبلغ دور: *${ME.formatMoney(p.payableDeposit)}* | مدت: ${durText}`,
+              `• سود پیش‌بینی‌شده: +${ME.formatMoney(p.netProfit)}`,
               codeLine,
               walletUsed > 0 ? `• کیف پول: ${ME.formatMoney(walletUsed)} | نقدی: ${ME.formatMoney(cashToPay)}` : null,
               p.depositRef ? `• پیگیری: ${p.depositRef}` : null,
@@ -7996,7 +7998,7 @@
               `*تایید ورود به دور ${stageFa} | ${clubName}*`,
               ``,
               `• عضو: ${textName} (${tierClean})`,
-              `• مبلغ: *${ME.formatMoney(p.payableDeposit)}*`,
+              `• مبلغ: *${ME.formatMoney(p.payableDeposit)}* | مدت: ${durText}`,
               codeLine,
               `• وضعیت: نوبت شروع دور | ${dateStr}`,
               ...footCh
@@ -8007,6 +8009,7 @@
               ``,
               `واریز شما برای *دور ${stageFa}* با موفقیت تایید شد.`,
               `مبلغ دور: *${ME.formatMoney(p.payableDeposit)}*`,
+              `مدت دور: *${durText}* | سود هدف: +${ME.formatMoney(p.netProfit)}`,
               codeLine,
               walletUsed > 0 ? `استفاده از کیف پول: ${ME.formatMoney(walletUsed)} | مابه‌تفاوت: *${ME.formatMoney(cashToPay)}*` : null,
               p.depositRef ? `شماره پیگیری: ${p.depositRef}` : null,
@@ -8019,6 +8022,7 @@
               ``,
               `عضو کلاب: ${textName} (${tierClean})`,
               `مبلغ تاییدشده: *${ME.formatMoney(p.payableDeposit)}*`,
+              `مدت دور: ${durText}`,
               codeLine,
               `وضعیت: در نوبت شروع دور`,
               ...footCh
@@ -8026,13 +8030,16 @@
           }
         } else if (ev === 'cycle_started') {
           tabs = [{ id: 'pv', label: 'پیام پی‌وی عضو' }, { id: 'channel', label: 'اعلام در کانال' }];
+          const liveTimerLine = p.timerText ? `⏳ زمان باقی‌مانده تا پایان: *${p.timerText}*` : null;
+          const liveTimerFormal = p.timerText ? `• زمان باقی‌مانده (تایمر): *${p.timerText}*` : null;
           if (tone === 'sport') {
             map.pv = [
               `🚀 *استارت پرقدرت دور ${stageFa} زده شد!* 🔥`,
               ``,
               `${textName} عزیز، تایمر چرخه تو روشن شد:`,
               `💰 سرمایه فعال: *${ME.formatMoney(p.payableDeposit)}*`,
-              `⏱️ مدت چرخه: *${durText}*`,
+              `⏱️ مدت کل چرخه: *${durText}*`,
+              liveTimerLine,
               codeLine,
               `⚡ سود خالص هدف: *+${ME.formatMoney(p.netProfit)}*`,
               `🏆 دریافتی پایان خط: *${ME.formatMoney(p.totalPayout)}*`,
@@ -8045,7 +8052,9 @@
               ``,
               `👤 عضو کلاب: *${textName}* (${tierClean})`,
               `💰 مبلغ در گردش: *${ME.formatMoney(p.payableDeposit)}*`,
-              `⏱️ تایمر چرخه: ${durText}`,
+              `⏱️ مدت چرخه: *${durText}*`,
+              liveTimerLine,
+              `🏆 برآورد پایان دور: *${ME.formatMoney(p.totalPayout)}*`,
               codeLine,
               `🚀 وضعیت: چرخه با تمام سرعت در جریان است`,
               ...footCh
@@ -8056,9 +8065,10 @@
               ``,
               `• عضو: ${textName}`,
               `• مبلغ فعال: *${ME.formatMoney(p.payableDeposit)}*`,
-              `• مدت: ${durText}`,
+              `• مدت کل: ${durText}`,
+              liveTimerFormal,
               codeLine,
-              `• سود: +${ME.formatMoney(p.netProfit)}`,
+              `• سود خالص: +${ME.formatMoney(p.netProfit)}`,
               `• جمع سررسید: *${ME.formatMoney(p.totalPayout)}*`,
               ...footPv
             ].filter(Boolean).join('\n');
@@ -8067,6 +8077,7 @@
               ``,
               `• عضو: ${textName} (${tierClean})`,
               `• مبلغ: *${ME.formatMoney(p.payableDeposit)}* | مدت: ${durText}`,
+              liveTimerFormal,
               codeLine,
               `• وضعیت: فعال`,
               ...footCh
@@ -8077,7 +8088,8 @@
               ``,
               `*دور ${stageFa}* شما در ${clubName} رسماً آغاز شد.`,
               `مبلغ فعال: *${ME.formatMoney(p.payableDeposit)}*`,
-              `مدت دور: *${durText}*`,
+              `مدت کل دور: *${durText}*`,
+              liveTimerLine,
               codeLine,
               `سود پیش‌بینی‌شده: +${ME.formatMoney(p.netProfit)}`,
               `جمع پایان دور: *${ME.formatMoney(p.totalPayout)}*`,
@@ -8089,6 +8101,7 @@
               `عضو کلاب: ${textName} (${tierClean})`,
               `مبلغ فعال: *${ME.formatMoney(p.payableDeposit)}*`,
               `مدت دور: ${durText}`,
+              liveTimerLine,
               codeLine,
               `وضعیت: تایمر دور فعال شد`,
               ...footCh
@@ -8341,6 +8354,111 @@
             `دور بعدی: دور ${ME.toFa(nxtStg)}`,
             ...footCh
           ].join('\n');
+        } else if (ev === 'stage_promo') {
+          tabs = [
+            { id: 'channel', label: '📣 پست جذب کانال' },
+            { id: 'group', label: '👥 دعوت گروه / پی‌وی' },
+            { id: 'short', label: '✍️ کپشن کوتاه زیر بنر' }
+          ];
+          const profPctTxt = p.effectiveProfitPct ? ME.formatPct(p.effectiveProfitPct) : '';
+          const slotLine = p.nextSlotLabel ? `⏰ سانس بعدی استارت چرخه‌ها: *ساعت ${ME.toFa(p.nextSlotLabel)}*` : null;
+          const stageCodeTag = p.stageCode ? ` (${p.stageCode})` : '';
+          const totalPayLine = codePrice > 0
+            ? `💳 کل مبلغ ورود همراه کد ${p.codeUsed}: *${ME.formatMoney(totalDue)}*`
+            : null;
+          if (tone === 'sport') {
+            map.channel = [
+              `🔥 *ثبت‌نام دور ${stageFa}${stageCodeTag} در ${clubName} باز شد!* ⚡`,
+              ``,
+              `اگر دنبال شروع مطمئن، منظم و شفاف در چرخه‌های کلاب هستی، مشخصات کامل دور ${stageFa} اینجاست:`,
+              `💰 مبلغ ورود دور ${stageFa}: *${ME.formatMoney(p.payableDeposit)}*`,
+              codeLine,
+              totalPayLine,
+              `⏱️ مدت دقیق دوره: *${durText}*`,
+              `📈 سود خالص دوره${profPctTxt ? ` (${profPctTxt})` : ''}: *+${ME.formatMoney(p.netProfit)}*`,
+              `🏆 جمع دریافتی پایان دوره: *${ME.formatMoney(p.totalPayout)}*`,
+              slotLine,
+              ``,
+              `🚀 ظرفیت هر سانس محدوده! برای رزرو جایگاه و شروع همین الان وارد ربات شو:`,
+              ...footCh
+            ].filter(Boolean).join('\n');
+            map.group = [
+              `⚡ *معرفی دور ${stageFa}${stageCodeTag} — ${clubName}* 🔥`,
+              ``,
+              `✅ ورودی دور: *${ME.formatMoney(p.payableDeposit)}*`,
+              codeLine,
+              `⏱️ مدت اجرا: *${durText}*`,
+              `💰 سود خالص${profPctTxt ? ` (${profPctTxt})` : ''}: *+${ME.formatMoney(p.netProfit)}*`,
+              `🏆 دریافتی پایان دور: *${ME.formatMoney(p.totalPayout)}*`,
+              slotLine,
+              ``,
+              `برای مشاهده ماشین‌حساب و ثبت‌نام مستقیم از لینک ربات اقدام کنید:`,
+              ...footCh
+            ].filter(Boolean).join('\n');
+            map.short = [
+              `🔥 *دور ${stageFa}${stageCodeTag} آماده ثبت‌نام است!*`,
+              slotLine,
+              `👇 جزئیات کامل روی بنر — برای رزرو و استعلام لحظه‌ای وارد ربات شوید:`,
+              ...footCh
+            ].filter(Boolean).join('\n');
+          } else if (tone === 'formal') {
+            map.channel = [
+              `*اطلاعیه ثبت‌نام دور ${stageFa}${stageCodeTag} | ${clubName}*`,
+              ``,
+              `• مبلغ ورود: *${ME.formatMoney(p.payableDeposit)}*`,
+              codeLine,
+              totalPayLine,
+              `• مدت دقیق دوره: *${durText}*`,
+              `• بازده برآوردی${profPctTxt ? ` (${profPctTxt})` : ''}: *+${ME.formatMoney(p.netProfit)}*`,
+              `• جمع پایان دوره: *${ME.formatMoney(p.totalPayout)}*`,
+              slotLine,
+              ``,
+              `جهت ثبت عضویت و رزرو سانس بعدی از طریق ربات رسمی اقدام نمایید.`,
+              ...footCh
+            ].filter(Boolean).join('\n');
+            map.group = [
+              `*مشخصات رسمی دور ${stageFa}${stageCodeTag} | ${clubName}*`,
+              `• ورود: *${ME.formatMoney(p.payableDeposit)}* | مدت: *${durText}*`,
+              `• سود: *+${ME.formatMoney(p.netProfit)}* | جمع پایان: *${ME.formatMoney(p.totalPayout)}*`,
+              codeLine,
+              slotLine,
+              ...footCh
+            ].filter(Boolean).join('\n');
+            map.short = [
+              `*ثبت‌نام دور ${stageFa}${stageCodeTag} فعال است*`,
+              slotLine,
+              ...footCh
+            ].filter(Boolean).join('\n');
+          } else {
+            map.channel = [
+              `✨ *دعوت به مشارکت در دور ${stageFa}${stageCodeTag} — ${clubName}*`,
+              ``,
+              `مشخصات شفاف و کامل این دوره:`,
+              `💳 مبلغ ورود: *${ME.formatMoney(p.payableDeposit)}*`,
+              codeLine,
+              totalPayLine,
+              `⏱️ مدت دقیق دوره: *${durText}*`,
+              `📈 سود خالص${profPctTxt ? ` (${profPctTxt})` : ''}: *+${ME.formatMoney(p.netProfit)}*`,
+              `🏆 جمع پایان دوره: *${ME.formatMoney(p.totalPayout)}*`,
+              slotLine,
+              ``,
+              `برای بررسی شرایط، قوانین و ثبت‌نام مستقیم می‌توانید از ربات کلاب استفاده کنید:`,
+              ...footCh
+            ].filter(Boolean).join('\n');
+            map.group = [
+              `سلام دوستان 🌹 مشخصات *دور ${stageFa}${stageCodeTag}* در ${clubName}:`,
+              `ورودی: *${ME.formatMoney(p.payableDeposit)}* • مدت: *${durText}* • سود: *+${ME.formatMoney(p.netProfit)}* (جمع پایان: *${ME.formatMoney(p.totalPayout)}*)`,
+              codeLine,
+              slotLine,
+              ...footCh
+            ].filter(Boolean).join('\n');
+            map.short = [
+              `✨ *ثبت‌نام دور ${stageFa}${stageCodeTag} در ${clubName}*`,
+              slotLine,
+              `اطلاعات کامل روی تصویر — ورود مستقیم از ربات:`,
+              ...footCh
+            ].filter(Boolean).join('\n');
+          }
         } else if (ev === 'pending_deposit') {
           tabs = [{ id: 'pv', label: 'جزئیات ورود پی‌وی' }, { id: 'remind', label: 'یادآوری کوتاه' }];
           if (tone === 'sport') {
@@ -8715,44 +8833,55 @@
           const wUsed = Number(p.walletUsed) || 0;
           const totalDue = p.totalDue !== undefined ? Number(p.totalDue) : ((Number(p.payableDeposit) || 0) + codePrice);
           const cPaid = p.cashToPay !== undefined ? Number(p.cashToPay) : Math.max(0, totalDue - wUsed);
+          const rows = [
+            { lbl: `مبلغ دور ${stageFa}`, val: ME.formatMoney(p.payableDeposit), col: th.ink },
+            { lbl: 'مدت دقیق دوره', val: durText, col: th.primary }
+          ];
+          if (codePrice > 0) {
+            rows.push({ lbl: `کد ${p.codeUsed} (${ME.formatPct(codePct)})`, val: ME.formatMoney(codePrice), col: th.accent });
+          } else if (wUsed > 0) {
+            rows.push({ lbl: 'کیف پول + نقدی', val: `${ME.formatNum(wUsed)} + ${ME.formatMoney(cPaid)}`, col: th.primary });
+          } else if (p.depositRef) {
+            rows.push({ lbl: 'کد پیگیری', val: p.depositRef, col: th.inkSoft });
+          }
+          rows.push({ lbl: 'جمع پایان دور (اصل + سود)', val: ME.formatMoney(p.totalPayout), col: th.positive, highlight: true });
           return {
             statusText: 'واریز تایید شد',
             statusBg: th.statusOkBg, statusInk: th.statusOkInk,
             title: `تایید ورود به دور ${stageFa}`,
-            subtitle: 'واریز بررسی و تایید شد — آماده استارت چرخه',
+            subtitle: 'واریز بررسی و تایید شد — آماده استارت در سانس بعدی',
             heroLabel: 'مبلغ تاییدشده',
             heroValue: ME.formatMoney(totalDue),
             heroColor: th.positive,
-            rows: [
-              { lbl: `مبلغ دور ${stageFa}`, val: ME.formatMoney(p.payableDeposit), col: th.ink },
-              codePrice > 0
-                ? { lbl: `کد ${p.codeUsed} (${ME.formatPct(codePct)})`, val: ME.formatMoney(codePrice), col: th.accent }
-                : { lbl: 'کد پیگیری', val: p.depositRef || 'تایید کلاب', col: th.inkSoft },
-              wUsed > 0
-                ? { lbl: 'کیف پول + نقدی', val: `${ME.formatNum(wUsed)} + ${ME.formatMoney(cPaid)}`, col: th.primary }
-                : { lbl: 'جمع تاییدشده', val: ME.formatMoney(totalDue), col: th.positive, highlight: true }
-            ],
+            rows,
             ratio: { aVal: p.payableDeposit, bVal: p.netProfit, aLbl: 'مبلغ دور', bLbl: 'سود دور' },
-            note: 'در صف استارت چرخه ثبت شد؛ زمان شروع به‌زودی اعلام می‌شود.'
+            note: `در صف استارت ثبت شد • سود هدف: +${ME.formatMoney(p.netProfit)}`
           };
         }
         if (ev === 'cycle_started') {
+          const profTag = p.effectiveProfitPct ? ` (${ME.formatPct(p.effectiveProfitPct)})` : '';
+          const rows = [
+            { lbl: 'مدت کل چرخه', val: durText, col: th.ink },
+            p.timerText
+              ? { lbl: 'تایمر زنده باقی‌مانده', val: p.timerText, col: th.accent, highlight: true }
+              : { lbl: 'مبلغ فعال چرخه', val: ME.formatMoney(p.payableDeposit), col: th.ink },
+            { lbl: `سود خالص هدف${profTag}`, val: '+' + ME.formatMoney(p.netProfit), col: th.positive },
+            { lbl: 'جمع پایان دور', val: ME.formatMoney(p.totalPayout), col: th.primary, highlight: !p.timerText }
+          ];
+          if (codePrice > 0 && p.codeUsed) {
+            rows.splice(2, 0, { lbl: `کد فعال ${p.codeUsed}`, val: ME.formatMoney(codePrice), col: th.accent });
+          }
           return {
             statusText: 'چرخه در جریان ⚡',
             statusBg: th.statusInfoBg, statusInk: th.statusInfoInk,
             title: `استارت رسمی دور ${stageFa}`,
-            subtitle: 'تایمر چرخه روشن شده و با سرعت در حال اجراست',
+            subtitle: p.timerText ? `زمان باقی‌مانده: ${p.timerText}` : 'تایمر چرخه روشن شده و با سرعت در حال اجراست',
             heroLabel: 'مبلغ فعال چرخه',
             heroValue: ME.formatMoney(p.payableDeposit),
             heroColor: th.primary,
-            rows: [
-              { lbl: 'مبلغ فعال', val: ME.formatMoney(p.payableDeposit), col: th.ink },
-              { lbl: 'مدت چرخه', val: durText, col: th.primary },
-              { lbl: 'سود خالص هدف', val: '+' + ME.formatMoney(p.netProfit), col: th.positive },
-              { lbl: 'جمع پایان دور', val: ME.formatMoney(p.totalPayout), col: th.accent, highlight: true }
-            ],
+            rows,
             ratio: { aVal: p.payableDeposit, bVal: p.netProfit, aLbl: 'سرمایه دور', bLbl: 'سود هدف' },
-            note: p.timerText ? `زمان باقی‌مانده: ${p.timerText}` : 'در پایان دوره، اصل و سود به کیف پول واریز می‌شود.'
+            note: p.timerText ? `تایمر زنده: ${p.timerText}` : 'در پایان دوره، اصل و سود به کیف پول واریز می‌شود.'
           };
         }
         if (ev === 'cycle_ended') {
@@ -8838,26 +8967,67 @@
             note: nDiff > 0 ? `برای دور ${ME.toFa(p.nextStage || 1)} فقط مابه‌تفاوت ${ME.formatMoney(nDiff)} نیاز است.` : `موجودی کیف پول کل دور ${ME.toFa(p.nextStage || 1)} را پوشش می‌دهد.`
           };
         }
+        if (ev === 'stage_promo') {
+          const totalDue = p.totalDue !== undefined ? Number(p.totalDue) : ((Number(p.payableDeposit) || 0) + codePrice);
+          const profPctTxt = p.effectiveProfitPct ? ME.formatPct(p.effectiveProfitPct) : '';
+          const stageCodeTag = p.stageCode ? ` (${p.stageCode})` : '';
+          const rows = [
+            { lbl: `مبلغ ورود دور ${stageFa}`, val: ME.formatMoney(p.payableDeposit), col: th.ink }
+          ];
+          if (codePrice > 0 && p.codeUsed) {
+            rows.push({ lbl: `کد ویژه ${p.codeUsed} (${ME.formatPct(codePct)})`, val: ME.formatMoney(codePrice), col: th.accent });
+          }
+          rows.push({ lbl: 'مدت دقیق دوره', val: durText, col: th.primary });
+          rows.push({ lbl: `سود خالص دوره${profPctTxt ? ` (${profPctTxt})` : ''}`, val: '+' + ME.formatMoney(p.netProfit), col: th.positive });
+          rows.push({ lbl: 'جمع دریافتی پایان دور', val: ME.formatMoney(p.totalPayout), col: th.accent, highlight: true });
+
+          return {
+            statusText: p.stageCode ? `ثبت‌نام ${p.stageCode}` : 'ثبت‌نام باز است',
+            statusBg: th.statusOkBg, statusInk: th.statusOkInk,
+            title: `دعوت به دور ${stageFa}${p.codeUsed ? ` + کد ${p.codeUsed}` : ''}`,
+            subtitle: p.nextSlotLabel
+              ? `سانس بعدی استارت: ساعت ${ME.toFa(p.nextSlotLabel)} • ثبت‌نام آنلاین از ربات کلاب`
+              : `شروع منظم و شفاف در کلاب وورتکس${stageCodeTag}`,
+            heroLabel: codePrice > 0 ? 'مبلغ کل ورود (همراه کد)' : `مبلغ ورود به دور ${stageFa}`,
+            heroValue: ME.formatMoney(totalDue),
+            heroColor: th.primary,
+            heroSideLabel: `سود خالص${profPctTxt ? ` (${profPctTxt})` : ''}`,
+            heroSideValue: '+' + ME.formatMoney(p.netProfit),
+            heroSideSub: `مدت دقیق: ${durText}`,
+            rows,
+            ratio: { aVal: p.payableDeposit, bVal: p.netProfit, aLbl: 'ورودی دور', bLbl: 'سود خالص' },
+            note: p.nextSlotLabel
+              ? `ثبت‌نام سانس ساعت ${ME.toFa(p.nextSlotLabel)} در ربات باز است`
+              : 'ظرفیت هر سانس محدود است — رزرو از طریق ربات کلاب'
+          };
+        }
         if (ev === 'pending_deposit') {
           const wUsed = Number(p.walletUsed) || 0;
           const totalDue = p.totalDue !== undefined ? Number(p.totalDue) : ((Number(p.payableDeposit) || 0) + codePrice);
           const cPay = p.cashToPay !== undefined ? Number(p.cashToPay) : Math.max(0, totalDue - wUsed);
+          const profPctTxt = p.effectiveProfitPct ? ` (${ME.formatPct(p.effectiveProfitPct)})` : '';
+          const rows = [
+            { lbl: `مبلغ دور ${stageFa}`, val: ME.formatMoney(p.payableDeposit), col: th.ink }
+          ];
+          if (codePrice > 0 && p.codeUsed) {
+            rows.push({ lbl: `کد ${p.codeUsed} (${ME.formatPct(codePct)})`, val: ME.formatMoney(codePrice), col: th.accent });
+          }
+          if (wUsed > 0) {
+            rows.push({ lbl: 'کسر از کیف پول', val: '-' + ME.formatMoney(wUsed), col: th.positive });
+          }
+          rows.push({ lbl: 'مدت دقیق دوره', val: durText, col: th.primary });
+          rows.push({ lbl: `سود خالص${profPctTxt}`, val: '+' + ME.formatMoney(p.netProfit), col: th.positive });
+          rows.push({ lbl: 'جمع پایان دور', val: ME.formatMoney(p.totalPayout), col: th.accent, highlight: true });
+
           return {
             statusText: 'آماده استارت',
             statusBg: th.statusWarnBg, statusInk: th.statusWarnInk,
             title: `برگه ورود به دور ${stageFa}${codePrice > 0 ? ` + کد ${p.codeUsed}` : ''}`,
-            subtitle: wUsed > 0 ? `با کسر ${ME.formatMoney(wUsed)} از کیف پول کلاب` : 'جزئیات ورود، مدت و برآورد پایان دور',
+            subtitle: wUsed > 0 ? `با کسر ${ME.formatMoney(wUsed)} از کیف پول کلاب` : 'جزئیات کامل ورود، مدت و برآورد پایان دور',
             heroLabel: wUsed > 0 ? 'مابه‌تفاوت قابل واریز' : 'مبلغ قابل واریز',
             heroValue: ME.formatMoney(cPay),
             heroColor: th.primary,
-            rows: [
-              { lbl: `مبلغ دور ${stageFa}`, val: ME.formatMoney(p.payableDeposit), col: th.ink },
-              codePrice > 0
-                ? { lbl: `کد ${p.codeUsed} (${ME.formatPct(codePct)})`, val: ME.formatMoney(codePrice), col: th.accent }
-                : { lbl: 'مدت چرخه', val: durText, col: th.inkSoft },
-              { lbl: wUsed > 0 ? 'مابه‌تفاوت نقدی' : 'مبلغ قابل واریز', val: ME.formatMoney(cPay), col: th.primary, highlight: true },
-              { lbl: 'جمع پایان دور', val: ME.formatMoney(p.totalPayout), col: th.positive }
-            ],
+            rows,
             ratio: { aVal: p.payableDeposit, bVal: p.netProfit, aLbl: 'مبلغ دور', bLbl: 'سود هدف' },
             note: 'پس از واریز، رسید را جهت تایید و استارت چرخه ارسال کنید.'
           };
@@ -9084,35 +9254,48 @@
             drawShadowText(ctx, cfg.heroValue, inR - 20, bodyTop + 82, '#ffffff');
 
             ctx.textAlign = 'left';
-            ctx.fillStyle = '#fff3cf';
-            ctx.font = '700 12px Vazirmatn, Tahoma, sans-serif';
-            ctx.fillText('عضو / عنوان', inL + 20, bodyTop + 28);
-            drawMemberName(ctx, canvasName, inL + 20, bodyTop + 58, 210, 18, 'left', p.allowPrivacy ? currentPrivacy : 'full', {
-              ...th, ink: '#ffffff', maskBg: 'rgba(255,255,255,0.22)', maskStripe: 'rgba(255,230,150,0.4)'
-            });
-            fitFont(ctx, cleanTierName(p.tierLabel), 205, 12.5, 10, '700');
-            drawShadowText(ctx, cleanTierName(p.tierLabel), inL + 20, bodyTop + 84, '#fff7de', 'rgba(135,42,0,0.4)', 4, 1);
+            if (cfg.heroSideValue) {
+              ctx.fillStyle = '#fff3cf';
+              fitFont(ctx, cfg.heroSideLabel || 'مزیت کلیدی', 215, 12.5, 10, '800');
+              drawShadowText(ctx, cfg.heroSideLabel || 'مزیت کلیدی', inL + 20, bodyTop + 29, '#fff5d6', 'rgba(135,42,0,0.4)', 4, 1);
+              fitFont(ctx, cfg.heroSideValue, 220, 23, 14, '900');
+              drawShadowText(ctx, cfg.heroSideValue, inL + 20, bodyTop + 60, '#d8ffea', 'rgba(110,36,0,0.5)', 6, 2);
+              if (cfg.heroSideSub) {
+                fitFont(ctx, cfg.heroSideSub, 220, 12.5, 10, '800');
+                drawShadowText(ctx, cfg.heroSideSub, inL + 20, bodyTop + 86, '#fff7de', 'rgba(135,42,0,0.4)', 4, 1);
+              }
+            } else {
+              ctx.fillStyle = '#fff3cf';
+              ctx.font = '700 12px Vazirmatn, Tahoma, sans-serif';
+              ctx.fillText('عضو / عنوان', inL + 20, bodyTop + 28);
+              drawMemberName(ctx, canvasName, inL + 20, bodyTop + 58, 210, 18, 'left', p.allowPrivacy ? currentPrivacy : 'full', {
+                ...th, ink: '#ffffff', maskBg: 'rgba(255,255,255,0.22)', maskStripe: 'rgba(255,230,150,0.4)'
+              });
+              fitFont(ctx, cleanTierName(p.tierLabel), 205, 12.5, 10, '700');
+              drawShadowText(ctx, cleanTierName(p.tierLabel), inL + 20, bodyTop + 84, '#fff7de', 'rgba(135,42,0,0.4)', 4, 1);
+            }
 
-            const tblY = bodyTop + heroH + 14;
+            const tblY = bodyTop + heroH + 12;
             const tblH = Math.max(150, bodyBottom - tblY);
-            const gapRow = 8;
+            const gapRow = rows.length >= 5 ? 6 : 8;
             const rowH = Math.floor((tblH - gapRow * Math.max(0, rows.length - 1)) / Math.max(1, rows.length));
+            const dense = rows.length >= 5;
             rows.forEach((r, idx) => {
               const ry = tblY + idx * (rowH + gapRow);
-              rr(ctx, inL, ry, inW, rowH, 12);
+              rr(ctx, inL, ry, inW, rowH, dense ? 10 : 12);
               ctx.fillStyle = r.highlight ? 'rgba(255, 255, 255, 0.24)' : 'rgba(170, 56, 0, 0.24)';
               ctx.fill();
               ctx.strokeStyle = r.highlight ? 'rgba(255, 248, 220, 0.72)' : 'rgba(255, 236, 185, 0.36)';
               ctx.lineWidth = r.highlight ? 1.5 : 1;
               ctx.stroke();
 
-              const midY = ry + rowH * 0.62;
+              const midY = ry + rowH * 0.63;
               ctx.textAlign = 'right';
-              fitFont(ctx, r.lbl, inW * 0.46, r.highlight ? 16 : 15, 11.5, r.highlight ? '900' : '700');
+              fitFont(ctx, r.lbl, inW * 0.45, dense ? (r.highlight ? 14.5 : 13.5) : (r.highlight ? 16 : 15), 11, r.highlight ? '900' : '700');
               drawShadowText(ctx, r.lbl, inR - 18, midY, '#fff8e6', 'rgba(120,38,0,0.45)', 5, 1);
 
               ctx.textAlign = 'left';
-              fitFont(ctx, r.val, inW * 0.48, r.highlight ? 22 : 18.5, 12, '900');
+              fitFont(ctx, r.val, inW * 0.50, dense ? (r.highlight ? 19.5 : 16.5) : (r.highlight ? 22 : 18.5), 11.5, '900');
               drawShadowText(ctx, r.val, inL + 18, midY, '#ffffff', 'rgba(120,38,0,0.52)', 7, 2);
             });
 
@@ -9247,9 +9430,10 @@
           drawShadowText(ctx, `${chTag}  •  ${botTag}`, inL, footerLineY + 34, '#ffffff');
           ctx.direction = 'rtl';
 
+          const footerMeta = `کد ${p.invoiceNo || 'VIP'}  •  ${window.MathEngine.formatDateFa(p.createdAt)}`;
           ctx.textAlign = 'right';
-          fitFont(ctx, `#${p.invoiceNo || 'VIP'} • ${window.MathEngine.formatDateFa(p.createdAt)}`, 280, 13, 10, '700');
-          drawShadowText(ctx, `#${p.invoiceNo || 'VIP'} • ${window.MathEngine.formatDateFa(p.createdAt)}`, inR, footerLineY + 34, '#fff4d6', 'rgba(120,38,0,0.45)', 4, 1);
+          fitFont(ctx, footerMeta, 290, 13, 10, '700');
+          drawShadowText(ctx, footerMeta, inR - 4, footerLineY + 34, '#fff4d6', 'rgba(120,38,0,0.45)', 4, 1);
           return;
         }
 
@@ -9302,8 +9486,15 @@
           const stepH = Math.floor((availH - 12) / Math.max(1, rows.length + 1));
           let cy = topY + 6;
           ctx.textAlign = 'right'; ctx.fillStyle = th.inkDim; ctx.font = '600 13.5px Vazirmatn, Tahoma, sans-serif';
-          ctx.fillText('عضو کلاب', tableRight, cy + stepH * 0.6);
-          drawMemberName(ctx, canvasName, tableLeft, cy + stepH * 0.6, rightW - 200, 18.5, 'left', p.allowPrivacy ? currentPrivacy : 'full', th);
+          if (cfg.heroSideValue) {
+            ctx.fillText(cfg.heroSideLabel || 'مزیت کلیدی', tableRight, cy + stepH * 0.6);
+            ctx.textAlign = 'left'; ctx.fillStyle = th.positive;
+            fitFont(ctx, cfg.heroSideValue, rightW - 200, 18.5, 12, '900');
+            ctx.fillText(cfg.heroSideValue, tableLeft, cy + stepH * 0.6);
+          } else {
+            ctx.fillText('عضو کلاب', tableRight, cy + stepH * 0.6);
+            drawMemberName(ctx, canvasName, tableLeft, cy + stepH * 0.6, rightW - 200, 18.5, 'left', p.allowPrivacy ? currentPrivacy : 'full', th);
+          }
           cy += stepH;
 
           rows.forEach(r => {
@@ -9445,8 +9636,8 @@
 
           drawStatusPill(ctx, cfg.statusText, inner, 22, 28, 'rgba(255,255,255,0.22)', '#ffffff', true, 165, 11.5);
           ctx.textAlign = 'right';
-          fitFont(ctx, `#${p.invoiceNo || 'VIP'}`, 140, 12.5, 10, '800');
-          drawShadowText(ctx, `#${p.invoiceNo || 'VIP'}`, W - inner, 40, '#fff7de', 'rgba(120,38,0,0.45)', 4, 1);
+          fitFont(ctx, `کد ${p.invoiceNo || 'VIP'}`, 140, 12.5, 10, '800');
+          drawShadowText(ctx, `کد ${p.invoiceNo || 'VIP'}`, W - inner, 40, '#fff7de', 'rgba(120,38,0,0.45)', 4, 1);
 
           ctx.textAlign = 'center';
           fitFont(ctx, cfg.title, contentW, 22, 14, '900');
@@ -9478,11 +9669,19 @@
             drawShadowText(ctx, cfg.heroValue, W - inner - 14, bodyTop + 65, '#ffffff');
 
             ctx.textAlign = 'left';
-            ctx.fillStyle = '#fff3cf'; ctx.font = '700 10.5px Vazirmatn, Tahoma, sans-serif';
-            ctx.fillText('عضو کلاب', inner + 14, bodyTop + 24);
-            drawMemberName(ctx, canvasName, inner + 14, bodyTop + 50, 142, 14.5, 'left', p.allowPrivacy ? currentPrivacy : 'full', {
-              ...th, ink: '#ffffff', maskBg: 'rgba(255,255,255,0.24)', maskStripe: 'rgba(255,230,150,0.4)'
-            });
+            if (cfg.heroSideValue) {
+              ctx.fillStyle = '#fff3cf';
+              fitFont(ctx, cfg.heroSideLabel || 'مزیت کلیدی', 146, 10.5, 9, '800');
+              ctx.fillText(cfg.heroSideLabel || 'مزیت کلیدی', inner + 14, bodyTop + 24);
+              fitFont(ctx, cfg.heroSideValue, 148, 16, 11, '900');
+              drawShadowText(ctx, cfg.heroSideValue, inner + 14, bodyTop + 54, '#d8ffea', 'rgba(110,36,0,0.45)', 5, 1);
+            } else {
+              ctx.fillStyle = '#fff3cf'; ctx.font = '700 10.5px Vazirmatn, Tahoma, sans-serif';
+              ctx.fillText('عضو کلاب', inner + 14, bodyTop + 24);
+              drawMemberName(ctx, canvasName, inner + 14, bodyTop + 50, 142, 14.5, 'left', p.allowPrivacy ? currentPrivacy : 'full', {
+                ...th, ink: '#ffffff', maskBg: 'rgba(255,255,255,0.24)', maskStripe: 'rgba(255,230,150,0.4)'
+              });
+            }
 
             const listY = bodyTop + heroH + 10;
             const listH = Math.max(130, bodyBottom - listY);
@@ -10030,7 +10229,8 @@
         cycle_started: 'مرحله ۳ (شروع چرخه)',
         cycle_ended: 'مرحله ۴ (پایان دوره)',
         settled: 'مرحله ۵ (تسویه نهایی)',
-        wallet_withdraw: 'برداشت از کیف پول'
+        wallet_withdraw: 'برداشت از کیف پول',
+        batch_launched: 'استارت همگانی سانس'
       };
 
       function getConfig() {
@@ -10526,7 +10726,8 @@
         if (!payload || !payload.eventType) return;
         const cfg = getConfig();
         if (!cfg.autoEnabled || !cfg.token || !cfg.channelId) return;
-        if (!cfg.autoSteps || !cfg.autoSteps[payload.eventType]) return;
+        const stepToggleKey = payload.eventType === 'batch_launched' ? 'cycle_started' : payload.eventType;
+        if (!cfg.autoSteps || !cfg.autoSteps[stepToggleKey]) return;
 
         const stepName = STEP_LABELS[payload.eventType] || payload.eventType;
         try {
@@ -11576,7 +11777,8 @@
               </div>
               ${codeEv ? `<div style="font-size:11.5px;color:var(--text-muted);background-color:var(--bg-surface);padding:6px 9px;border-radius:8px;border:1px solid var(--border);">🎟️ قیمت کد <b>${esc(turboCode.code)}</b> در این مرحله: <b style="color:var(--gold-light);">${ME.formatMoney(codeEv.suggestedPrice)}</b> (${ME.formatPct(codeEv.pricePct)})</div>` : ''}
               <div class="card-actions">
-                <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openStageModal('${stg.id}')">✏️ ویرایش مرحله</button>
+                <button type="button" class="btn btn-purple btn-sm" onclick="window.UIRenderer.openStagePromo(${stg.stageNumber})">📣 بنر جذب کانال</button>
+                <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openStageModal('${stg.id}')">✏️ ویرایش</button>
                 <button type="button" class="btn btn-info btn-sm" onclick="window.UIRenderer.toggleStageItem('${stg.id}')">${stg.active !== false ? '⏸️' : '▶️'}</button>
                 <button type="button" class="btn btn-ruby btn-sm" onclick="window.UIRenderer.deleteStageItem('${stg.id}')">🗑️</button>
               </div>
@@ -12490,7 +12692,7 @@
             createdAt: Date.now()
           };
           if (!isAuto) window.TelegramStudio.open(payload, 'poster');
-          if (window.TelegramBotEngine) window.TelegramBotEngine.autoDispatch({ ...payload, eventType: 'cycle_started' });
+          if (window.TelegramBotEngine) window.TelegramBotEngine.autoDispatch(payload);
         };
 
         if (isAuto) { exec(); return; }
@@ -13271,7 +13473,12 @@
               <td>${ME.formatDuration(calc.finalDays)}</td>
               <td style="color:var(--emerald);font-weight:700;">+${ME.formatMoney(calc.netProfit)}</td>
               <td style="color:var(--gold-light);font-weight:800;">${ME.formatMoney(calc.totalPayout)}</td>
-              <td><button type="button" class="btn btn-purple btn-sm" onclick="window.UIRenderer.openProforma(${s})">📸 پوستر</button></td>
+              <td>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openStagePromo(${s})">📣 بنر تبلیغ</button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="window.UIRenderer.openProforma(${s})">🧾 فاکتور</button>
+                </div>
+              </td>
             </tr>
           `;
         }
@@ -13688,15 +13895,24 @@
         const cust = getCust(cy.customerId);
         const tier = window.RetentionEngine.getTier(cust);
         const snap = cy.calcSnapshot;
-        const ev = eventType || (cy.status === 'deposit_confirmed' ? 'deposit_confirmed' : cy.status === 'active' ? 'cycle_started' : cy.status === 'exit_queue' ? 'cycle_ended' : cy.status === 'archived' ? 'settled' : 'pending_deposit');
+        const ev = eventType || (
+          cy.status === 'deposit_confirmed' ? 'deposit_confirmed'
+          : cy.status === 'active' ? 'cycle_started'
+          : (cy.status === 'exit_queue' || cy.status === 'settlement_verified') ? 'cycle_ended'
+          : cy.status === 'archived' ? 'settled'
+          : 'pending_deposit'
+        );
 
         const titles = {
           pending_deposit: `⏳ فاکتور قبل از واریز — مرحله ${ME.toFa(cy.stage)}`,
           deposit_confirmed: `💳 مرحله ۲: تایید واریز — ${cust ? cust.name : ''}`,
           cycle_started: `🚀 مرحله ۳: شروع چرخه — ${cust ? cust.name : ''}`,
-          cycle_ended: `🏁 مرحله ۴: پایان دوره — ${cust ? cust.name : ''}`,
+          cycle_ended: cy.status === 'settlement_verified' ? `✅ تسویه تاییدشده (آماده پرداخت) — ${cust ? cust.name : ''}` : `🏁 مرحله ۴: پایان دوره — ${cust ? cust.name : ''}`,
           settled: cy.settlementMethod === 'wallet' ? `👛 مرحله ۵: واریز به کیف پول — ${cust ? cust.name : ''}` : `🎉 مرحله ۵: تسویه بانکی — ${cust ? cust.name : ''}`
         };
+
+        const cdLive = (cy.status === 'active' && cy.endsAt) ? ME.formatCountdown(cy.endsAt) : null;
+        const fullTimerText = cdLive ? (cdLive.done ? 'تکمیل شده (آماده تسویه)' : cdLive.text.replace(/^⏳\s*/, '')) : '';
 
         const payload = {
           studioTitle: titles[ev] || '📸 استودیو تلگرام',
@@ -13707,6 +13923,7 @@
           tierLabel: `${tier.icon} سطح ${tier.name}`,
           stage: cy.stage,
           payableDeposit: snap.payableDeposit,
+          effectiveProfitPct: Number(snap.effectiveProfitPct) || 0,
           codePrice: Number(snap.codePrice) || 0,
           codePricePct: Number(snap.codePricePct) || 0,
           totalDue: snap.totalDue !== undefined ? Number(snap.totalDue) : ((Number(snap.payableDeposit) || 0) + (Number(snap.codePrice) || 0)),
@@ -13716,7 +13933,7 @@
           settlementMethod: cy.settlementMethod || 'wallet',
           finalDays: snap.finalDays,
           timeTag: snap.timeTag,
-          timerText: cy.status === 'active' ? ME.formatCountdown(cy.endsAt).short : '',
+          timerText: fullTimerText,
           depositRef: cy.depositRef || '',
           payoutRef: cy.payoutRef || '',
           netProfit: snap.netProfit,
@@ -14052,23 +14269,60 @@
       function jumpInfiniteStage() {
         const n = parseInt(document.getElementById('infJumpInput').value, 10);
         if (!n || n < 1 || n > 50) { toast('شماره مرحله بین ۱ تا ۵۰ وارد کنید', 'ruby'); return; }
-        openProforma(n);
+        openStagePromo(n);
+      }
+
+      function openStagePromo(stage) {
+        const st = window.StateStore.get();
+        const ME = window.MathEngine;
+        const tm = document.getElementById('infTimeMode')?.value || 'normal';
+        const selCodeId = document.getElementById('infCodeSelect')?.value || '';
+        const codeObj = selCodeId ? (st.codes.find(c => c.id === selCodeId) || null) : null;
+        const calc = ME.calculateStage({ stage, timeMode: tm, codeObj });
+        const stgCfg = window.StageEngine ? window.StageEngine.getStage(stage) : null;
+        const stageCode = stgCfg?.code || `VX-${String(calc.stage).padStart(3, '0')}`;
+        const nextSlot = window.ScheduleEngine ? window.ScheduleEngine.getNextSlotInfo() : null;
+
+        window.TelegramStudio.open({
+          studioTitle: `📣 بنر معرفی و جذب عضو — دور ${ME.toFa(stage)}`,
+          eventType: 'stage_promo',
+          invoiceNo: stageCode,
+          stageCode,
+          memberName: `دور ${ME.toFa(stage)} (${stageCode})`,
+          tierLabel: `بازده ${ME.formatPct(calc.effectiveProfitPct)} • ${ME.formatDuration(calc.finalDays)}`,
+          stage: calc.stage,
+          payableDeposit: calc.payableDeposit,
+          effectiveProfitPct: calc.effectiveProfitPct,
+          codePrice: calc.codePrice,
+          codePricePct: calc.codePricePct,
+          totalDue: calc.totalDue,
+          cashToPay: calc.totalDue,
+          finalDays: calc.finalDays,
+          timeTag: calc.timeTag,
+          netProfit: calc.netProfit,
+          totalPayout: calc.totalPayout,
+          codeUsed: calc.codeUsed,
+          nextSlotLabel: nextSlot?.slot || '',
+          allowPrivacy: false,
+          createdAt: Date.now()
+        }, 'poster');
       }
 
       function openProforma(stage) {
         const st = window.StateStore.get();
         const ME = window.MathEngine;
-        const tm = document.getElementById('infTimeMode').value;
-        const codeObj = st.codes.find(c => c.id === document.getElementById('infCodeSelect').value) || null;
+        const tm = document.getElementById('infTimeMode')?.value || 'normal';
+        const codeObj = st.codes.find(c => c.id === document.getElementById('infCodeSelect')?.value) || null;
         const calc = ME.calculateStage({ stage, timeMode: tm, codeObj });
         window.TelegramStudio.open({
-          studioTitle: `برگه ورود دور ${ME.toFa(stage)}`,
+          studioTitle: `🧾 برگه ورود دور ${ME.toFa(stage)}`,
           eventType: 'pending_deposit',
           invoiceNo: window.StateStore.genInvoiceNo('CL'),
           memberName: 'عضو کلاب وورتکس',
           tierLabel: 'برآورد ورود به دور',
           stage: calc.stage,
           payableDeposit: calc.payableDeposit,
+          effectiveProfitPct: calc.effectiveProfitPct,
           codePrice: calc.codePrice,
           codePricePct: calc.codePricePct,
           totalDue: calc.totalDue,
@@ -14159,7 +14413,7 @@
         addCePackageTierRow, updateCePkgTier, removeCePkgTier, updateCeLiveTester, saveCodeEditor,
         renderStagesManager, openStageModal, updateStageModalPreview, saveStageModal, toggleStageItem, deleteStageItem,
         renderSystemModeling, saveSystemModel, applyModelToStages, applyPresetDirectly, applyCodePricingModel, saveNamedModelPreset, loadModelPreset, deleteModelPreset, runModelSimulation, openCodesCatalogPoster,
-        renderInfiniteStages, loadMoreInfinite, resetInfinite, jumpInfiniteStage, openProforma, renderArchive,
+        renderInfiniteStages, loadMoreInfinite, resetInfinite, jumpInfiniteStage, openStagePromo, openProforma, renderArchive,
         openFundModal, submitFundAction,
         renderSponsors, openSponsorModal, updateSponsorPreview, saveSponsorModal,
         openSponsorInjectModal, submitSponsorInjection, toggleSponsorStatus, deleteSponsor,
