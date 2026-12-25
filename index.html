@@ -1621,7 +1621,7 @@
           <span id="sbCycleBadge" class="nav-badge" style="display:none;">0</span>
         </button>
         <button type="button" class="nav-btn" data-tab="customers" onclick="window.UIRenderer.switchTab('customers')"><span>👥</span> مشتریان (VIP)</button>
-        <button type="button" class="nav-btn" data-tab="fund" onclick="window.UIRenderer.switchTab('fund')"><span>🏦</span> صندوق و اسپانسرها <span id="sbSponsorBadge" class="nav-badge" style="background-color:var(--vortex);color:#140900;display:none;">0</span></button>
+        <button type="button" class="nav-btn" data-tab="fund" onclick="window.UIRenderer.switchTab('fund')"><span>🏦</span> صندوق و سفیران <span id="sbSponsorBadge" class="nav-badge" style="background-color:var(--vortex);color:#140900;display:none;">0</span></button>
         <button type="button" class="nav-btn" data-tab="promos" onclick="window.UIRenderer.switchTab('promos')"><span>🎟️</span> کدها، مراحل و مدل‌سازی</button>
         <button type="button" class="nav-btn" data-tab="archive" onclick="window.UIRenderer.switchTab('archive')"><span>🗂️</span> بایگانی و تنظیمات</button>
       </nav>
@@ -1685,7 +1685,7 @@
           <button type="button" class="btn btn-emerald" onclick="window.UIRenderer.openLedgerTxModal()">📒 تراکنش مالی</button>
           <button type="button" class="btn btn-sport" onclick="window.UIRenderer.switchTab('promos', 'campaigns')">📣 کمپین و کد</button>
           <button type="button" class="btn btn-purple" onclick="window.UIRenderer.switchTab('promos', 'future')">🔮 شبیه‌ساز آینده</button>
-          <button type="button" class="btn btn-gold" style="background:linear-gradient(135deg,#ffe082,#ff7a00);" onclick="window.UIRenderer.switchTab('fund', 'sponsors')">🤝 اسپانسرها</button>
+          <button type="button" class="btn btn-gold" style="background:linear-gradient(135deg,#ffe082,#ff7a00);" onclick="window.UIRenderer.switchTab('fund', 'sponsors')">🤝 سفیران وورتکس</button>
         </div>
 
         <div id="dashSponsorStrip" class="sponsor-hero-strip"></div>
@@ -1781,13 +1781,13 @@
       <section id="tab-fund" class="tab-section">
         <div class="page-header">
           <div>
-            <h1 class="page-title">🏦 استخر مالی چهارحسابی (SMART POOL)، اسپانسرها و ممیزی</h1>
+            <h1 class="page-title">🏦 استخر مالی چهارحسابی (SMART POOL)، سفیران وورتکس و ممیزی</h1>
             <p class="page-subtitle">تفکیک دقیق دارایی‌ها، تعهدات اعضا، حساب عملیاتی و ذخیره احتیاطی • دفتر کل تغییرناپذیر بدون حذف و گزارش Audit Log</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openLedgerTxModal()">📒 ثبت سند مالی جدید</button>
             <button type="button" class="btn btn-info btn-sm" onclick="window.UIRenderer.runDailyReconciliationUI()">✅ تطبیق روزانه حساب‌ها</button>
-            <button type="button" class="btn btn-emerald btn-sm" onclick="window.UIRenderer.openSponsorModal()">🤝 اسپانسر جدید</button>
+            <button type="button" class="btn btn-emerald btn-sm" onclick="window.UIRenderer.openSponsorModal()">🤝 سفیر جدید</button>
           </div>
         </div>
 
@@ -1799,7 +1799,7 @@
             📒 دفتر کل تغییرناپذیر <span id="cntDoubleLedger" class="pill-count">0</span>
           </button>
           <button type="button" class="pill-tab-btn" data-sub="sponsors" onclick="window.UIRenderer.switchSubtab('fund', 'sponsors')">
-            🤝 دفتر مستقل اسپانسرها <span id="cntSponsors" class="pill-count">0</span>
+            🤝 سفیران وورتکس (حامیان) <span id="cntSponsors" class="pill-count">0</span>
           </button>
           <button type="button" class="pill-tab-btn" data-sub="audit" onclick="window.UIRenderer.switchSubtab('fund', 'audit')">
             🛡️ گزارش تغییرات (Audit Log) <span id="cntAuditLog" class="pill-count">0</span>
@@ -1870,12 +1870,36 @@
 
         <div id="fund-sub-sponsors" class="subtab-pane">
           <div id="sponsorsSummaryHero" class="sponsor-hero-strip"></div>
+
+          <div class="card" style="margin-bottom:14px;border-color:rgba(0,217,132,0.42);">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div>
+                <h3 style="font-size:14.5px;font-weight:900;color:var(--emerald);">💎 مدل شراکت و سود سفیران وورتکس از فروش کدهای ویژه</h3>
+                <p style="font-size:11.5px;color:var(--text-muted);">سفیران وورتکس همان اعضای عمده و حامیان صندوق هستند؛ با هر فروش کد ویژه، سهم مشخصی به‌صورت خودکار به حساب سود قابل‌برداشت آن‌ها واریز می‌شود.</p>
+              </div>
+              <button type="button" class="btn btn-emerald btn-sm" onclick="window.UIRenderer.saveAmbassadorConfig()">💾 ذخیره تنظیمات شراکت</button>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">سهم استخر سفیران از درآمد فروش هر کد ویژه (%)</label>
+                <input id="ambSharePoolPct" class="input" type="number" min="0" max="80" step="1" value="40" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">روش تقسیم سود کد بین سفیران فعال</label>
+                <select id="ambDistMode" class="select">
+                  <option value="pro_rata">⚖️ نسبی بر اساس سهم پشتوانه هر سفیر (پیشنهادی و عادلانه)</option>
+                  <option value="fixed_pct">🎯 درصد اختصاصی تعریف‌شده روی کارت هر سفیر</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           <div id="sponsorsKpiGrid" class="grid-kpi"></div>
 
           <div class="filter-bar">
-            <input id="sponsorSearch" class="input" type="text" placeholder="جستجوی نام اسپانسر، برند حامی یا شرایط مصرف..." oninput="window.UIRenderer.renderSponsors()" />
-            <button type="button" class="btn btn-purple btn-sm" onclick="window.UIRenderer.openSponsorsOverviewPoster()">📸 پوستر کل حامیان مالی</button>
-            <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openSponsorModal()">➕ افزودن اسپانسر</button>
+            <input id="sponsorSearch" class="input" type="text" placeholder="جستجوی نام سفیر وورتکس، برند حامی یا یادداشت..." oninput="window.UIRenderer.renderSponsors()" />
+            <button type="button" class="btn btn-purple btn-sm" onclick="window.UIRenderer.openSponsorsOverviewPoster()">📸 پوستر پشتوانه و سفیران</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openSponsorModal()">➕ ثبت سفیر جدید</button>
           </div>
 
           <div id="sponsorsGrid" class="cards-grid"></div>
@@ -2487,7 +2511,39 @@
               </label>
             </div>
 
-            <button type="button" class="btn btn-emerald" style="width:100%;" onclick="window.UIRenderer.saveScheduleAndAntiAbuse()">💾 ذخیره قوانین ضدسوءاستفاده و زمان‌بندی</button>
+            <div class="divider"></div>
+            <div style="margin-bottom:10px;">
+              <h4 style="font-size:14px;font-weight:900;color:var(--gold-light);">⭐ قوانین هدفمند امتیازدهی و خرج امتیاز در خرید کدها</h4>
+              <p style="font-size:11.5px;color:var(--text-muted);">کاربران با معرفی دوستان جدید و تکمیل منظم دوره‌ها امتیاز می‌گیرند و امتیازها را مستقیماً به‌عنوان تخفیف واقعی در خرید کدهای ویژه خرج می‌کنند.</p>
+            </div>
+
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label">ارزش هر امتیاز در خرید کد (<span class="currency-lbl">تومان</span>)</label>
+                <input id="ptsValueAmt" class="input" type="number" min="100" step="100" value="1000" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">امتیاز هر معرفی موفق (Referral)</label>
+                <input id="ptsPerReferral" class="input" type="number" min="0" max="5000" value="50" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">امتیاز تکمیل هر مرحله</label>
+                <input id="ptsPerStage" class="input" type="number" min="0" max="5000" value="20" />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">سقف پوشش قیمت کد با امتیاز (%)</label>
+                <input id="ptsMaxCodePct" class="input" type="number" min="5" max="100" step="5" value="50" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">حداقل امتیاز مجاز برای مصرف در خرید کد</label>
+                <input id="ptsMinRedeem" class="input" type="number" min="1" max="5000" value="20" />
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-emerald" style="width:100%;" onclick="window.UIRenderer.saveScheduleAndAntiAbuse()">💾 ذخیره کامل قوانین، امتیازدهی و زمان‌بندی</button>
           </div>
         </div>
 
@@ -2898,6 +2954,12 @@
           </label>
           <input id="cTgChatId" class="input" type="text" dir="ltr" style="text-align:left;" placeholder="مثلاً: 123456789" />
         </div>
+        <div class="form-group" id="cReferredByWrap">
+          <label class="form-label">🤝 معرف این عضو (دریافت خودکار امتیاز معرفی)</label>
+          <select id="cReferredBy" class="select">
+            <option value="">بدون معرف</option>
+          </select>
+        </div>
         <div class="form-group">
           <label class="form-label">سطح VIP عضو</label>
           <select id="cManualTier" class="select">
@@ -2964,6 +3026,18 @@
         <div class="form-group">
           <label class="form-label">خرید کد ویژه / شتاب‌دهنده (قیمت درصدی مخصوص مرحله و پکیج عضو)</label>
           <select id="reqCodeId" class="select" onchange="window.UIRenderer.onReqCodeChange()"></select>
+        </div>
+        <div id="reqRuleWarnBox" style="margin-bottom:10px;display:none;"></div>
+        <div id="reqPointsWrap" class="form-group" style="display:none;">
+          <label class="bot-check-row" style="border-color:rgba(255,203,71,0.48);background-color:rgba(255,193,59,0.09);">
+            <span id="reqPointsLabel">⭐ خرج امتیاز عضو برای تخفیف روی قیمت کد</span>
+            <input id="reqUsePoints" type="checkbox" onchange="window.UIRenderer.onReqPointsToggle()" />
+          </label>
+          <div id="reqPointsAmtRow" style="margin-top:8px;display:none;gap:8px;align-items:center;">
+            <input id="reqPointsAmt" class="input" type="number" min="0" step="1" oninput="window.UIRenderer.updateReqPreview()" />
+            <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.fillMaxReqPoints()">حداکثر مجاز</button>
+          </div>
+          <div id="reqPointsHint" style="font-size:11px;color:var(--gold-light);margin-top:4px;"></div>
         </div>
         <div id="reqWalletWrap" class="form-group" style="display:none;">
           <label class="bot-check-row" style="border-color:rgba(25,184,122,0.45);background-color:rgba(25,184,122,0.08);">
@@ -3611,9 +3685,27 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">آیدی تلگرام / لینک یا شماره تماس اسپانسر (اختیاری)</label>
-          <input id="spContact" class="input" type="text" dir="ltr" style="text-align:left;" placeholder="@SponsorChannel یا اطلاعات ارتباطی" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">آیدی تلگرام / شماره تماس سفیر (اختیاری)</label>
+            <input id="spContact" class="input" type="text" dir="ltr" style="text-align:left;" placeholder="@Ambassador یا شماره" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">🔗 اتصال به پروفایل عضو باشگاه (برای واریز سود به کیف پول)</label>
+            <select id="spLinkedCustomerId" class="select">
+              <option value="">مستقل (بدون اتصال به عضو)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">💎 سهم اختصاصی از فروش کدها (%) — در حالت درصد ثابت</label>
+            <input id="spCustomCodeSharePct" class="input" type="number" min="0" max="50" step="0.5" value="10" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">📈 نرخ بازده توافقی ماهانه مرجع (%) — اختیاری</label>
+            <input id="spMonthlyTargetPct" class="input" type="number" min="0" max="30" step="0.5" value="0" />
+          </div>
         </div>
 
         <div id="spInitialBudgetsWrap">
@@ -3851,15 +3943,60 @@
             <input id="vpNote" class="input" type="text" placeholder="مثلاً: معرفی عضو جدید با احراز کامل" />
           </div>
         </div>
-        <div class="alert-box alert-vortex" style="font-size:11.5px;">
-          ⚖️ <b>قانون شفافیت VIP:</b> امتیاز و رتبه VIP صرفاً برای خدمات ویژه، پشتیبانی اختصاصی و تخفیف خدمات مجاز است و هیچ اولویتی در دریافت وجوه سایر اعضا یا تضمین بازده بیشتر ایجاد نمی‌کند.
+        <div class="alert-box alert-emerald" style="font-size:11.5px;margin-bottom:10px;">
+          🎯 <b>کاربرد هدفمند امتیازها:</b> امتیازها مستقیماً هنگام خرید کدهای ویژه (TURBO، ROYAL، SHIELD، GOLDEN و...) قابل خرج کردن هستند و طبق قانون کلاب از قیمت کد کسر می‌شوند.
         </div>
+        <div style="font-size:12px;font-weight:800;color:var(--gold-light);margin-bottom:6px;">📜 تاریخچه کسب و مصرف امتیازهای این عضو</div>
+        <div id="vpHistoryList" style="max-height:160px;overflow-y:auto;"></div>
       </div>
       <div class="modal-footer">
         <div class="footer-row">
           <button type="button" class="btn btn-gold" onclick="window.UIRenderer.submitVipPoints()">⭐ ثبت امتیاز در پرونده</button>
           <button type="button" class="btn btn-purple btn-sm" onclick="window.UIRenderer.openDigitalVipCardFromModal()">🪪 صدور کارت دیجیتال VIP</button>
           <button type="button" class="btn btn-ghost btn-sm" onclick="window.UIRenderer.closeModal('vipPointsModal')">بستن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL 20: AMBASSADOR PROFIT PAYOUT -->
+  <div id="ambassadorPayoutModal" class="modal-backdrop" onclick="if(event.target===this) window.UIRenderer.closeModal('ambassadorPayoutModal')">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-header">
+        <h3 id="apModalTitle" class="modal-title">💸 تسویه سود سفیر وورتکس</h3>
+        <button type="button" class="modal-close" onclick="window.UIRenderer.closeModal('ambassadorPayoutModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="apSponsorId" />
+        <div id="apHeroBox" class="alert-box alert-emerald" style="margin-bottom:12px;"></div>
+        <div class="form-group">
+          <label class="form-label">روش تسویه سود سفیر</label>
+          <select id="apMethod" class="select">
+            <option value="bank">🏦 واریز بانکی (کسر از حساب عملیاتی)</option>
+            <option value="wallet">👛 انتقال مستقیم به کیف پول کاربری عضو متصل</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">
+            <span>مبلغ تسویه (<span class="currency-lbl">تومان</span>) *</span>
+            <button type="button" style="color:var(--vortex-light);font-size:11px;font-weight:800;" onclick="window.UIRenderer.fillFullAmbassadorPayout()">کل سود قابل برداشت</button>
+          </label>
+          <input id="apAmount" class="input" type="number" min="1" step="1000" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">شماره پیگیری / مرجع تسویه (اختیاری)</label>
+          <input id="apRef" class="input" type="text" placeholder="مثلاً: شبا تسویه سفیر ۶۶۴۱" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">شرح سند (اختیاری)</label>
+          <input id="apNote" class="input" type="text" placeholder="مثلاً: تسویه سهم فروش کدهای ماه جاری" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="footer-row">
+          <button type="button" class="btn btn-emerald" onclick="window.UIRenderer.submitAmbassadorPayout()">💸 تایید و ثبت تسویه سود</button>
+          <button type="button" class="btn btn-ghost" onclick="window.UIRenderer.closeModal('ambassadorPayoutModal')">انصراف</button>
         </div>
       </div>
     </div>
@@ -4180,7 +4317,24 @@
           st.stages.sort((a, b) => a.stageNumber - b.stageNumber);
         }
 
-        // Sponsors & Financial Backers
+        // Points Economy Rules (Purposeful Points for Code Purchases & Referrals)
+        const defPts = {
+          pointValueAmount: 1000,
+          pointsPerReferral: 50,
+          pointsPerStageComplete: 20,
+          maxCodeDiscountByPointsPct: 50,
+          minPointsToRedeem: 20
+        };
+        st.pointsRules = { ...defPts, ...(st.pointsRules || {}) };
+
+        // Vortex Ambassadors (Sponsors) Revenue Share Config
+        const defAmb = {
+          codeRevenueSharePoolPct: 40,
+          distributionMode: 'pro_rata'
+        };
+        st.ambassadorConfig = { ...defAmb, ...(st.ambassadorConfig || {}) };
+
+        // Sponsors / Vortex Ambassadors
         if (!Array.isArray(st.sponsors)) st.sponsors = [];
         st.sponsors.forEach(sp => {
           if (!Number.isFinite(Number(sp.profitBudget))) sp.profitBudget = 0;
@@ -4188,6 +4342,12 @@
           if (!Array.isArray(sp.ledger)) sp.ledger = [];
           if (!sp.status) sp.status = 'active';
           if (sp.showOnReports === undefined) sp.showOnReports = true;
+          if (typeof sp.linkedCustomerId !== 'string') sp.linkedCustomerId = '';
+          if (!Number.isFinite(Number(sp.customCodeSharePct))) sp.customCodeSharePct = 10;
+          if (!Number.isFinite(Number(sp.monthlyTargetPct))) sp.monthlyTargetPct = 0;
+          if (!Number.isFinite(Number(sp.earnedCodeProfit))) sp.earnedCodeProfit = 0;
+          if (!Number.isFinite(Number(sp.paidProfit))) sp.paidProfit = 0;
+          if (!Number.isFinite(Number(sp.pendingProfit))) sp.pendingProfit = Math.max(0, sp.earnedCodeProfit - sp.paidProfit);
         });
 
         // Sellable Percentage Codes
@@ -6115,6 +6275,14 @@
        MODULE 5.2: SponsorEngine (PROFIT BACKING & INFRASTRUCTURE SPONSORS)
        ========================================================================= */
     window.SponsorEngine = (() => {
+      function getAmbassadorConfig() {
+        const st = window.StateStore.get();
+        if (!st.ambassadorConfig) {
+          st.ambassadorConfig = { codeRevenueSharePoolPct: 40, distributionMode: 'pro_rata' };
+        }
+        return st.ambassadorConfig;
+      }
+
       function getAll() {
         const st = window.StateStore.get();
         if (!Array.isArray(st.sponsors)) st.sponsors = [];
@@ -6131,14 +6299,17 @@
         const profitSupport = all.reduce((sum, s) => sum + (Number(s.profitBudget) || 0), 0);
         const infraSupport = all.reduce((sum, s) => sum + (Number(s.infraBudget) || 0), 0);
         const totalSupport = profitSupport + infraSupport;
+        const totalEarnedCodeProfit = all.reduce((sum, s) => sum + (Number(s.earnedCodeProfit) || 0), 0);
+        const totalPendingProfit = all.reduce((sum, s) => sum + (Number(s.pendingProfit) || 0), 0);
+        const totalPaidProfit = all.reduce((sum, s) => sum + (Number(s.paidProfit) || 0), 0);
 
         const cycles = window.StateStore.get().cycles || [];
         const totalProfitNeeded = cycles
-          .filter(c => ['deposit_confirmed', 'active', 'exit_queue', 'archived'].includes(c.status))
+          .filter(c => ['deposit_confirmed', 'active', 'exit_queue', 'settlement_verified', 'archived'].includes(c.status))
           .reduce((sum, c) => sum + (Number(c.calcSnapshot?.netProfit) || 0), 0);
 
         const activeProfitLiability = cycles
-          .filter(c => ['deposit_confirmed', 'active', 'exit_queue'].includes(c.status))
+          .filter(c => ['deposit_confirmed', 'active', 'exit_queue', 'settlement_verified'].includes(c.status))
           .reduce((sum, c) => sum + (Number(c.calcSnapshot?.netProfit) || 0), 0);
 
         const coveragePct = totalProfitNeeded > 0
@@ -6151,6 +6322,9 @@
           profitSupport,
           infraSupport,
           totalSupport,
+          totalEarnedCodeProfit,
+          totalPendingProfit,
+          totalPaidProfit,
           totalProfitNeeded,
           activeProfitLiability,
           coveragePct
@@ -6161,18 +6335,24 @@
         const st = window.StateStore.get();
         if (!Array.isArray(st.sponsors)) st.sponsors = [];
         const name = String(data.name || '').trim();
-        if (!name) return { ok: false, error: 'نام اسپانسر یا برند حامی را وارد کنید' };
+        if (!name) return { ok: false, error: 'نام سفیر وورتکس یا حامی مالی را وارد کنید' };
 
         const profitAmt = Math.max(0, Math.round(Number(data.profitBudget) || 0));
         const infraAmt = Math.max(0, Math.round(Number(data.infraBudget) || 0));
         const injectFund = Boolean(data.injectProfitToFund);
+        const linkedCustomerId = String(data.linkedCustomerId || '').trim();
+        const customCodeSharePct = Math.max(0, Math.min(50, Number(data.customCodeSharePct) || 0));
+        const monthlyTargetPct = Math.max(0, Math.min(30, Number(data.monthlyTargetPct) || 0));
 
         if (data.id) {
           const sp = st.sponsors.find(x => x.id === data.id);
-          if (!sp) return { ok: false, error: 'اسپانسر یافت نشد' };
+          if (!sp) return { ok: false, error: 'سفیر یافت نشد' };
           sp.name = name;
           sp.category = String(data.category || 'تأمین سود و زیرساخت کامل').trim();
           sp.contact = String(data.contact || '').trim();
+          sp.linkedCustomerId = linkedCustomerId;
+          sp.customCodeSharePct = customCodeSharePct;
+          sp.monthlyTargetPct = monthlyTargetPct;
           sp.showOnReports = data.showOnReports !== false;
           sp.notes = String(data.notes || '').trim();
           window.StateStore.save();
@@ -6193,8 +6373,14 @@
           name,
           category: String(data.category || 'تأمین سود و زیرساخت کامل').trim(),
           contact: String(data.contact || '').trim(),
+          linkedCustomerId,
+          customCodeSharePct,
+          monthlyTargetPct,
           profitBudget: profitAmt,
           infraBudget: infraAmt,
+          earnedCodeProfit: 0,
+          paidProfit: 0,
+          pendingProfit: 0,
           status: 'active',
           showOnReports: data.showOnReports !== false,
           notes: String(data.notes || '').trim(),
@@ -6204,7 +6390,7 @@
         st.sponsors.unshift(created);
 
         if (injectFund && profitAmt > 0) {
-          window.AdminFundEngine.record('sponsor_profit_in', profitAmt, `حمایت مالی اسپانسر «${name}» (تأمین سود اعضا)`);
+          window.AdminFundEngine.record('sponsor_profit_in', profitAmt, `حمایت مالی سفیر وورتکس «${name}» (تأمین سود اعضا)`, { syncedToSmartPool: true });
           if (window.PoolFinanceEngine) window.PoolFinanceEngine.syncSponsorProfitFunding({ amount: profitAmt, sponsorName: name });
         } else {
           window.StateStore.save();
@@ -6215,7 +6401,7 @@
       function addInjection(sponsorId, { profitAmount = 0, infraAmount = 0, note = '', injectProfitToFund = true }) {
         const st = window.StateStore.get();
         const sp = (st.sponsors || []).find(x => x.id === sponsorId);
-        if (!sp) return { ok: false, error: 'اسپانسر یافت نشد' };
+        if (!sp) return { ok: false, error: 'سفیر یافت نشد' };
         const pAmt = Math.max(0, Math.round(Number(profitAmount) || 0));
         const iAmt = Math.max(0, Math.round(Number(infraAmount) || 0));
         if (pAmt + iAmt <= 0) return { ok: false, error: 'مبلغ تزریق سود یا زیرساخت باید بیشتر از صفر باشد' };
@@ -6227,7 +6413,7 @@
           sp.profitBudget = (Number(sp.profitBudget) || 0) + pAmt;
           sp.ledger.unshift({ id: window.StateStore.uid('spl'), kind: 'profit', amount: pAmt, note: note || 'تزریق جدید بودجه تأمین سود', createdAt: now });
           if (injectProfitToFund) {
-            window.AdminFundEngine.record('sponsor_profit_in', pAmt, `تزریق سود توسط اسپانسر «${sp.name}»${note ? ` (${note})` : ''}`);
+            window.AdminFundEngine.record('sponsor_profit_in', pAmt, `تزریق سود توسط سفیر «${sp.name}»${note ? ` (${note})` : ''}`, { syncedToSmartPool: true });
             if (window.PoolFinanceEngine) window.PoolFinanceEngine.syncSponsorProfitFunding({ amount: pAmt, sponsorName: sp.name });
           }
         }
@@ -6237,6 +6423,110 @@
         }
         window.StateStore.save();
         return { ok: true, sponsor: sp };
+      }
+
+      function distributeCodeSaleRevenue({ codeRevenue, codeUsed = '', invoiceNo = '', memberName = '' }) {
+        const rev = Math.round(Number(codeRevenue) || 0);
+        if (rev <= 0) return { ok: true, distributed: 0, allocations: [] };
+        const cfg = getAmbassadorConfig();
+        const actives = getActive().filter(s => ((Number(s.profitBudget) || 0) + (Number(s.infraBudget) || 0)) > 0);
+        if (!actives.length) return { ok: true, distributed: 0, allocations: [] };
+
+        const allocations = [];
+        const now = Date.now();
+        if (cfg.distributionMode === 'fixed_pct') {
+          const totalPct = actives.reduce((s, a) => s + Math.max(0, Number(a.customCodeSharePct) || 0), 0);
+          const capFactor = totalPct > 80 ? (80 / totalPct) : 1;
+          actives.forEach(sp => {
+            const effPct = (Number(sp.customCodeSharePct) || 0) * capFactor;
+            const shareAmt = Math.round(rev * (effPct / 100));
+            if (shareAmt > 0) allocations.push({ sp, shareAmt, pct: Number(effPct.toFixed(2)) });
+          });
+        } else {
+          const poolPct = Math.max(0, Math.min(80, Number(cfg.codeRevenueSharePoolPct) || 0));
+          const poolAmt = Math.round(rev * (poolPct / 100));
+          const totalActiveBacking = actives.reduce((s, a) => s + (Number(a.profitBudget) || 0) + (Number(a.infraBudget) || 0), 0);
+          if (poolAmt > 0 && totalActiveBacking > 0) {
+            actives.forEach(sp => {
+              const weight = ((Number(sp.profitBudget) || 0) + (Number(sp.infraBudget) || 0)) / totalActiveBacking;
+              const shareAmt = Math.round(poolAmt * weight);
+              if (shareAmt > 0) allocations.push({ sp, shareAmt, pct: Number((poolPct * weight).toFixed(2)) });
+            });
+          }
+        }
+
+        let totalDistributed = 0;
+        allocations.forEach(({ sp, shareAmt, pct }) => {
+          sp.earnedCodeProfit = (Number(sp.earnedCodeProfit) || 0) + shareAmt;
+          sp.pendingProfit = (Number(sp.pendingProfit) || 0) + shareAmt;
+          if (!Array.isArray(sp.ledger)) sp.ledger = [];
+          sp.ledger.unshift({
+            id: window.StateStore.uid('spl'),
+            kind: 'code_share',
+            amount: shareAmt,
+            note: `سهم ${window.MathEngine.formatPct(pct)} از فروش کد ${codeUsed || 'ویژه'} (${memberName} • #${invoiceNo})`,
+            createdAt: now
+          });
+          totalDistributed += shareAmt;
+        });
+
+        if (totalDistributed > 0) {
+          if (window.VortexCore) {
+            window.VortexCore.audit('FINANCE', 'AMBASSADOR_CODE_SHARE', `تخصیص ${window.MathEngine.formatMoney(totalDistributed)} سهم فروش کد ${codeUsed} بین ${window.MathEngine.toFa(allocations.length)} سفیر فعال`);
+          }
+          window.StateStore.save();
+        }
+        return { ok: true, distributed: totalDistributed, allocations };
+      }
+
+      function payoutAmbassadorProfit(sponsorId, { amount, method = 'bank', ref = '', note = '' }) {
+        if (window.VortexCore && !window.VortexCore.requirePerm('settle', 'تسویه سود سفیر وورتکس')) {
+          return { ok: false, error: 'عدم دسترسی نقش فعلی' };
+        }
+        const st = window.StateStore.get();
+        const sp = (st.sponsors || []).find(x => x.id === sponsorId);
+        if (!sp) return { ok: false, error: 'سفیر یافت نشد' };
+        const amt = Math.round(Number(amount) || 0);
+        const pending = Math.round(Number(sp.pendingProfit) || 0);
+        if (amt <= 0) return { ok: false, error: 'مبلغ تسویه باید بیشتر از صفر باشد' };
+        if (amt > pending) return { ok: false, error: `مبلغ درخواستی از سود آماده برداشت سفیر (${window.MathEngine.formatMoney(pending)}) بیشتر است` };
+
+        const payMethod = method === 'wallet' ? 'wallet' : 'bank';
+        if (payMethod === 'wallet') {
+          if (!sp.linkedCustomerId) return { ok: false, error: 'این سفیر هنوز به عضو باشگاه متصل نشده است (ابتدا از دکمه ویرایش، عضو متصل را انتخاب کنید).' };
+          const cust = st.customers.find(c => c.id === sp.linkedCustomerId);
+          if (!cust) return { ok: false, error: 'عضو متصل یافت نشد.' };
+          const cred = window.WalletEngine.credit(cust.id, amt, {
+            type: 'ambassador_profit',
+            note: note || `واریز سهم سود سفیر وورتکس (${sp.name}) به کیف پول`,
+            addCashToFund: false
+          });
+          if (!cred.ok) return cred;
+          if (window.PoolFinanceEngine) {
+            window.PoolFinanceEngine.syncAmbassadorPayout({ amount: amt, sponsorName: sp.name, method: 'wallet', ref });
+          }
+        } else {
+          if (!window.AdminFundEngine.canCover(amt)) {
+            return { ok: false, error: 'موجودی نقد صندوق برای تسویه بانکی این سود کافی نیست.' };
+          }
+          window.AdminFundEngine.record('ambassador_payout_out', -amt, `تسویه بانکی سود سفیر «${sp.name}»${ref ? ` (پیگیری: ${ref})` : ''}`, { syncedToSmartPool: true });
+          if (window.PoolFinanceEngine) {
+            window.PoolFinanceEngine.syncAmbassadorPayout({ amount: amt, sponsorName: sp.name, method: 'bank', ref });
+          }
+        }
+
+        sp.pendingProfit = Math.max(0, pending - amt);
+        sp.paidProfit = (Number(sp.paidProfit) || 0) + amt;
+        if (!Array.isArray(sp.ledger)) sp.ledger = [];
+        sp.ledger.unshift({
+          id: window.StateStore.uid('spl'),
+          kind: 'payout',
+          amount: -amt,
+          note: note || (payMethod === 'wallet' ? 'انتقال سود سفیر به کیف پول کاربری' : `واریز بانکی سود سفیر${ref ? ` (پیگیری: ${ref})` : ''}`),
+          createdAt: Date.now()
+        });
+        window.StateStore.save();
+        return { ok: true, sponsor: sp, amount: amt, method: payMethod };
       }
 
       function toggleStatus(id) {
@@ -6262,10 +6552,10 @@
         }
         const names = actives.slice(0, 2).map(s => s.name).join(' و ');
         const more = actives.length > 2 ? ` (+${window.MathEngine.toFa(actives.length - 2)})` : '';
-        return `کل پشتوانه مالی کلاب (مدیریت و حامیان: ${names}${more}): ${window.MathEngine.formatMoney(totalBacking)}`;
+        return `کل پشتوانه مالی کلاب (مدیریت و سفیران: ${names}${more}): ${window.MathEngine.formatMoney(totalBacking)}`;
       }
 
-      return { getAll, getActive, getTotals, saveSponsor, addInjection, toggleStatus, remove, getPublicLine };
+      return { getAmbassadorConfig, getAll, getActive, getTotals, saveSponsor, addInjection, distributeCodeSaleRevenue, payoutAmbassadorProfit, toggleStatus, remove, getPublicLine };
     })();
 
     /* =========================================================================
@@ -6357,10 +6647,13 @@
         const ids = [];
 
         queued.forEach(cy => {
+          const stgCfg = window.StageEngine ? window.StageEngine.getStage(cy.stage) : null;
           cy.status = 'active';
           cy.startedAt = nowTs;
           cy.endsAt = nowTs + (Number(cy.calcSnapshot?.finalDays) || 1) * 86400000;
           cy.batchTag = slotLabel;
+          cy.ruleVersion = st.ruleVersion || 'v13.1';
+          cy.stageCode = stgCfg?.code || `VX-${String(cy.stage).padStart(3, '0')}`;
           ids.push(cy.id);
         });
 
@@ -6846,7 +7139,7 @@
         return res;
       }
 
-      function syncDepositConfirmed({ depositCash, codeCash, invoiceNo, memberName }) {
+      function syncDepositConfirmed({ depositCash, codeCash, walletCodeUsed = 0, invoiceNo, memberName }) {
         if (depositCash > 0) {
           postEntry({
             txType: 'member_deposit', debitAccount: 'pool_assets', creditAccount: 'member_liabilities',
@@ -6857,10 +7150,45 @@
         if (codeCash > 0) {
           postEntry({
             txType: 'code_revenue', debitAccount: 'operating_account', creditAccount: 'external_bank',
-            amount: codeCash, ref: `${invoiceNo}-CD`, note: `درآمد فروش خدمات/کد از ${memberName} به حساب عملیاتی`,
+            amount: codeCash, ref: `${invoiceNo}-CD`, note: `درآمد نقدی فروش خدمات/کد از ${memberName} به حساب عملیاتی`,
             accountDeltas: { operating_account: codeCash }
           });
         }
+        if (walletCodeUsed > 0) {
+          postEntry({
+            txType: 'code_revenue_wallet', debitAccount: 'operating_account', creditAccount: 'member_liabilities',
+            amount: walletCodeUsed, ref: `${invoiceNo}-CDW`, note: `انتقال هزینه کد پرداخت‌شده از کیف پول ${memberName} به حساب عملیاتی`,
+            accountDeltas: { pool_assets: -walletCodeUsed, member_liabilities: -walletCodeUsed, operating_account: walletCodeUsed }
+          });
+        }
+      }
+
+      function syncAmbassadorPayout({ amount, sponsorName, method = 'bank', ref = '' }) {
+        const a = getAccounts();
+        const fromOp = Math.min(amount, Math.max(0, a.operating_account));
+        const fromRes = Math.max(0, amount - fromOp);
+        if (method === 'wallet') {
+          postEntry({
+            txType: 'ambassador_payout_wallet', debitAccount: 'member_liabilities', creditAccount: 'operating_account',
+            amount, ref: ref || 'AMB-WL', note: `انتقال سهم سود سفیر وورتکس «${sponsorName}» به کیف پول عضو`,
+            accountDeltas: { operating_account: -fromOp, reserve_account: -fromRes, pool_assets: amount, member_liabilities: amount }
+          });
+        } else {
+          postEntry({
+            txType: 'ambassador_payout_bank', debitAccount: 'expense_out', creditAccount: 'operating_account',
+            amount, ref: ref || 'AMB-PAY', note: `تسویه بانکی سهم سود سفیر وورتکس «${sponsorName}»`,
+            accountDeltas: { operating_account: -fromOp, reserve_account: -fromRes }
+          });
+        }
+      }
+
+      function syncEarlyExitFee({ feeAmount, memberName, ref = '' }) {
+        if (feeAmount <= 0) return;
+        postEntry({
+          txType: 'early_exit_fee', debitAccount: 'operating_account', creditAccount: 'member_liabilities',
+          amount: feeAmount, ref: ref || 'FEE-OUT', note: `کارمزد خروج زودهنگام برداشت کیف پول ${memberName}`,
+          accountDeltas: { pool_assets: -feeAmount, member_liabilities: -feeAmount, operating_account: feeAmount }
+        });
       }
 
       function syncSettlement({ principal, profit, method, invoiceNo, memberName }) {
@@ -7063,6 +7391,12 @@
             issues.push(`سقف ظرفیت دوره ${stgCfg.code || stgNum} (${ME.formatMoney(cap)}) با ورود این صف (${ME.formatMoney(totalAfter)}) پر می‌شود.`);
           }
         });
+        const abCfg = window.AntiAbuseEngine ? window.AntiAbuseEngine.getConfig() : null;
+        const maxBatch = Number(abCfg?.maxBatchTotalDeposit) || 0;
+        const batchSum = queuedCycles.reduce((s, c) => s + (Number(c.calcSnapshot?.payableDeposit) || 0), 0);
+        if (maxBatch > 0 && batchSum > maxBatch) {
+          issues.push(`حجم کل صف این سانس (${ME.formatMoney(batchSum)}) از سقف مجاز سانس (${ME.formatMoney(maxBatch)}) بیشتر است.`);
+        }
         return { ok: issues.length === 0, issues, health: h };
       }
 
@@ -7092,7 +7426,7 @@
 
       return {
         ACCT_LABELS, getPool, getAccounts, postEntry, executeManualTx, reverseEntry,
-        syncDepositConfirmed, syncSettlement, syncWalletBankWithdraw, syncSponsorProfitFunding, syncAdminFundTopUp, syncAdminFundWithdraw, syncWalletManualDeposit, getBackingBreakdown,
+        syncDepositConfirmed, syncAmbassadorPayout, syncEarlyExitFee, syncSettlement, syncWalletBankWithdraw, syncSponsorProfitFunding, syncAdminFundTopUp, syncAdminFundWithdraw, syncWalletManualDeposit, getBackingBreakdown,
         computeFinancialHealth, checkBatchLaunchGate, runDailyReconciliation
       };
     })();
@@ -7196,15 +7530,69 @@
 
     window.VipEngine = (() => {
       const PERKS = {
-        bronze: ['دسترسی به اطلاعیه‌های کانال', 'پشتیبانی استاندارد کلاب'],
-        silver: ['اولویت پاسخ‌گویی پشتیبانی', 'گزارش اختصاصی ماهانه', 'تخفیف خدمات مجاز ۵٪'],
-        gold: ['پشتیبانی ویژه اختصاصی', 'دسترسی زودتر به اطلاعیه‌ها', 'تخفیف خدمات مجاز ۱۰٪'],
-        diamond: ['پشتیبانی VIP مستقیم', 'گزارش تحلیلی اختصاصی', 'تخفیف خدمات مجاز ۱۵٪'],
-        emperor: ['خط پشتیبانی اختصاصی مدیر', 'دعوت به رویدادها و امکانات جدید', 'تخفیف خدمات مجاز ۲۰٪']
+        bronze: ['دسترسی به اطلاعیه‌های کانال', 'کسب امتیاز از معرفی و دوره‌ها', 'خرج امتیاز در خرید کدها'],
+        silver: ['اولویت پاسخ‌گویی پشتیبانی', 'گزارش اختصاصی ماهانه', 'تخفیف خدمات و کدهای مجاز'],
+        gold: ['پشتیبانی ویژه اختصاصی', 'دسترسی زودتر به کمپین‌ها', 'سهمیه ویژه کدهای شتاب و سود'],
+        diamond: ['پشتیبانی VIP مستقیم', 'گزارش تحلیلی اختصاصی', 'امکان ارتقا به سفیر وورتکس'],
+        emperor: ['خط پشتیبانی اختصاصی مدیر', 'دعوت به امکانات جدید و سفیران', 'بالاترین مزایای باشگاه']
       };
+
+      function getPointsRules() {
+        const st = window.StateStore.get();
+        if (!st.pointsRules) {
+          st.pointsRules = {
+            pointValueAmount: 1000,
+            pointsPerReferral: 50,
+            pointsPerStageComplete: 20,
+            maxCodeDiscountByPointsPct: 50,
+            minPointsToRedeem: 20
+          };
+        }
+        return st.pointsRules;
+      }
+
       function getPerks(tierKey) { return PERKS[tierKey] || PERKS.bronze; }
-      function addLoyaltyPoints(customerId, { activityType, points, note }) {
-        if (!window.VortexCore.requirePerm('vip_points', 'ثبت امتیاز وفاداری غیرمالی')) return { ok: false, error: 'عدم دسترسی' };
+
+      function getPointsValue(points) {
+        const r = getPointsRules();
+        return Math.max(0, Math.round((Number(points) || 0) * (Number(r.pointValueAmount) || 1000)));
+      }
+
+      function calculatePointsRedemption(customer, netCodePrice, requestedPoints = null) {
+        const r = getPointsRules();
+        const availPoints = Math.max(0, Math.round(Number(customer?.loyaltyPoints) || 0));
+        const price = Math.max(0, Math.round(Number(netCodePrice) || 0));
+        const valPerPt = Math.max(1, Math.round(Number(r.pointValueAmount) || 1000));
+        const maxPct = Math.max(0, Math.min(100, Number(r.maxCodeDiscountByPointsPct) || 50));
+        const minPts = Math.max(1, Math.round(Number(r.minPointsToRedeem) || 20));
+
+        if (price <= 0) {
+          return { eligible: false, reason: 'کد انتخابی رایگان است', availPoints, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: 0, valPerPt, maxPct, minPts };
+        }
+        const maxMoneyOff = Math.round(price * (maxPct / 100));
+        const maxPtsByCap = Math.floor(maxMoneyOff / valPerPt);
+        const maxPointsAllowed = Math.min(availPoints, maxPtsByCap);
+
+        if (availPoints < minPts) {
+          return { eligible: false, reason: `حداقل امتیاز مجاز برای مصرف ${window.MathEngine.toFa(minPts)} امتیاز است (موجودی فعلی: ${window.MathEngine.toFa(availPoints)})`, availPoints, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: price, valPerPt, maxPct, minPts };
+        }
+        if (maxPointsAllowed <= 0) {
+          return { eligible: false, reason: `سقف مجاز تخفیف امتیازی برای این کد (${window.MathEngine.formatMoney(maxMoneyOff)}) کمتر از ارزش ۱ امتیاز است`, availPoints, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: price, valPerPt, maxPct, minPts };
+        }
+
+        const req = requestedPoints === null || requestedPoints === undefined ? maxPointsAllowed : Math.max(0, Math.round(Number(requestedPoints) || 0));
+        const pointsUsed = Math.min(maxPointsAllowed, req);
+        const discountAmount = Math.min(maxMoneyOff, pointsUsed * valPerPt);
+        const finalCodePrice = Math.max(0, price - discountAmount);
+
+        return {
+          eligible: true, reason: '', availPoints, maxPointsAllowed, pointsUsed,
+          discountAmount, finalCodePrice, valPerPt, maxPct, minPts
+        };
+      }
+
+      function addLoyaltyPoints(customerId, { activityType, points, note, skipPerm = false }) {
+        if (!skipPerm && window.VortexCore && !window.VortexCore.requirePerm('vip_points', 'ثبت امتیاز وفاداری')) return { ok: false, error: 'عدم دسترسی' };
         const st = window.StateStore.get();
         const c = st.customers.find(x => x.id === customerId);
         if (!c) return { ok: false, error: 'عضو یافت نشد' };
@@ -7213,11 +7601,49 @@
         if (activityType === 'referral') c.referralsCount = (Number(c.referralsCount) || 0) + 1;
         if (!Array.isArray(c.loyaltyLog)) c.loyaltyLog = [];
         c.loyaltyLog.unshift({ id: window.StateStore.uid('lp'), activityType, points: pts, note: note || activityType, at: Date.now() });
-        window.VortexCore.audit('VIP', 'LOYALTY_POINTS', `+${pts} امتیاز غیرمالی برای ${c.name} (${note || activityType})`);
+        c.loyaltyLog = c.loyaltyLog.slice(0, 60);
+        if (window.VortexCore) window.VortexCore.audit('VIP', 'LOYALTY_POINTS', `+${pts} امتیاز برای ${c.name} (${note || activityType})`);
         window.StateStore.save();
-        return { ok: true, customer: c };
+        return { ok: true, customer: c, pointsAdded: pts };
       }
-      return { getPerks, addLoyaltyPoints };
+
+      function awardReferralBonus(referrerId, newMemberName) {
+        const r = getPointsRules();
+        const pts = Math.max(0, Math.round(Number(r.pointsPerReferral) || 50));
+        if (!referrerId || pts <= 0) return { ok: false };
+        return addLoyaltyPoints(referrerId, {
+          activityType: 'referral',
+          points: pts,
+          note: `پاداش معرفی عضو جدید «${newMemberName}»`,
+          skipPerm: true
+        });
+      }
+
+      function redeemPointsForCode(customerId, pointsUsed, { codeUsed = '', invoiceNo = '', discountAmount = 0 } = {}) {
+        const st = window.StateStore.get();
+        const c = st.customers.find(x => x.id === customerId);
+        const pts = Math.max(0, Math.round(Number(pointsUsed) || 0));
+        if (!c || pts <= 0) return { ok: true, pointsUsed: 0 };
+        const cur = Math.max(0, Math.round(Number(c.loyaltyPoints) || 0));
+        const actual = Math.min(cur, pts);
+        if (actual <= 0) return { ok: true, pointsUsed: 0 };
+
+        c.loyaltyPoints = cur - actual;
+        if (!Array.isArray(c.loyaltyLog)) c.loyaltyLog = [];
+        c.loyaltyLog.unshift({
+          id: window.StateStore.uid('lp'),
+          activityType: 'redeem_code',
+          points: -actual,
+          note: `مصرف امتیاز در خرید کد ${codeUsed || 'ویژه'} (تخفیف ${window.MathEngine.formatMoney(discountAmount)} • #${invoiceNo})`,
+          at: Date.now()
+        });
+        c.loyaltyLog = c.loyaltyLog.slice(0, 60);
+        if (window.VortexCore) window.VortexCore.audit('VIP', 'POINTS_REDEEMED', `-${actual} امتیاز مصرف‌شده توسط ${c.name} برای کد ${codeUsed} (#${invoiceNo})`);
+        window.StateStore.save();
+        return { ok: true, pointsUsed: actual };
+      }
+
+      return { getPointsRules, getPerks, getPointsValue, calculatePointsRedemption, addLoyaltyPoints, awardReferralBonus, redeemPointsForCode };
     })();
 
     window.ForecastEngine = (() => {
@@ -7340,14 +7766,16 @@
         return { ok: true, tx, balanceBefore: before, balanceAfter: after };
       }
 
-      function withdrawToBank(customerId, amount, ref = '', note = '') {
+      function withdrawToBank(customerId, amount, ref = '', note = '', { feeAmount = 0 } = {}) {
         const cust = getCustomer(customerId);
         if (!cust) return { ok: false, error: 'عضو یافت نشد' };
         const amt = Math.round(Number(amount) || 0);
         if (amt <= 0) return { ok: false, error: 'مبلغ برداشت باید بیشتر از صفر باشد' };
         const before = Number(cust.walletBalance) || 0;
         if (amt > before) return { ok: false, error: 'مبلغ درخواستی از موجودی کیف پول عضو بیشتر است' };
-        if (!window.AdminFundEngine.canCover(amt)) {
+        const fee = Math.max(0, Math.min(amt - 1, Math.round(Number(feeAmount) || 0)));
+        const netBankOut = amt - fee;
+        if (!window.AdminFundEngine.canCover(netBankOut)) {
           return { ok: false, error: 'موجودی نقد صندوق مدیریت برای پرداخت این برداشت کافی نیست!' };
         }
 
@@ -7355,24 +7783,27 @@
         cust.walletBalance = after;
         if (!Array.isArray(cust.walletLedger)) cust.walletLedger = [];
 
+        const feeTxt = fee > 0 ? ` • کارمزد خروج زودهنگام: ${window.MathEngine.formatMoney(fee)} | خالص واریزی: ${window.MathEngine.formatMoney(netBankOut)}` : '';
         const tx = {
           id: window.StateStore.uid('wl'),
-          type: 'withdraw_bank', amount: -amt, balanceAfter: after,
+          type: 'withdraw_bank', amount: -amt, feeAmount: fee, netBankOut, balanceAfter: after,
           ref: ref || '',
-          note: note || `برداشت وجه به حساب بانکی${ref ? ` (پیگیری: ${ref})` : ''}`,
+          note: (note || `برداشت وجه به حساب بانکی${ref ? ` (پیگیری: ${ref})` : ''}`) + feeTxt,
           createdAt: Date.now()
         };
         cust.walletLedger.unshift(tx);
 
         window.AdminFundEngine.record(
           'wallet_withdraw_out',
-          -amt,
-          `برداشت از کیف پول — ${cust.name}${ref ? ` (پیگیری: ${ref})` : ''}`
+          -netBankOut,
+          `برداشت از کیف پول — ${cust.name}${ref ? ` (پیگیری: ${ref})` : ''}${fee > 0 ? ` (خالص پس از کسر ${window.MathEngine.formatMoney(fee)} کارمزد)` : ''}`,
+          { syncedToSmartPool: true }
         );
         if (window.PoolFinanceEngine) {
-          window.PoolFinanceEngine.syncWalletBankWithdraw({ amount: amt, memberName: cust.name, ref });
+          window.PoolFinanceEngine.syncWalletBankWithdraw({ amount: netBankOut, memberName: cust.name, ref });
+          if (fee > 0) window.PoolFinanceEngine.syncEarlyExitFee({ feeAmount: fee, memberName: cust.name, ref });
         }
-        return { ok: true, tx, balanceBefore: before, balanceAfter: after };
+        return { ok: true, tx, balanceBefore: before, balanceAfter: after, feeAmount: fee, netBankOut };
       }
 
       return { getBalance, credit, debitForStage, withdrawToBank };
@@ -7393,7 +7824,60 @@
         return n;
       }
 
-      function createRequest({ customerId, timeMode, codeId, useWallet = false, walletAmount = 0 }) {
+      function computeRequestCalculation({ customer, stage, timeMode, codeObj, usePoints = false, pointsAmount = null }) {
+        const calc = window.MathEngine.calculateStage({ stage, timeMode, codeObj });
+        const rawCodePrice = Math.max(0, Math.round(Number(calc.codePrice) || 0));
+        let netCodePrice = rawCodePrice;
+        let codeTierDiscount = 0;
+        let codeTierLabel = '';
+        let appliedCampaignId = null;
+
+        if (codeObj && rawCodePrice > 0) {
+          const abCheck = window.AntiAbuseEngine ? window.AntiAbuseEngine.checkRequestRules({ customer, codeObj, depositAmount: calc.payableDeposit }) : { loyaltyUnlocked: false, loyaltyPct: 0 };
+          const loyPct = abCheck.loyaltyUnlocked ? (Number(abCheck.loyaltyPct) || 0) : 0;
+          let cmpPct = 0;
+          let bestCmp = null;
+          if (window.CampaignEngine && window.CampaignEngine.getActive) {
+            const up = String(codeObj.code || '').toUpperCase();
+            window.CampaignEngine.getActive().forEach(c => {
+              const codes = String(c.codeList || '').toUpperCase().split(/[,،\s]+/).filter(Boolean);
+              if (!codes.length || codes.includes(up) || codes.includes('ALL')) {
+                if ((Number(c.discountPct) || 0) > cmpPct) { cmpPct = Number(c.discountPct) || 0; bestCmp = c; }
+              }
+            });
+          }
+          if (cmpPct > 0 && cmpPct >= loyPct) {
+            codeTierDiscount = Math.round(rawCodePrice * (cmpPct / 100));
+            netCodePrice = Math.max(0, rawCodePrice - codeTierDiscount);
+            codeTierLabel = `تخفیف کمپین «${bestCmp.name}» (${window.MathEngine.formatPct(cmpPct)})`;
+            appliedCampaignId = bestCmp.id;
+          } else if (loyPct > 0) {
+            codeTierDiscount = Math.round(rawCodePrice * (loyPct / 100));
+            netCodePrice = Math.max(0, rawCodePrice - codeTierDiscount);
+            codeTierLabel = `تخفیف وفاداری VIP (${window.MathEngine.formatPct(loyPct)})`;
+          }
+        }
+
+        const ptsInfo = (codeObj && netCodePrice > 0 && window.VipEngine)
+          ? window.VipEngine.calculatePointsRedemption(customer, netCodePrice, usePoints ? pointsAmount : 0)
+          : { eligible: false, availPoints: Number(customer?.loyaltyPoints) || 0, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: netCodePrice };
+
+        const finalCodePrice = (usePoints && ptsInfo.eligible) ? ptsInfo.finalCodePrice : netCodePrice;
+        const pointsUsed = (usePoints && ptsInfo.eligible) ? ptsInfo.pointsUsed : 0;
+        const pointsDiscountAmount = (usePoints && ptsInfo.eligible) ? ptsInfo.discountAmount : 0;
+
+        calc.codeBasePrice = rawCodePrice;
+        calc.codeTierDiscount = codeTierDiscount;
+        calc.codeTierLabel = codeTierLabel;
+        calc.appliedCampaignId = appliedCampaignId;
+        calc.pointsUsed = pointsUsed;
+        calc.pointsDiscountAmount = pointsDiscountAmount;
+        calc.codePrice = finalCodePrice;
+        calc.totalDue = calc.payableDeposit + finalCodePrice;
+        return { calc, ptsInfo };
+      }
+
+      function createRequest({ customerId, timeMode, codeId, useWallet = false, walletAmount = 0, usePoints = false, pointsAmount = null }) {
         const st = window.StateStore.get();
         const cust = st.customers.find(c => c.id === customerId);
         if (!cust) return { ok: false, error: 'عضو یافت نشد' };
@@ -7402,15 +7886,14 @@
 
         const stage = getNextAllowedStage(cust);
         const codeObj = codeId ? st.codes.find(x => x.id === codeId && x.active) : null;
-        const calc = window.MathEngine.calculateStage({ stage, timeMode, codeObj });
+        const { calc } = computeRequestCalculation({ customer: cust, stage, timeMode, codeObj, usePoints, pointsAmount });
 
-        const totalDue = calc.payableDeposit + (Number(calc.codePrice) || 0);
+        const totalDue = calc.totalDue;
         const availWallet = Number(cust.walletBalance) || 0;
         const reqAmt = useWallet ? Math.max(0, Math.round(Number(walletAmount) || 0)) : 0;
         const walletUsed = Math.min(availWallet, totalDue, reqAmt);
         const cashToPay = Math.max(0, totalDue - walletUsed);
 
-        calc.totalDue = totalDue;
         calc.walletUsed = walletUsed;
         calc.cashToPay = cashToPay;
 
@@ -7431,6 +7914,11 @@
         const st = window.StateStore.get();
         const cy = st.cycles.find(c => c.id === cycleId && c.status === 'pending_deposit');
         if (!cy) return { ok: false, error: 'درخواست یافت نشد' };
+
+        if (depositRef && window.AntiAbuseEngine) {
+          const dup = window.AntiAbuseEngine.checkDuplicateDepositRef(depositRef, cycleId);
+          if (!dup.ok) return dup;
+        }
 
         const cust = st.customers.find(x => x.id === cy.customerId);
         const name = cust ? cust.name : 'عضو';
@@ -7455,12 +7943,22 @@
           if (!deb.ok) return deb;
         }
 
+        // Redeem member points used for code purchase (only once deposit is confirmed!)
+        if ((Number(snap.pointsUsed) || 0) > 0 && cust && window.VipEngine) {
+          window.VipEngine.redeemPointsForCode(cust.id, snap.pointsUsed, {
+            codeUsed: snap.codeUsed,
+            invoiceNo: cy.invoiceNo,
+            discountAmount: Number(snap.pointsDiscountAmount) || 0
+          });
+        }
+
         cy.status = 'deposit_confirmed';
         cy.depositRef = depositRef || (cashToPay === 0 ? 'پرداخت کامل از کیف پول' : '');
         cy.confirmedAt = Date.now();
 
-        // Split cashToPay cleanly between deposit_in and code_sale with ZERO double-counting
+        // Split cashToPay + walletCodeUsed cleanly with ZERO accounting discrepancy
         const depositCash = Math.max(0, depAmt - walletUsed);
+        const walletCodeUsed = Math.min(codeAmt, Math.max(0, walletUsed - depAmt));
         const codeCash = Math.max(0, cashToPay - depositCash);
 
         if (depositCash > 0) {
@@ -7468,29 +7966,51 @@
           window.AdminFundEngine.record(
             'deposit_in',
             depositCash,
-            `تایید واریز مرحله ${window.MathEngine.toFa(cy.stage)}${noteSuffix} — ${name} (#${cy.invoiceNo})`
+            `تایید واریز مرحله ${window.MathEngine.toFa(cy.stage)}${noteSuffix} — ${name} (#${cy.invoiceNo})`,
+            { syncedToSmartPool: true }
           );
         }
         if (window.PoolFinanceEngine) {
-          window.PoolFinanceEngine.syncDepositConfirmed({ depositCash, codeCash, invoiceNo: cy.invoiceNo, memberName: name });
+          window.PoolFinanceEngine.syncDepositConfirmed({ depositCash, codeCash, walletCodeUsed, invoiceNo: cy.invoiceNo, memberName: name });
         }
 
         if (snap.codeId) {
           const cd = st.codes.find(x => x.id === snap.codeId);
           if (cd) cd.usedCount = (Number(cd.usedCount) || 0) + 1;
+
+          // Update campaign usage if a campaign discount was applied
+          if (snap.appliedCampaignId && Array.isArray(st.campaigns)) {
+            const cmp = st.campaigns.find(x => x.id === snap.appliedCampaignId);
+            if (cmp) {
+              cmp.usedCount = (Number(cmp.usedCount) || 0) + 1;
+              cmp.spent = (Number(cmp.spent) || 0) + (Number(snap.codeTierDiscount) || 0);
+            }
+          }
+
           if (codeCash > 0) {
             window.AdminFundEngine.record(
               'code_sale',
               codeCash,
-              `فروش کد ${snap.codeUsed} (${window.MathEngine.formatPct(snap.codePricePct)}) به ${name} (#${cy.invoiceNo})`
+              `فروش کد ${snap.codeUsed} (${window.MathEngine.formatPct(snap.codePricePct)}) به ${name} (#${cy.invoiceNo})`,
+              { syncedToSmartPool: true }
             );
           } else if (codeAmt > 0) {
-            // Paid from wallet (cash already in AdminFund) -> record 0 cash delta note for transparency
             window.AdminFundEngine.record(
               'code_sale',
               0,
-              `فروش کد ${snap.codeUsed} (${window.MathEngine.formatMoney(codeAmt)} — پرداخت از کیف پول) به ${name}`
+              `فروش کد ${snap.codeUsed} (${window.MathEngine.formatMoney(codeAmt)} — پرداخت از کیف پول) به ${name}`,
+              { syncedToSmartPool: true }
             );
+          }
+
+          // Automatically distribute Vortex Ambassadors' share of net code sale revenue!
+          if (codeAmt > 0 && window.SponsorEngine && window.SponsorEngine.distributeCodeSaleRevenue) {
+            window.SponsorEngine.distributeCodeSaleRevenue({
+              codeRevenue: codeAmt,
+              codeUsed: snap.codeUsed,
+              invoiceNo: cy.invoiceNo,
+              memberName: name
+            });
           }
         }
 
@@ -7584,7 +8104,17 @@
             method, invoiceNo: cy.invoiceNo, memberName: name
           });
         }
-        if (cust) cust.loyaltyPoints = (Number(cust.loyaltyPoints) || 0) + 40;
+        if (cust && window.VipEngine) {
+          const stgPts = Number(window.VipEngine.getPointsRules().pointsPerStageComplete) || 20;
+          if (stgPts > 0) {
+            window.VipEngine.addLoyaltyPoints(cust.id, {
+              activityType: 'stage_complete',
+              points: stgPts,
+              note: `پاداش تکمیل منظم مرحله ${window.MathEngine.toFa(cy.stage)} (#${cy.invoiceNo})`,
+              skipPerm: true
+            });
+          }
+        }
 
         if (cust) {
           if (!Array.isArray(cust.expiredStages)) cust.expiredStages = [];
@@ -7598,7 +8128,7 @@
         return { ok: true, cycle: cy };
       }
 
-      return { getOpenCycle, getNextAllowedStage, createRequest, approveDeposit, startCycle, moveToExit, verifySettlement, settleAndArchive };
+      return { getOpenCycle, getNextAllowedStage, computeRequestCalculation, createRequest, approveDeposit, startCycle, moveToExit, verifySettlement, settleAndArchive };
     })();
 
     /* =========================================================================
@@ -9233,20 +9763,29 @@
         if (ev === 'club_rules') {
           const ab = window.AntiAbuseEngine.getConfig();
           const sch = window.ScheduleEngine.getConfig();
+          const pr = window.VipEngine ? window.VipEngine.getPointsRules() : { pointValueAmount: 1000, pointsPerReferral: 50, pointsPerStageComplete: 20, maxCodeDiscountByPointsPct: 50, minPointsToRedeem: 20 };
+          const amb = window.SponsorEngine ? window.SponsorEngine.getAmbassadorConfig() : { codeRevenueSharePoolPct: 40 };
+          const maxBatchTxt = Number(ab.maxBatchTotalDeposit) > 0 ? ME.formatMoney(ab.maxBatchTotalDeposit) : 'طبق ظرفیت';
           return {
-            statusText: 'قوانین کلاب 🛡️',
+            statusText: `منشور قوانین ${st.ruleVersion || 'v13.1'}`,
             statusBg: th.statusInfoBg, statusInk: th.statusInfoInk,
-            title: 'قوانین شفاف و منصفانه کلاب وورتکس',
-            subtitle: 'حفاظت از بودجه اسپانسرها برای سود پایدار اعضای واقعی',
-            heroLabel: 'ساعات رسمی استارت همگانی',
+            title: 'منشور قوانین رسمی کلاب وورتکس',
+            subtitle: `سانس‌ها: ${sch.slots.map(s => ME.toFa(s)).join(' ، ')} • مهلت ثبت: ${ME.toFa(sch.cutoffMinutes ?? 10)} دقیقه قبل`,
+            heroLabel: 'ساعات رسمی استارت سانس‌ها',
             heroValue: sch.slots.map(s => ME.toFa(s)).join('  •  '),
             heroColor: th.primary,
+            heroSideLabel: 'امنیت و سقف هر سانس',
+            heroSideValue: maxBatchTxt,
+            heroSideSub: `${ab.blockDuplicateContact ? 'تک‌اکانتی' : 'آزاد'} • ${ab.blockDuplicateDepositRef ? 'رسید یکتا' : 'ثبت آزاد'}`,
             rows: [
-              { lbl: 'حداقل مراحل قبل از برداشت بانکی', val: `${ME.toFa(ab.minStagesBeforeBankWithdraw)} مرحله`, col: th.ink },
-              { lbl: 'فاصله مجاز برداشت / ضدچنداکانتی', val: `${ME.toFa(ab.withdrawCooldownHours)} ساعت • ۱ حساب`, col: th.primary },
-              { lbl: 'تخفیف وفاداری اعضای دائمی', val: `${ME.formatPct(ab.loyaltyDiscountPct)} (از دوره ${ME.toFa(ab.loyaltyDiscountAfterCycles)})`, col: th.positive, highlight: true }
+              { lbl: 'برداشت بانکی و فاصله مجاز', val: `حداقل ${ME.toFa(ab.minStagesBeforeBankWithdraw)} مرحله • فاصله ${ME.toFa(ab.withdrawCooldownHours)} ساعت`, col: th.ink },
+              { lbl: 'کارمزد خروج زودهنگام', val: `${ME.formatPct(ab.earlyExitFeePct)} (پیش از تکمیل تعهد)`, col: th.accent },
+              { lbl: 'کد تخفیف و وفاداری دائمی', val: `سقف ${ME.toFa(ab.maxDiscountUsesPerMonth)}/ماه • ${ME.formatPct(ab.loyaltyDiscountPct)} تخفیف از دور ${ME.toFa(ab.loyaltyDiscountAfterCycles)}`, col: th.primary },
+              { lbl: 'کسب امتیاز (معرفی / تکمیل دور)', val: `معرفی +${ME.toFa(pr.pointsPerReferral)} • هر دور +${ME.toFa(pr.pointsPerStageComplete)} امتیاز`, col: th.positive },
+              { lbl: 'مصرف امتیاز در خرید کدها', val: `هر امتیاز ${ME.formatMoney(pr.pointValueAmount)} • تا ${ME.formatPct(pr.maxCodeDiscountByPointsPct)} کد (حداقل ${ME.toFa(pr.minPointsToRedeem)})`, col: th.positive, highlight: true },
+              { lbl: 'سفیران وورتکس (شراکت کد)', val: `شراکت در ${ME.formatPct(amb.codeRevenueSharePoolPct)} درآمد فروش کدها`, col: th.accent }
             ],
-            note: p.footerNote || 'هدف کلاب، ساخت سود پایدار و بلندمدت برای اعضای متعهد است'
+            note: p.footerNote || 'عضویت در کلاب به منزله مطالعه و پذیرش تمامی بندهای منشور فوق است'
           };
         }
 
@@ -9419,28 +9958,31 @@
               drawShadowText(ctx, cleanTierName(p.tierLabel), inL + 20, bodyTop + 84, '#fff7de', 'rgba(135,42,0,0.4)', 4, 1);
             }
 
-            const tblY = bodyTop + heroH + 12;
+            const tblY = bodyTop + heroH + 10;
             const tblH = Math.max(150, bodyBottom - tblY);
-            const gapRow = rows.length >= 5 ? 6 : 8;
-            const rowH = Math.floor((tblH - gapRow * Math.max(0, rows.length - 1)) / Math.max(1, rows.length));
+            const superDense = rows.length >= 6;
             const dense = rows.length >= 5;
+            const gapRow = superDense ? 5 : (dense ? 6 : 8);
+            const rowH = Math.floor((tblH - gapRow * Math.max(0, rows.length - 1)) / Math.max(1, rows.length));
             rows.forEach((r, idx) => {
               const ry = tblY + idx * (rowH + gapRow);
-              rr(ctx, inL, ry, inW, rowH, dense ? 10 : 12);
+              rr(ctx, inL, ry, inW, rowH, superDense ? 9 : (dense ? 10 : 12));
               ctx.fillStyle = r.highlight ? 'rgba(255, 255, 255, 0.24)' : 'rgba(170, 56, 0, 0.24)';
               ctx.fill();
               ctx.strokeStyle = r.highlight ? 'rgba(255, 248, 220, 0.72)' : 'rgba(255, 236, 185, 0.36)';
               ctx.lineWidth = r.highlight ? 1.5 : 1;
               ctx.stroke();
 
-              const midY = ry + rowH * 0.63;
+              const midY = ry + rowH * 0.64;
               ctx.textAlign = 'right';
-              fitFont(ctx, r.lbl, inW * 0.45, dense ? (r.highlight ? 14.5 : 13.5) : (r.highlight ? 16 : 15), 11, r.highlight ? '900' : '700');
-              drawShadowText(ctx, r.lbl, inR - 18, midY, '#fff8e6', 'rgba(120,38,0,0.45)', 5, 1);
+              const lblMaxPx = superDense ? (r.highlight ? 13.5 : 12.5) : (dense ? (r.highlight ? 14.5 : 13.5) : (r.highlight ? 16 : 15));
+              fitFont(ctx, r.lbl, inW * 0.42, lblMaxPx, 10, r.highlight ? '900' : '700');
+              drawShadowText(ctx, r.lbl, inR - 16, midY, '#fff8e6', 'rgba(120,38,0,0.45)', 5, 1);
 
               ctx.textAlign = 'left';
-              fitFont(ctx, r.val, inW * 0.50, dense ? (r.highlight ? 19.5 : 16.5) : (r.highlight ? 22 : 18.5), 11.5, '900');
-              drawShadowText(ctx, r.val, inL + 18, midY, '#ffffff', 'rgba(120,38,0,0.52)', 7, 2);
+              const valMaxPx = superDense ? (r.highlight ? 15.5 : 14.5) : (dense ? (r.highlight ? 19.5 : 16.5) : (r.highlight ? 22 : 18.5));
+              fitFont(ctx, r.val, inW * 0.53, valMaxPx, 10.5, '900');
+              drawShadowText(ctx, r.val, inL + 16, midY, '#ffffff', 'rgba(120,38,0,0.52)', 7, 2);
             });
 
           } else if (sty === 'statement') {
@@ -11583,6 +12125,7 @@
             else if (open.status === 'deposit_confirmed') statusBadge = `<span class="badge badge-info">💳 نوبت چرخه مرحله ${ME.toFa(open.stage)}</span>`;
             else if (open.status === 'active') statusBadge = `<span class="badge badge-emerald">⚡ وارد چرخه مرحله ${ME.toFa(open.stage)}</span>`;
             else if (open.status === 'exit_queue') statusBadge = `<span class="badge badge-purple">💸 منتظر تسویه مرحله ${ME.toFa(open.stage)}</span>`;
+            else if (open.status === 'settlement_verified') statusBadge = `<span class="badge badge-emerald">✅ تسویه تاییدشده (آماده پرداخت) مرحله ${ME.toFa(open.stage)}</span>`;
           }
 
           return `
@@ -12504,24 +13047,30 @@
             : `🤝 ثبت پشتوانه مدیر یا حامی مالی`;
         }
 
+        const ambCfg = SE.getAmbassadorConfig();
+        const ambPctEl = document.getElementById('ambSharePoolPct');
+        if (ambPctEl) ambPctEl.value = ambCfg.codeRevenueSharePoolPct ?? 40;
+        const ambModeEl = document.getElementById('ambDistMode');
+        if (ambModeEl) ambModeEl.value = ambCfg.distributionMode || 'pro_rata';
+
         const meterPct = Math.min(100, Math.max(0, bk.totalCoveragePct));
         const stripHtml = `
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
             <div>
               <div style="font-size:14.5px;font-weight:900;color:var(--gold-light);">🛡️ کل پشتوانه مالی کلاب: ${ME.formatMoney(bk.totalClubBacking)}</div>
               <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">
-                پشتوانه مدیریت: <b style="color:var(--emerald);">${ME.formatMoney(bk.adminBacking)}</b> • ${ME.toFa(totals.activeCount)} حامی مالی: <b style="color:var(--gold-light);">${ME.formatMoney(totals.totalSupport)}</b> (سود: ${ME.formatNum(totals.profitSupport)} | زیرساخت: ${ME.formatNum(totals.infraSupport)})
+                پشتوانه مدیریت: <b style="color:var(--emerald);">${ME.formatMoney(bk.adminBacking)}</b> • ${ME.toFa(totals.activeCount)} سفیر وورتکس: <b style="color:var(--gold-light);">${ME.formatMoney(totals.totalSupport)}</b> • سهم استخر کد سفیران: <b style="color:var(--info);">${ME.formatPct(ambCfg.codeRevenueSharePoolPct)}</b>
               </div>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openSponsorModal()">➕ ثبت اسپانسر</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openSponsorModal()">➕ ثبت سفیر جدید</button>
               <button type="button" class="btn btn-purple btn-sm" onclick="window.UIRenderer.openSponsorsOverviewPoster()">📸 پوستر پشتوانه</button>
-              <button type="button" class="btn btn-ghost btn-sm" onclick="window.UIRenderer.switchTab('fund', 'sponsors')">مدیریت کامل ←</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="window.UIRenderer.switchTab('fund', 'sponsors')">مدیریت سفیران ←</button>
             </div>
           </div>
           <div>
             <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;margin-bottom:5px;">
-              <span style="color:var(--text-muted);">ضریب پوشش سود چرخه‌ها (پشتوانه مدیر + حامیان مالی)</span>
+              <span style="color:var(--text-muted);">ضریب پوشش سود چرخه‌ها (پشتوانه مدیر + سفیران وورتکس)</span>
               <span style="color:${bk.totalCoveragePct >= 100 ? 'var(--emerald)' : 'var(--gold-light)'};">${ME.toFa(bk.totalCoveragePct)}٪ (${ME.formatMoney(bk.totalClubBacking)} در برابر ${ME.formatMoney(bk.totalProfitNeeded)})</span>
             </div>
             <div class="sponsor-meter-track"><div class="sponsor-meter-fill" style="width:${meterPct}%;"></div></div>
@@ -12537,24 +13086,24 @@
         if (kpiEl) {
           kpiEl.innerHTML = `
             <div class="kpi-card kpi-gold">
-              <div class="kpi-label"><span>کل پشتیبانی مالی اسپانسرها</span><span>🏆</span></div>
+              <div class="kpi-label"><span>کل پشتوانه سفیران وورتکس</span><span>🏆</span></div>
               <div class="kpi-value">${ME.formatMoney(totals.totalSupport)}</div>
-              <div class="kpi-sub">${ME.toFa(totals.activeCount)} اسپانسر فعال از ${ME.toFa(totals.totalCount)}</div>
+              <div class="kpi-sub">${ME.toFa(totals.activeCount)} سفیر فعال از ${ME.toFa(totals.totalCount)}</div>
             </div>
             <div class="kpi-card kpi-emerald">
-              <div class="kpi-label"><span>بودجه تأمین سود اعضا</span><span>💰</span></div>
-              <div class="kpi-value">${ME.formatMoney(totals.profitSupport)}</div>
-              <div class="kpi-sub">پوشش ${ME.toFa(totals.coveragePct)}٪ سود کل چرخه‌ها</div>
+              <div class="kpi-label"><span>سود کل کسب‌شده از فروش کدها</span><span>💎</span></div>
+              <div class="kpi-value">${ME.formatMoney(totals.totalEarnedCodeProfit)}</div>
+              <div class="kpi-sub">تسویه‌شده: ${ME.formatMoney(totals.totalPaidProfit)}</div>
             </div>
             <div class="kpi-card kpi-vortex">
-              <div class="kpi-label"><span>بودجه زیرساخت و جذب مشتری</span><span>🚀</span></div>
-              <div class="kpi-value">${ME.formatMoney(totals.infraSupport)}</div>
-              <div class="kpi-sub">تبلیغات، سرور، ربات و کمپین رشد</div>
+              <div class="kpi-label"><span>سود آماده تسویه به سفیران</span><span>💸</span></div>
+              <div class="kpi-value">${ME.formatMoney(totals.totalPendingProfit)}</div>
+              <div class="kpi-sub">سهم استخر فروش کد: ${ME.formatPct(ambCfg.codeRevenueSharePoolPct)}</div>
             </div>
             <div class="kpi-card kpi-info">
-              <div class="kpi-label"><span>سود فعال در تعهد چرخه‌ها</span><span>⚡</span></div>
-              <div class="kpi-value">${ME.formatMoney(totals.activeProfitLiability)}</div>
-              <div class="kpi-sub">${totals.profitSupport >= totals.activeProfitLiability ? 'پوشش کامل توسط اسپانسرها ✅' : 'نیاز به جذب حامی بیشتر'}</div>
+              <div class="kpi-label"><span>بودجه سود + زیرساخت سفیران</span><span>⚡</span></div>
+              <div class="kpi-value">${ME.formatMoney(totals.profitSupport)}</div>
+              <div class="kpi-sub">زیرساخت: ${ME.formatMoney(totals.infraSupport)}</div>
             </div>
           `;
         }
@@ -12562,7 +13111,7 @@
         const grid = document.getElementById('sponsorsGrid');
         if (!grid) return;
         if (!filtered.length) {
-          grid.innerHTML = '<div class="empty-state">هنوز اسپانسری ثبت نشده است. با دکمه «➕ افزودن اسپانسر» اولین حامی مالی سود و زیرساخت را اضافه کنید.</div>';
+          grid.innerHTML = '<div class="empty-state">هنوز سفیری ثبت نشده است. با دکمه «➕ ثبت سفیر جدید» اولین سفیر وورتکس (حامی مالی) را اضافه کنید.</div>';
           return;
         }
 
@@ -12570,19 +13119,25 @@
           const spTot = (Number(sp.profitBudget) || 0) + (Number(sp.infraBudget) || 0);
           const sharePct = totals.totalSupport > 0 ? Math.round((spTot / totals.totalSupport) * 100) : 0;
           const isPaused = sp.status === 'paused';
+          const linkedCust = sp.linkedCustomerId ? getCust(sp.linkedCustomerId) : null;
+          const pendProf = Number(sp.pendingProfit) || 0;
+          const earnProf = Number(sp.earnedCodeProfit) || 0;
+          const codeShareTag = ambCfg.distributionMode === 'fixed_pct'
+            ? `سهم کد: ${ME.formatPct(sp.customCodeSharePct || 0)}`
+            : `سهم نسبی: ${ME.toFa(sharePct)}٪ از استخر ${ME.formatPct(ambCfg.codeRevenueSharePoolPct)}`;
           return `
             <div class="sponsor-card ${isPaused ? 'paused' : ''}">
               <div class="entity-head">
                 <div>
                   <div class="entity-name">🤝 ${esc(sp.name)}</div>
-                  <div class="entity-meta">${esc(sp.category || 'حامی مالی')} ${sp.contact ? `• <span dir="ltr">${esc(sp.contact)}</span>` : ''}</div>
+                  <div class="entity-meta">${esc(sp.category || 'سفیر وورتکس')} ${sp.contact ? `• <span dir="ltr">${esc(sp.contact)}</span>` : ''}${linkedCust ? ` • 🔗 عضو: <b>${esc(linkedCust.name)}</b>` : ''}</div>
                 </div>
-                <span class="badge ${isPaused ? 'badge-ruby' : 'badge-emerald'}">${isPaused ? 'متوقف' : `فعال • سهم ${ME.toFa(sharePct)}٪`}</span>
+                <span class="badge ${isPaused ? 'badge-ruby' : 'badge-emerald'}">${isPaused ? 'متوقف' : codeShareTag}</span>
               </div>
 
               <div class="stats-mini-grid">
                 <div class="stat-mini">
-                  <div class="lbl">💰 تأمین سود اعضا</div>
+                  <div class="lbl">💰 پشتوانه سود اعضا</div>
                   <div class="val" style="color:var(--emerald);">${ME.formatMoney(sp.profitBudget)}</div>
                 </div>
                 <div class="stat-mini">
@@ -12590,19 +13145,20 @@
                   <div class="val" style="color:var(--vortex-light);">${ME.formatMoney(sp.infraBudget)}</div>
                 </div>
                 <div class="stat-mini">
-                  <div class="lbl">🏆 جمع حمایت مالی</div>
-                  <div class="val" style="color:var(--gold-light);">${ME.formatMoney(spTot)}</div>
+                  <div class="lbl">💎 کل سود فروش کدها</div>
+                  <div class="val" style="color:var(--info);">${ME.formatMoney(earnProf)}</div>
                 </div>
                 <div class="stat-mini">
-                  <div class="lbl">📣 نمایش در گزارش‌ها</div>
-                  <div class="val" style="color:${sp.showOnReports ? 'var(--info)' : 'var(--text-dim)'};">${sp.showOnReports ? 'فعال ✅' : 'مخفی'}</div>
+                  <div class="lbl">💸 سود آماده برداشت سفیر</div>
+                  <div class="val" style="color:${pendProf > 0 ? 'var(--gold-light)' : 'var(--text-dim)'};">${ME.formatMoney(pendProf)}</div>
                 </div>
               </div>
 
               ${sp.notes ? `<div style="font-size:11.5px;color:var(--text-muted);background:var(--bg-surface);padding:7px 10px;border-radius:9px;border:1px solid var(--border);">${esc(sp.notes)}</div>` : ''}
 
               <div class="card-actions">
-                <button type="button" class="btn btn-emerald btn-sm" onclick="window.UIRenderer.openSponsorInjectModal('${sp.id}')">➕ تزریق جدید</button>
+                <button type="button" class="btn btn-gold btn-sm" ${pendProf <= 0 ? 'disabled' : ''} onclick="window.UIRenderer.openAmbassadorPayoutModal('${sp.id}')">💸 تسویه سود</button>
+                <button type="button" class="btn btn-emerald btn-sm" onclick="window.UIRenderer.openSponsorInjectModal('${sp.id}')">➕ تزریق</button>
                 <button type="button" class="btn btn-purple btn-sm" onclick="window.UIRenderer.openSponsorPoster('${sp.id}')">📸 پوستر</button>
                 <button type="button" class="btn btn-ghost btn-sm" onclick="window.UIRenderer.openSponsorModal('${sp.id}')">✏️</button>
                 <button type="button" class="btn btn-info btn-sm" onclick="window.UIRenderer.toggleSponsorStatus('${sp.id}')">${isPaused ? '▶️' : '⏸️'}</button>
@@ -12613,13 +13169,74 @@
         }).join('');
       }
 
+      function saveAmbassadorConfig() {
+        const cfg = window.SponsorEngine.getAmbassadorConfig();
+        cfg.codeRevenueSharePoolPct = Math.max(0, Math.min(80, Number(document.getElementById('ambSharePoolPct')?.value) || 0));
+        cfg.distributionMode = document.getElementById('ambDistMode')?.value === 'fixed_pct' ? 'fixed_pct' : 'pro_rata';
+        window.StateStore.save();
+        renderAll();
+        toast('تنظیمات شراکت و سود سفیران وورتکس ذخیره شد 🤝✅');
+      }
+
+      function openAmbassadorPayoutModal(id) {
+        const sp = window.SponsorEngine.getAll().find(x => x.id === id);
+        const ME = window.MathEngine;
+        if (!sp) return;
+        const pend = Math.round(Number(sp.pendingProfit) || 0);
+        const linkedCust = sp.linkedCustomerId ? getCust(sp.linkedCustomerId) : null;
+        document.getElementById('apSponsorId').value = sp.id;
+        document.getElementById('apModalTitle').textContent = `💸 تسویه سود سفیر — ${sp.name}`;
+        document.getElementById('apHeroBox').innerHTML = `
+          سود آماده برداشت <b>${esc(sp.name)}</b>: <b style="color:var(--gold-light);">${ME.formatMoney(pend)}</b><br/>
+          کل سود جمع‌شده از فروش کدها: ${ME.formatMoney(sp.earnedCodeProfit || 0)} • تسویه‌شده قبلی: ${ME.formatMoney(sp.paidProfit || 0)}
+          ${linkedCust ? `<br/>🔗 عضو متصل: <b>${esc(linkedCust.name)}</b> (قابل واریز مستقیم به کیف پول)` : ''}
+        `;
+        const mSel = document.getElementById('apMethod');
+        if (mSel) mSel.value = linkedCust ? 'wallet' : 'bank';
+        document.getElementById('apAmount').value = pend;
+        document.getElementById('apRef').value = '';
+        document.getElementById('apNote').value = '';
+        openModal('ambassadorPayoutModal');
+      }
+
+      function fillFullAmbassadorPayout() {
+        const id = document.getElementById('apSponsorId').value;
+        const sp = window.SponsorEngine.getAll().find(x => x.id === id);
+        if (sp) document.getElementById('apAmount').value = Math.round(Number(sp.pendingProfit) || 0);
+      }
+
+      function submitAmbassadorPayout() {
+        const id = document.getElementById('apSponsorId').value;
+        const res = window.SponsorEngine.payoutAmbassadorProfit(id, {
+          amount: Number(document.getElementById('apAmount').value) || 0,
+          method: document.getElementById('apMethod').value,
+          ref: document.getElementById('apRef').value.trim(),
+          note: document.getElementById('apNote').value.trim()
+        });
+        if (!res.ok) { toast(res.error, 'ruby'); return; }
+        closeModal('ambassadorPayoutModal');
+        renderAll();
+        toast(res.method === 'wallet' ? 'سود سفیر به کیف پول عضو واریز شد 👛✅' : 'تسویه بانکی سود سفیر ثبت شد 💸✅');
+      }
+
       function openSponsorModal(id = null) {
+        const st = window.StateStore.get();
         const sp = id ? window.SponsorEngine.getAll().find(x => x.id === id) : null;
         document.getElementById('spId').value = sp ? sp.id : '';
-        document.getElementById('spModalTitle').textContent = sp ? `✏️ ویرایش اسپانسر — ${sp.name}` : '🤝 ثبت اسپانسر و حامی مالی جدید';
+        document.getElementById('spModalTitle').textContent = sp ? `✏️ ویرایش سفیر وورتکس — ${sp.name}` : '🤝 ثبت سفیر وورتکس (حامی مالی) جدید';
         document.getElementById('spName').value = sp ? sp.name : '';
         document.getElementById('spCategory').value = sp ? (sp.category || 'تأمین سود و زیرساخت کامل') : 'تأمین سود و زیرساخت کامل';
         document.getElementById('spContact').value = sp ? (sp.contact || '') : '';
+        const linkSel = document.getElementById('spLinkedCustomerId');
+        if (linkSel) {
+          linkSel.innerHTML = '<option value="">مستقل (بدون اتصال به عضو)</option>' +
+            (st.customers || []).map(c => `<option value="${c.id}">${esc(c.name)}${c.contact ? ` (${esc(c.contact)})` : ''}</option>`).join('');
+          linkSel.value = sp ? (sp.linkedCustomerId || '') : '';
+        }
+        const csEl = document.getElementById('spCustomCodeSharePct');
+        if (csEl) csEl.value = sp ? (sp.customCodeSharePct ?? 10) : 10;
+        const mtEl = document.getElementById('spMonthlyTargetPct');
+        if (mtEl) mtEl.value = sp ? (sp.monthlyTargetPct ?? 0) : 0;
         document.getElementById('spProfitBudget').value = sp ? sp.profitBudget : 5000000;
         document.getElementById('spInfraBudget').value = sp ? sp.infraBudget : 2000000;
         document.getElementById('spInjectFund').checked = !sp;
@@ -12655,6 +13272,9 @@
           name: document.getElementById('spName').value,
           category: document.getElementById('spCategory').value,
           contact: document.getElementById('spContact').value,
+          linkedCustomerId: document.getElementById('spLinkedCustomerId')?.value || '',
+          customCodeSharePct: Number(document.getElementById('spCustomCodeSharePct')?.value) || 0,
+          monthlyTargetPct: Number(document.getElementById('spMonthlyTargetPct')?.value) || 0,
           profitBudget: Number(document.getElementById('spProfitBudget').value) || 0,
           infraBudget: Number(document.getElementById('spInfraBudget').value) || 0,
           injectProfitToFund: document.getElementById('spInjectFund').checked,
@@ -12664,7 +13284,7 @@
         if (!res.ok) { toast(res.error, 'ruby'); return; }
         closeModal('sponsorModal');
         renderAll();
-        toast(res.isNew ? 'اسپانسر جدید با موفقیت ثبت شد 🤝🔥' : 'اطلاعات اسپانسر بروزرسانی شد ✅');
+        toast(res.isNew ? 'سفیر وورتکس با موفقیت ثبت شد 🤝🔥' : 'اطلاعات سفیر بروزرسانی شد ✅');
       }
 
       function openSponsorInjectModal(id) {
@@ -12865,6 +13485,13 @@
         setC('abBlockDupContact', abCfg.blockDuplicateContact !== false);
         setC('abBlockDupRef', abCfg.blockDuplicateDepositRef !== false);
 
+        const pr = window.VipEngine ? window.VipEngine.getPointsRules() : {};
+        setV('ptsValueAmt', pr.pointValueAmount ?? 1000);
+        setV('ptsPerReferral', pr.pointsPerReferral ?? 50);
+        setV('ptsPerStage', pr.pointsPerStageComplete ?? 20);
+        setV('ptsMaxCodePct', pr.maxCodeDiscountByPointsPct ?? 50);
+        setV('ptsMinRedeem', pr.minPointsToRedeem ?? 20);
+
         const histBox = document.getElementById('schBatchHistoryBox');
         if (histBox) {
           const hist = schCfg.batchHistory || [];
@@ -12918,9 +13545,19 @@
         ab.blockDuplicateContact = Boolean(document.getElementById('abBlockDupContact')?.checked);
         ab.blockDuplicateDepositRef = Boolean(document.getElementById('abBlockDupRef')?.checked);
 
+        if (window.VipEngine) {
+          const pr = window.VipEngine.getPointsRules();
+          pr.pointValueAmount = Math.max(100, Math.round(Number(document.getElementById('ptsValueAmt')?.value) || 1000));
+          pr.pointsPerReferral = Math.max(0, parseInt(document.getElementById('ptsPerReferral')?.value, 10) || 0);
+          pr.pointsPerStageComplete = Math.max(0, parseInt(document.getElementById('ptsPerStage')?.value, 10) || 0);
+          pr.maxCodeDiscountByPointsPct = Math.max(5, Math.min(100, Number(document.getElementById('ptsMaxCodePct')?.value) || 50));
+          pr.minPointsToRedeem = Math.max(1, parseInt(document.getElementById('ptsMinRedeem')?.value, 10) || 20);
+        }
+
         window.StateStore.save();
         renderScheduleAndGrowth();
-        toast('تنظیمات سانس‌ها و قوانین ضدسوءاستفاده ذخیره شد 🛡️✅');
+        renderCustomers();
+        toast('کلیه قوانین، امتیازدهی و تنظیمات سانس‌ها ذخیره شد 🛡️⭐✅');
       }
 
       function launchAllQueuedBatch(isAuto = false) {
@@ -13081,35 +13718,43 @@
       }
 
       function openClubRulesPoster() {
+        const st = window.StateStore.get();
         const ab = window.AntiAbuseEngine.getConfig();
         const sch = window.ScheduleEngine.getConfig();
+        const pr = window.VipEngine.getPointsRules();
+        const amb = window.SponsorEngine.getAmbassadorConfig();
         const ME = window.MathEngine;
         const slotsStr = sch.slots.map(s => ME.toFa(s)).join(' ، ');
+        const maxBatchLine = Number(ab.maxBatchTotalDeposit) > 0
+          ? ` | سقف ظرفیت کل هر سانس: *${ME.formatMoney(ab.maxBatchTotalDeposit)}*`
+          : '';
         const rulesText = [
-          `۱. ⏰ شروع همگانی چرخه‌ها رأس ساعت‌های رسمی (${slotsStr}) انجام می‌شود.`,
-          `۲. 🛡️ هر شخص فقط با یک حساب کاربری مجاز به فعالیت است (حساب‌های تکراری مسدود می‌شوند).`,
-          `۳. 👛 برای حفظ پایداری سود یارانه‌ای اسپانسرها، برداشت بانکی پس از تکمیل حداقل *${ME.toFa(ab.minStagesBeforeBankWithdraw)} مرحله* (یا با فاصله ${ME.toFa(ab.withdrawCooldownHours)} ساعته) بدون کارمزد انجام می‌شود.`,
-          `۴. 🎟️ سقف استفاده از کدهای تخفیف یارانه‌ای ${ME.toFa(ab.maxDiscountUsesPerMonth)} بار در ماه است و برای اعضای وفادار پس از ${ME.toFa(ab.loyaltyDiscountAfterCycles)} دوره، *${ME.formatPct(ab.loyaltyDiscountPct)} تخفیف دائمی* فعال می‌شود.`,
-          `۵. ✅ تمام رسیدها با کد پیگیری یکتا ثبت و شفاف در کانال اطلاع‌رسانی می‌شوند.`
+          `۱. ⏰ *سانس‌های رسمی استارت همگانی:* چرخه‌ها رأس ساعت‌های *${slotsStr}* آغاز می‌شوند (مهلت ثبت و تایید واریز: *${ME.toFa(sch.cutoffMinutes ?? 10)} دقیقه* پیش از شروع سانس${maxBatchLine}).`,
+          `۲. 🛡️ *احراز هویت، تک‌اکانتی و رسید یکتا:* ${ab.blockDuplicateContact ? 'هر شخص صرفاً مجاز به داشتن *یک حساب کاربری* است و حساب‌های تکراری مسدود می‌شوند.' : 'ثبت عضویت بر اساس اطلاعات تاییدشده انجام می‌شود.'} ${ab.blockDuplicateDepositRef ? 'تمام واریزها با *کد پیگیری یکتا* تطبیق و ثبت می‌شوند.' : ''}`,
+          `۳. 💸 *شرایط برداشت بانکی و خروج زودهنگام:* برای حفظ پایداری صندوق، برداشت بانکی پس از تکمیل حداقل *${ME.toFa(ab.minStagesBeforeBankWithdraw)} مرحله* و با فاصله مجاز *${ME.toFa(ab.withdrawCooldownHours)} ساعت* بین دو برداشت انجام می‌شود. کارمزد خروج زودهنگام پیش از تکمیل تعهد مراحل *${ME.formatPct(ab.earlyExitFeePct)}* است.`,
+          `۴. 🎟️ *کدهای ویژه و تخفیف وفاداری:* سقف استفاده از کدهای ویژه *${ME.toFa(ab.maxDiscountUsesPerMonth)} بار در ماه* است. برای اعضای متعهد پس از تکمیل *${ME.toFa(ab.loyaltyDiscountAfterCycles)} دوره*، *${ME.formatPct(ab.loyaltyDiscountPct)} تخفیف وفاداری* روی خرید کدها فعال می‌شود.`,
+          `۵. ⭐ *سیستم امتیازدهی هدفمند و مصرف امتیاز:* بابت هر معرفی موفق *+${ME.toFa(pr.pointsPerReferral)} امتیاز* و بابت تکمیل هر دوره *+${ME.toFa(pr.pointsPerStageComplete)} امتیاز* ثبت می‌شود. هر امتیاز معادل *${ME.formatMoney(pr.pointValueAmount)}* ارزش دارد و از حداقل *${ME.toFa(pr.minPointsToRedeem)} امتیاز* می‌توانید تا *${ME.formatPct(pr.maxCodeDiscountByPointsPct)} قیمت کدهای ویژه* را با امتیاز پرداخت کنید.`,
+          `۶. 🤝 *سفیران وورتکس (شراکت اعضای عمده):* اعضای فعال که در پشتوانه مالی و توسعه کلاب مشارکت می‌کنند به عنوان «سفیر وورتکس» ثبت شده و در *${ME.formatPct(amb.codeRevenueSharePoolPct)} درآمد فروش کدهای ویژه* شریک می‌شوند.`,
+          `۷. ⚖️ *شفافیت استخر هوشمند و VIP:* نسخه قوانین فعال *${st.ruleVersion || 'v13.1'}* است؛ تمام دوره‌ها دارای سقف ظرفیت مشخص و حسابداری شفاف هستند و عضویت در کلاب به منزله پذیرش کامل منشور فوق است.`
         ].join('\n');
 
         window.TelegramStudio.open({
-          studioTitle: '🛡️ پوستر قوانین منصفانه کلاب',
+          studioTitle: '🛡️ پوستر کامل منشور قوانین کلاب',
           eventType: 'club_rules',
-          invoiceNo: 'RULES',
-          memberName: 'مقررات رسمی کلاب وورتکس',
-          tierLabel: 'شفافیت و سود پایدار',
-          headline: 'قوانین رسمی و منصفانه کلاب وورتکس',
-          subHeadline: 'حفاظت از بودجه اسپانسرها برای سود بیشتر اعضای واقعی و وفادار',
+          invoiceNo: `RULES-${(st.ruleVersion || 'V13').replace(/[^A-Za-z0-9]/g, '')}`,
+          memberName: 'منشور قوانین رسمی کلاب وورتکس',
+          tierLabel: `نسخه ${st.ruleVersion || 'v13.1'} • شفافیت کامل`,
+          headline: 'منشور قوانین رسمی کلاب وورتکس',
+          subHeadline: `سانس‌ها: ${slotsStr} • مهلت ثبت: ${ME.toFa(sch.cutoffMinutes ?? 10)} دقیقه قبل`,
           lbl1: 'حداقل تعهد برداشت',
           lbl2: 'سقف تخفیف ماهانه',
-          lbl3: 'تخفیف وفاداری اعضا',
+          lbl3: 'ارزش هر امتیاز',
           payableDeposit: ab.minStagesBeforeBankWithdraw,
           netProfit: ab.maxDiscountUsesPerMonth,
-          totalPayout: ab.loyaltyDiscountPct,
+          totalPayout: pr.pointValueAmount,
           finalDays: 1,
-          durationLabel: 'قوانین کلاب',
-          footerNote: `ساعات رسمی استارت سانس‌ها: ${slotsStr} • هر شخص فقط یک حساب`,
+          durationLabel: 'منشور قوانین کلاب',
+          footerNote: `نسخه ${st.ruleVersion || 'v13.1'} • سانس‌ها: ${slotsStr} • تک‌اکانتی و شفافیت کامل`,
           rulesDetailsText: rulesText,
           allowPrivacy: false,
           createdAt: Date.now()
@@ -13620,17 +14265,48 @@
         const c = getCust(cid);
         if (!c) return;
         const tier = window.RetentionEngine.getTier(c);
+        const ME = window.MathEngine;
+        const pr = window.VipEngine.getPointsRules();
+        const pts = Number(c.loyaltyPoints) || 0;
+        const ptsVal = window.VipEngine.getPointsValue(pts);
+
         document.getElementById('vpCustId').value = c.id;
-        document.getElementById('vpModalTitle').textContent = `⭐ امتیاز وفاداری VIP — ${c.name}`;
-        document.getElementById('vpCustInfo').innerHTML = `سطح فعلی: <b>${tier.icon} ${tier.name}</b> • امتیاز وفاداری غیرمالی فعلی: <b>${window.MathEngine.formatNum(c.loyaltyPoints || 0)} امتیاز</b> • معرفی‌های تاییدشده: <b>${window.MathEngine.toFa(c.referralsCount || 0)}</b>`;
-        document.getElementById('vpActivityType').value = 'streak';
-        document.getElementById('vpPointsVal').value = 50;
+        document.getElementById('vpModalTitle').textContent = `⭐ امتیاز و اعتبار کد — ${c.name}`;
+        document.getElementById('vpCustInfo').innerHTML = `
+          سطح فعلی: <b>${tier.icon} ${tier.name}</b> • موجودی امتیاز: <b style="color:var(--gold-light);">${ME.formatNum(pts)} امتیاز</b> (ارزش مصرف در کد: <b style="color:var(--emerald);">${ME.formatMoney(ptsVal)}</b>)<br/>
+          معرفی‌های تاییدشده: <b>${ME.toFa(c.referralsCount || 0)} نفر</b> • قانون فعلی: معرفی +${ME.toFa(pr.pointsPerReferral)} | تکمیل دور +${ME.toFa(pr.pointsPerStageComplete)} | حداقل مصرف ${ME.toFa(pr.minPointsToRedeem)} امتیاز
+        `;
+        document.getElementById('vpActivityType').value = 'referral';
+        document.getElementById('vpPointsVal').value = pr.pointsPerReferral || 50;
         document.getElementById('vpNote').value = '';
+
+        const hist = Array.isArray(c.loyaltyLog) ? c.loyaltyLog : [];
+        const histEl = document.getElementById('vpHistoryList');
+        if (histEl) {
+          histEl.innerHTML = hist.length
+            ? hist.slice(0, 15).map(l => `
+                <div class="wallet-ledger-item">
+                  <div>
+                    <div style="font-weight:700;">${esc(l.note || l.activityType)}</div>
+                    <div style="font-size:10.5px;color:var(--text-dim);">${ME.formatDateFa(l.at)}</div>
+                  </div>
+                  <b style="color:${Number(l.points) >= 0 ? 'var(--emerald)' : 'var(--ruby)'};">${Number(l.points) >= 0 ? '+' : ''}${ME.formatNum(l.points)} ⭐</b>
+                </div>
+              `).join('')
+            : '<div class="empty-state" style="padding:12px;">هنوز تراکنش امتیازی ثبت نشده است.</div>';
+        }
         openModal('vipPointsModal');
       }
 
       function onVpActivityChange() {
-        const valMap = { streak: 50, referral: 100, process: 30, community: 20, custom: 25 };
+        const pr = window.VipEngine ? window.VipEngine.getPointsRules() : { pointsPerReferral: 50, pointsPerStageComplete: 20 };
+        const valMap = {
+          streak: pr.pointsPerStageComplete || 20,
+          referral: pr.pointsPerReferral || 50,
+          process: 30,
+          community: 20,
+          custom: 25
+        };
         const t = document.getElementById('vpActivityType')?.value;
         document.getElementById('vpPointsVal').value = valMap[t] || 25;
       }
@@ -13702,8 +14378,9 @@
           settlement_out: '<span class="badge badge-gold">🏦 تسویه بانکی</span>',
           wallet_deposit_in: '<span class="badge badge-emerald">👛 شارژ کیف پول</span>',
           wallet_withdraw_out: '<span class="badge badge-ruby">💸 برداشت کیف پول</span>',
-          sponsor_profit_in: '<span class="badge badge-gold">🤝 حمایت سود اسپانسر</span>',
-          sponsor_infra_in: '<span class="badge badge-purple">🚀 حمایت زیرساخت اسپانسر</span>'
+          sponsor_profit_in: '<span class="badge badge-gold">🤝 پشتوانه سود سفیر</span>',
+          sponsor_infra_in: '<span class="badge badge-purple">🚀 بودجه زیرساخت سفیر</span>',
+          ambassador_payout_out: '<span class="badge badge-ruby">💸 تسویه سود سفیر</span>'
         };
         tbody.innerHTML = list.map(l => `
           <tr>
@@ -13783,12 +14460,21 @@
       }
 
       function openCustomerModal(id) {
+        const st = window.StateStore.get();
         const c = id ? getCust(id) : null;
         document.getElementById('custModalTitle').textContent = c ? 'ویرایش عضو' : 'ثبت عضو جدید (مرحله ۱)';
         document.getElementById('cId').value = c ? c.id : '';
         document.getElementById('cName').value = c ? c.name : '';
         document.getElementById('cContact').value = c ? (c.contact || '') : '';
         document.getElementById('cTgChatId').value = c ? (c.tgChatId || '') : '';
+        const refSel = document.getElementById('cReferredBy');
+        const refWrap = document.getElementById('cReferredByWrap');
+        if (refSel) {
+          refSel.innerHTML = '<option value="">بدون معرف</option>' +
+            (st.customers || []).filter(x => !c || x.id !== c.id).map(x => `<option value="${x.id}">${esc(x.name)}${x.contact ? ` (${esc(x.contact)})` : ''}</option>`).join('');
+          refSel.value = c ? (c.referredBy || '') : '';
+        }
+        if (refWrap) refWrap.style.display = 'block';
         document.getElementById('cManualTier').value = c ? (c.manualTier || 'auto') : 'auto';
         document.getElementById('cGoalHorizon').value = c ? (c.goalHorizon || '1y') : '1y';
         document.getElementById('cGoalTarget').value = c ? (c.goalTarget || '') : '';
@@ -13804,6 +14490,7 @@
         const manualTier = document.getElementById('cManualTier').value || 'auto';
         const contact = document.getElementById('cContact').value.trim();
         const tgChatId = (document.getElementById('cTgChatId')?.value || '').trim();
+        const referredBy = (document.getElementById('cReferredBy')?.value || '').trim();
         const goalHorizon = document.getElementById('cGoalHorizon')?.value || '1y';
         const goalTarget = Math.max(0, Math.round(Number(document.getElementById('cGoalTarget')?.value) || 0));
 
@@ -13811,17 +14498,39 @@
         if (!dupCheck.ok) { toast(dupCheck.error, 'ruby'); return; }
 
         let newCustId = null;
+        let awardedRef = null;
         if (id) {
           const c = getCust(id);
-          if (c) { c.name = name; c.contact = contact; c.tgChatId = tgChatId; c.manualTier = manualTier; c.goalHorizon = goalHorizon; c.goalTarget = goalTarget; c.notes = document.getElementById('cNotes').value.trim(); }
+          if (c) {
+            const prevRef = c.referredBy || '';
+            c.name = name; c.contact = contact; c.tgChatId = tgChatId; c.manualTier = manualTier;
+            c.goalHorizon = goalHorizon; c.goalTarget = goalTarget; c.referredBy = referredBy;
+            c.notes = document.getElementById('cNotes').value.trim();
+            if (!prevRef && referredBy && referredBy !== c.id && window.VipEngine) {
+              awardedRef = window.VipEngine.awardReferralBonus(referredBy, name);
+            }
+          }
         } else {
           newCustId = window.StateStore.uid('cust');
-          st.customers.unshift({ id: newCustId, name, contact, tgChatId, manualTier, goalHorizon, goalTarget, notes: document.getElementById('cNotes').value.trim(), expiredStages: [], walletBalance: 0, walletLedger: [], createdAt: Date.now() });
+          st.customers.unshift({
+            id: newCustId, name, contact, tgChatId, referredBy, manualTier, goalHorizon, goalTarget,
+            notes: document.getElementById('cNotes').value.trim(),
+            expiredStages: [], walletBalance: 0, walletLedger: [],
+            loyaltyPoints: 0, referralsCount: 0, loyaltyLog: [],
+            createdAt: Date.now()
+          });
+          if (referredBy && window.VipEngine) {
+            awardedRef = window.VipEngine.awardReferralBonus(referredBy, name);
+          }
         }
         window.StateStore.save();
         closeModal('customerModal');
         renderAll();
-        toast(newCustId ? 'عضو جدید ثبت شد ✨' : 'اطلاعات عضو ذخیره شد');
+        if (awardedRef && awardedRef.ok) {
+          toast(`عضو ثبت شد ✨ +${window.MathEngine.toFa(awardedRef.pointsAdded)} امتیاز معرفی به ${awardedRef.customer.name} اضافه شد ⭐`);
+        } else {
+          toast(newCustId ? 'عضو جدید ثبت شد ✨' : 'اطلاعات عضو ذخیره شد');
+        }
         if (newCustId) openNewMemberStudio(newCustId, true);
       }
 
@@ -13871,8 +14580,79 @@
         if (!cust) return null;
         const stage = window.WorkflowEngine.getNextAllowedStage(cust);
         const codeObj = st.codes.find(c => c.id === document.getElementById('reqCodeId').value) || null;
-        const calc = window.MathEngine.calculateStage({ stage, timeMode: reqTimeMode, codeObj });
-        return { cust, calc };
+        const usePoints = Boolean(document.getElementById('reqUsePoints')?.checked);
+        const rawPts = document.getElementById('reqPointsAmt')?.value;
+        const pointsAmount = rawPts === '' || rawPts === undefined ? null : Number(rawPts);
+        const { calc, ptsInfo } = window.WorkflowEngine.computeRequestCalculation({
+          customer: cust, stage, timeMode: reqTimeMode, codeObj, usePoints, pointsAmount
+        });
+        return { cust, codeObj, calc, ptsInfo };
+      }
+
+      function syncReqPointsUI() {
+        const st = window.StateStore.get();
+        const cust = getCust(document.getElementById('reqCustId').value);
+        const codeObj = st.codes.find(c => c.id === document.getElementById('reqCodeId').value) || null;
+        const pWrap = document.getElementById('reqPointsWrap');
+        const pChk = document.getElementById('reqUsePoints');
+        const pRow = document.getElementById('reqPointsAmtRow');
+        const pAmt = document.getElementById('reqPointsAmt');
+        const pLbl = document.getElementById('reqPointsLabel');
+        const pHint = document.getElementById('reqPointsHint');
+        if (!pWrap || !cust) return;
+
+        if (!codeObj) {
+          pWrap.style.display = 'none';
+          if (pChk) pChk.checked = false;
+          if (pAmt) pAmt.value = 0;
+          return;
+        }
+        const stage = window.WorkflowEngine.getNextAllowedStage(cust);
+        const { ptsInfo } = window.WorkflowEngine.computeRequestCalculation({
+          customer: cust, stage, timeMode: reqTimeMode, codeObj, usePoints: true, pointsAmount: null
+        });
+        const ME = window.MathEngine;
+        pWrap.style.display = 'block';
+        if (ptsInfo.eligible) {
+          if (pChk) pChk.disabled = false;
+          if (pLbl) pLbl.textContent = `⭐ خرج امتیاز عضو برای تخفیف کد ${codeObj.code} (موجودی: ${ME.formatNum(ptsInfo.availPoints)} امتیاز)`;
+          if (pHint) pHint.textContent = `حداکثر مجاز برای این کد: ${ME.formatNum(ptsInfo.maxPointsAllowed)} امتیاز (= ${ME.formatMoney(ptsInfo.maxPointsAllowed * ptsInfo.valPerPt)} تخفیف • سقف ${ME.formatPct(ptsInfo.maxPct)})`;
+          if (pAmt && (!Number(pAmt.value) || Number(pAmt.value) > ptsInfo.maxPointsAllowed)) {
+            pAmt.value = ptsInfo.maxPointsAllowed;
+          }
+          if (pRow) pRow.style.display = pChk && pChk.checked ? 'flex' : 'none';
+        } else {
+          if (pChk) { pChk.checked = false; pChk.disabled = true; }
+          if (pRow) pRow.style.display = 'none';
+          if (pLbl) pLbl.textContent = `⭐ امتیاز عضو (${ME.formatNum(ptsInfo.availPoints)} امتیاز) — غیرقابل مصرف برای این کد`;
+          if (pHint) pHint.textContent = ptsInfo.reason || '';
+        }
+      }
+
+      function onReqPointsToggle() {
+        const checked = Boolean(document.getElementById('reqUsePoints')?.checked);
+        const row = document.getElementById('reqPointsAmtRow');
+        if (row) row.style.display = checked ? 'flex' : 'none';
+        if (checked) fillMaxReqPoints();
+        else onReqCodeChange();
+      }
+
+      function fillMaxReqPoints() {
+        const st = window.StateStore.get();
+        const cust = getCust(document.getElementById('reqCustId').value);
+        const codeObj = st.codes.find(c => c.id === document.getElementById('reqCodeId').value) || null;
+        if (!cust || !codeObj) return;
+        const stage = window.WorkflowEngine.getNextAllowedStage(cust);
+        const { ptsInfo } = window.WorkflowEngine.computeRequestCalculation({
+          customer: cust, stage, timeMode: reqTimeMode, codeObj, usePoints: true, pointsAmount: null
+        });
+        document.getElementById('reqPointsAmt').value = ptsInfo.maxPointsAllowed || 0;
+        const wChk = document.getElementById('reqUseWallet');
+        const info = getCurrentReqCalc();
+        if (info && wChk && wChk.checked) {
+          document.getElementById('reqWalletAmt').value = Math.min(Number(info.cust.walletBalance) || 0, info.calc.totalDue);
+        }
+        updateReqPreview();
       }
 
       function onReqCustChange() {
@@ -13885,6 +14665,7 @@
         const box = document.getElementById('reqCustStatusBox');
         const btn = document.getElementById('reqSubmitBtn');
         const wBal = Number(cust.walletBalance) || 0;
+        const pts = Number(cust.loyaltyPoints) || 0;
 
         if (open) {
           box.innerHTML = `<div class="alert-box alert-ruby">⚠️ این عضو هم‌اکنون مرحله ${window.MathEngine.toFa(open.stage)} باز دارد.</div>`;
@@ -13892,9 +14673,13 @@
         } else {
           const next = window.WorkflowEngine.getNextAllowedStage(cust);
           const stg = window.StageEngine.getStage(next);
-          box.innerHTML = `<div class="alert-box alert-emerald">✅ مرحله مجاز بعدی: <b>${esc(stg.title)}</b> (پکیج ${window.MathEngine.formatMoney(stg.depositAmount)})${wBal > 0 ? ` • 👛 موجودی کیف پول: <b>${window.MathEngine.formatMoney(wBal)}</b>` : ''}</div>`;
+          box.innerHTML = `<div class="alert-box alert-emerald">✅ مرحله مجاز بعدی: <b>${esc(stg.title)}</b> (پکیج ${window.MathEngine.formatMoney(stg.depositAmount)})${wBal > 0 ? ` • 👛 کیف پول: <b>${window.MathEngine.formatMoney(wBal)}</b>` : ''}${pts > 0 ? ` • ⭐ امتیاز: <b>${window.MathEngine.formatNum(pts)}</b>` : ''}</div>`;
           btn.disabled = false;
         }
+
+        const pChk = document.getElementById('reqUsePoints');
+        if (pChk) pChk.checked = false;
+        syncReqPointsUI();
 
         const wWrap = document.getElementById('reqWalletWrap');
         const wChk = document.getElementById('reqUseWallet');
@@ -13915,6 +14700,7 @@
       }
 
       function onReqCodeChange() {
+        syncReqPointsUI();
         const wChk = document.getElementById('reqUseWallet');
         if (wChk && wChk.checked) fillMaxReqWallet();
         else updateReqPreview();
@@ -13945,7 +14731,21 @@
         const info = getCurrentReqCalc();
         if (!info) return;
         const ME = window.MathEngine;
-        const { cust, calc } = info;
+        const { cust, codeObj, calc } = info;
+
+        // Live Anti-Abuse Request Rule Warnings
+        const warnBox = document.getElementById('reqRuleWarnBox');
+        if (warnBox && window.AntiAbuseEngine) {
+          const rc = window.AntiAbuseEngine.checkRequestRules({ customer: cust, codeObj, depositAmount: calc.payableDeposit });
+          if (rc.warnings && rc.warnings.length) {
+            warnBox.style.display = 'block';
+            warnBox.innerHTML = `<div class="alert-box alert-ruby">🛡️ <b>هشدار قوانین کلاب:</b><br/>• ${rc.warnings.join('<br/>• ')}</div>`;
+          } else {
+            warnBox.style.display = 'none';
+            warnBox.innerHTML = '';
+          }
+        }
+
         const wBal = Number(cust.walletBalance) || 0;
         const useW = Boolean(document.getElementById('reqUseWallet')?.checked) && wBal > 0;
         const rawAmt = Math.max(0, Math.round(Number(document.getElementById('reqWalletAmt')?.value) || 0));
@@ -13964,7 +14764,10 @@
           <div class="calc-row"><span style="color:var(--text-muted);">مبلغ پکیج ${esc(calc.stageTitle)}:</span><span>${ME.formatMoney(calc.baseDeposit)}</span></div>
           ${calc.discountPct > 0 ? `<div class="calc-row"><span style="color:var(--purple-light);">تخفیف ورودی (${ME.formatPct(calc.discountPct)}):</span><span style="color:var(--purple-light);">-${ME.formatMoney(calc.discountAmount)}</span></div>` : ''}
           <div class="calc-row"><span style="color:var(--text-muted);">سرمایه مرحله (اصل چرخه):</span><b>${ME.formatMoney(calc.payableDeposit)}</b></div>
-          ${calc.codeUsed ? `<div class="calc-row"><span style="color:var(--vortex-light);">🎟️ هزینه خرید کد ${esc(calc.codeUsed)} (${ME.formatPct(calc.codePricePct)} از پکیج):</span><b style="color:var(--vortex-light);">+${ME.formatMoney(calc.codePrice)}</b></div>` : ''}
+          ${calc.codeUsed ? `<div class="calc-row"><span style="color:var(--vortex-light);">🎟️ قیمت پایه کد ${esc(calc.codeUsed)} (${ME.formatPct(calc.codePricePct)}):</span><b>+${ME.formatMoney(calc.codeBasePrice ?? calc.codePrice)}</b></div>` : ''}
+          ${(calc.codeTierDiscount || 0) > 0 ? `<div class="calc-row"><span style="color:var(--info);">🎁 ${esc(calc.codeTierLabel)}:</span><b style="color:var(--info);">-${ME.formatMoney(calc.codeTierDiscount)}</b></div>` : ''}
+          ${(calc.pointsUsed || 0) > 0 ? `<div class="calc-row"><span style="color:var(--gold-light);">⭐ تخفیف مصرف ${ME.formatNum(calc.pointsUsed)} امتیاز:</span><b style="color:var(--gold-light);">-${ME.formatMoney(calc.pointsDiscountAmount)}</b></div>` : ''}
+          ${calc.codeUsed ? `<div class="calc-row"><span style="color:var(--vortex-light);font-weight:700;">خالص هزینه کد ویژه:</span><b style="color:var(--vortex-light);">${ME.formatMoney(calc.codePrice)}</b></div>` : ''}
           <div class="calc-row"><span style="color:var(--text-main);font-weight:800;">جمع کل صورت‌حساب:</span><b style="color:var(--text-main);">${ME.formatMoney(calc.totalDue)}</b></div>
           ${walletUsed > 0 ? `<div class="calc-row"><span style="color:var(--emerald);">👛 کسر از کیف پول:</span><b style="color:var(--emerald);">-${ME.formatMoney(walletUsed)}</b></div>` : ''}
           <div class="calc-row"><span style="color:var(--gold-light);font-weight:800;">💳 مبلغ قابل واریز نقدی:</span><b style="color:var(--gold-light);font-size:14.5px;">${cashToPay === 0 ? '۰ (پوشش کامل از کیف پول ✅)' : ME.formatMoney(cashToPay)}</b></div>
@@ -13977,12 +14780,16 @@
       function submitStageRequest() {
         const useWallet = Boolean(document.getElementById('reqUseWallet')?.checked);
         const walletAmount = Number(document.getElementById('reqWalletAmt')?.value) || 0;
+        const usePoints = Boolean(document.getElementById('reqUsePoints')?.checked);
+        const pointsAmount = Number(document.getElementById('reqPointsAmt')?.value) || 0;
         const res = window.WorkflowEngine.createRequest({
           customerId: document.getElementById('reqCustId').value,
           timeMode: reqTimeMode,
           codeId: document.getElementById('reqCodeId').value || null,
           useWallet,
-          walletAmount
+          walletAmount,
+          usePoints,
+          pointsAmount
         });
         if (!res.ok) { toast(res.error, 'ruby'); return; }
         closeModal('requestModal');
@@ -14330,7 +15137,9 @@
         const ref = document.getElementById('wmWithdrawRef').value.trim();
         const note = document.getElementById('wmWithdrawNote').value.trim();
 
-        const res = window.WalletEngine.withdrawToBank(cid, amt, ref, note);
+        const abCheck = window.AntiAbuseEngine ? window.AntiAbuseEngine.checkWalletWithdrawRules(cust, amt) : { allowed: true, feeAmount: 0 };
+        const feeAmt = (!abCheck.allowed && abCheck.feeAmount > 0) ? abCheck.feeAmount : 0;
+        const res = window.WalletEngine.withdrawToBank(cid, amt, ref, note, { feeAmount: feeAmt });
         if (!res.ok) { toast(res.error, 'ruby'); return; }
 
         closeModal('walletModal');
@@ -14681,7 +15490,7 @@
         openFundModal, submitFundAction,
         renderSponsors, openSponsorModal, updateSponsorPreview, saveSponsorModal,
         openSponsorInjectModal, submitSponsorInjection, toggleSponsorStatus, deleteSponsor,
-        openSponsorPoster, openSponsorsOverviewPoster,
+        openSponsorPoster, openSponsorsOverviewPoster, saveAmbassadorConfig, openAmbassadorPayoutModal, fillFullAmbassadorPayout, submitAmbassadorPayout, onReqPointsToggle, fillMaxReqPoints,
         renderScheduleAndGrowth, addScheduleSlot, removeScheduleSlot, saveScheduleAndAntiAbuse,
         launchAllQueuedBatch, runGoalPlanner, openGoalRoadmapPoster, openClubRulesPoster,
         renderV13CoreUI, switchActorRole, toggleSandboxMode, verifyCycleSettlement,
