@@ -2512,36 +2512,50 @@
             </div>
 
             <div class="divider"></div>
-            <div style="margin-bottom:10px;">
-              <h4 style="font-size:14px;font-weight:900;color:var(--gold-light);">⭐ قوانین هدفمند امتیازدهی و خرج امتیاز در خرید کدها</h4>
-              <p style="font-size:11.5px;color:var(--text-muted);">کاربران با معرفی دوستان جدید و تکمیل منظم دوره‌ها امتیاز می‌گیرند و امتیازها را مستقیماً به‌عنوان تخفیف واقعی در خرید کدهای ویژه خرج می‌کنند.</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div>
+                <h4 style="font-size:14px;font-weight:900;color:var(--gold-light);">⭐ قوانین هدفمند و کالیبره‌شده امتیازدهی و خرج امتیاز در خرید کدها</h4>
+                <p style="font-size:11.5px;color:var(--text-muted);">کالیبره‌شده متناسب با قیمت واقعی کدهای شما و حفظ سهم سفیران وورتکس (قابل تنظیم با گام ۱۰ تومان و پیش‌تنظیم ۱-کلیکی).</p>
+              </div>
+            </div>
+
+            <div class="preset-chip-row" style="margin-bottom:12px;">
+              <button type="button" class="preset-chip active" onclick="window.UIRenderer.applyPointsPreset('balanced')">⚖️ متعادل و استاندارد (پیشنهادی: ۱۰۰ ت | ۲۵/۵ | ۳۰٪)</button>
+              <button type="button" class="preset-chip" onclick="window.UIRenderer.applyPointsPreset('strict')">🛡️ محافظه‌کارانه (۱۰۰ ت | ۲۰/۳ | ۲۵٪)</button>
+              <button type="button" class="preset-chip" onclick="window.UIRenderer.applyPointsPreset('growth')">🚀 رشد سریع (۱۰۰ ت | ۳۰/۸ | ۳۵٪)</button>
             </div>
 
             <div class="form-row-3">
               <div class="form-group">
                 <label class="form-label">ارزش هر امتیاز در خرید کد (<span class="currency-lbl">تومان</span>)</label>
-                <input id="ptsValueAmt" class="input" type="number" min="100" step="100" value="1000" />
+                <input id="ptsValueAmt" class="input" type="number" min="10" step="10" value="100" oninput="window.UIRenderer.renderPointsCalibrationPreview()" />
               </div>
               <div class="form-group">
                 <label class="form-label">امتیاز هر معرفی موفق (Referral)</label>
-                <input id="ptsPerReferral" class="input" type="number" min="0" max="5000" value="50" />
+                <input id="ptsPerReferral" class="input" type="number" min="0" max="5000" value="25" oninput="window.UIRenderer.renderPointsCalibrationPreview()" />
               </div>
               <div class="form-group">
                 <label class="form-label">امتیاز تکمیل هر مرحله</label>
-                <input id="ptsPerStage" class="input" type="number" min="0" max="5000" value="20" />
+                <input id="ptsPerStage" class="input" type="number" min="0" max="5000" value="5" oninput="window.UIRenderer.renderPointsCalibrationPreview()" />
               </div>
             </div>
 
-            <div class="form-row-2">
+            <div class="form-row-3">
               <div class="form-group">
                 <label class="form-label">سقف پوشش قیمت کد با امتیاز (%)</label>
-                <input id="ptsMaxCodePct" class="input" type="number" min="5" max="100" step="5" value="50" />
+                <input id="ptsMaxCodePct" class="input" type="number" min="5" max="100" step="5" value="30" oninput="window.UIRenderer.renderPointsCalibrationPreview()" />
               </div>
               <div class="form-group">
-                <label class="form-label">حداقل امتیاز مجاز برای مصرف در خرید کد</label>
-                <input id="ptsMinRedeem" class="input" type="number" min="1" max="5000" value="20" />
+                <label class="form-label">سقف ترکیبی تخفیف کد (وفاداری/کمپین + امتیاز) (%)</label>
+                <input id="ptsMaxCombinedPct" class="input" type="number" min="10" max="90" step="5" value="40" oninput="window.UIRenderer.renderPointsCalibrationPreview()" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">حداقل امتیاز مجاز برای مصرف</label>
+                <input id="ptsMinRedeem" class="input" type="number" min="1" max="5000" value="10" oninput="window.UIRenderer.renderPointsCalibrationPreview()" />
               </div>
             </div>
+
+            <div id="ptsCalibrationPreview" class="calc-preview-box" style="margin-top:0;margin-bottom:12px;"></div>
 
             <button type="button" class="btn btn-emerald" style="width:100%;" onclick="window.UIRenderer.saveScheduleAndAntiAbuse()">💾 ذخیره کامل قوانین، امتیازدهی و زمان‌بندی</button>
           </div>
@@ -4317,15 +4331,29 @@
           st.stages.sort((a, b) => a.stageNumber - b.stageNumber);
         }
 
-        // Points Economy Rules (Purposeful Points for Code Purchases & Referrals)
+        // Points Economy Rules (Calibrated v8 — Purposeful Points + Combined Cap)
         const defPts = {
-          pointValueAmount: 1000,
-          pointsPerReferral: 50,
-          pointsPerStageComplete: 20,
-          maxCodeDiscountByPointsPct: 50,
-          minPointsToRedeem: 20
+          pointValueAmount: 100,
+          pointsPerReferral: 25,
+          pointsPerStageComplete: 5,
+          maxCodeDiscountByPointsPct: 30,
+          maxCombinedCodeDiscountPct: 40,
+          minPointsToRedeem: 10
         };
-        st.pointsRules = { ...defPts, ...(st.pointsRules || {}) };
+        const prevPts = st.pointsRules || null;
+        const isLegacyUncalibrated = prevPts && !st._v8_points_calibrated && (
+          (Number(prevPts.pointValueAmount) === 1000 || Number(prevPts.pointValueAmount) === 100) &&
+          Number(prevPts.pointsPerReferral) === 50 &&
+          Number(prevPts.pointsPerStageComplete) === 20 &&
+          Number(prevPts.maxCodeDiscountByPointsPct) === 50 &&
+          Number(prevPts.minPointsToRedeem) === 20
+        );
+        if (isLegacyUncalibrated) {
+          st.pointsRules = { ...defPts };
+        } else {
+          st.pointsRules = { ...defPts, ...(prevPts || {}) };
+        }
+        st._v8_points_calibrated = true;
 
         // Vortex Ambassadors (Sponsors) Revenue Share Config
         const defAmb = {
@@ -7541,12 +7569,16 @@
         const st = window.StateStore.get();
         if (!st.pointsRules) {
           st.pointsRules = {
-            pointValueAmount: 1000,
-            pointsPerReferral: 50,
-            pointsPerStageComplete: 20,
-            maxCodeDiscountByPointsPct: 50,
-            minPointsToRedeem: 20
+            pointValueAmount: 100,
+            pointsPerReferral: 25,
+            pointsPerStageComplete: 5,
+            maxCodeDiscountByPointsPct: 30,
+            maxCombinedCodeDiscountPct: 40,
+            minPointsToRedeem: 10
           };
+        }
+        if (st.pointsRules.maxCombinedCodeDiscountPct === undefined) {
+          st.pointsRules.maxCombinedCodeDiscountPct = 40;
         }
         return st.pointsRules;
       }
@@ -7555,29 +7587,40 @@
 
       function getPointsValue(points) {
         const r = getPointsRules();
-        return Math.max(0, Math.round((Number(points) || 0) * (Number(r.pointValueAmount) || 1000)));
+        const val = Number.isFinite(Number(r.pointValueAmount)) ? Math.max(10, Math.round(Number(r.pointValueAmount))) : 100;
+        return Math.max(0, Math.round((Number(points) || 0) * val));
       }
 
-      function calculatePointsRedemption(customer, netCodePrice, requestedPoints = null) {
+      function calculatePointsRedemption(customer, netCodePrice, requestedPoints = null, opts = {}) {
         const r = getPointsRules();
         const availPoints = Math.max(0, Math.round(Number(customer?.loyaltyPoints) || 0));
         const price = Math.max(0, Math.round(Number(netCodePrice) || 0));
-        const valPerPt = Math.max(1, Math.round(Number(r.pointValueAmount) || 1000));
-        const maxPct = Math.max(0, Math.min(100, Number(r.maxCodeDiscountByPointsPct) || 50));
-        const minPts = Math.max(1, Math.round(Number(r.minPointsToRedeem) || 20));
+        const valPerPt = Math.max(10, Math.round(Number(r.pointValueAmount ?? 100) || 100));
+        const maxPct = Math.max(0, Math.min(100, Number(r.maxCodeDiscountByPointsPct ?? 30)));
+        const maxCombPct = Math.max(maxPct, Math.min(95, Number(r.maxCombinedCodeDiscountPct ?? 40)));
+        const minPts = Math.max(1, Math.round(Number(r.minPointsToRedeem ?? 10)));
+        const priorDisc = Math.max(0, Math.round(Number(opts?.priorDiscount) || 0));
+        const effBasePrice = Math.max(price, Math.round(Number(opts?.baseCodePrice) || (price + priorDisc)));
 
         if (price <= 0) {
-          return { eligible: false, reason: 'کد انتخابی رایگان است', availPoints, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: 0, valPerPt, maxPct, minPts };
+          return { eligible: false, reason: 'کد انتخابی رایگان است', availPoints, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: 0, valPerPt, maxPct, maxCombPct, minPts, cappedByCombined: false };
         }
-        const maxMoneyOff = Math.round(price * (maxPct / 100));
+        const maxByPointsPct = Math.round(price * (maxPct / 100));
+        const maxCombinedMoney = Math.round(effBasePrice * (maxCombPct / 100));
+        const remainingCombinedRoom = Math.max(0, maxCombinedMoney - priorDisc);
+        const maxMoneyOff = Math.min(price, maxByPointsPct, remainingCombinedRoom);
+        const cappedByCombined = priorDisc > 0 && remainingCombinedRoom < maxByPointsPct;
         const maxPtsByCap = Math.floor(maxMoneyOff / valPerPt);
         const maxPointsAllowed = Math.min(availPoints, maxPtsByCap);
 
         if (availPoints < minPts) {
-          return { eligible: false, reason: `حداقل امتیاز مجاز برای مصرف ${window.MathEngine.toFa(minPts)} امتیاز است (موجودی فعلی: ${window.MathEngine.toFa(availPoints)})`, availPoints, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: price, valPerPt, maxPct, minPts };
+          return { eligible: false, reason: `حداقل امتیاز مجاز برای مصرف ${window.MathEngine.toFa(minPts)} امتیاز است (موجودی فعلی: ${window.MathEngine.toFa(availPoints)})`, availPoints, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: price, valPerPt, maxPct, maxCombPct, minPts, cappedByCombined };
+        }
+        if (remainingCombinedRoom <= 0) {
+          return { eligible: false, reason: `تخفیف قبلی روی این کد به سقف ترکیبی مجاز (${window.MathEngine.formatPct(maxCombPct)}) رسیده است`, availPoints, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: price, valPerPt, maxPct, maxCombPct, minPts, cappedByCombined: true };
         }
         if (maxPointsAllowed <= 0) {
-          return { eligible: false, reason: `سقف مجاز تخفیف امتیازی برای این کد (${window.MathEngine.formatMoney(maxMoneyOff)}) کمتر از ارزش ۱ امتیاز است`, availPoints, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: price, valPerPt, maxPct, minPts };
+          return { eligible: false, reason: `سقف مجاز تخفیف امتیازی برای این کد (${window.MathEngine.formatMoney(maxMoneyOff)}) کمتر از ارزش ۱ امتیاز است`, availPoints, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: price, valPerPt, maxPct, maxCombPct, minPts, cappedByCombined };
         }
 
         const req = requestedPoints === null || requestedPoints === undefined ? maxPointsAllowed : Math.max(0, Math.round(Number(requestedPoints) || 0));
@@ -7587,7 +7630,7 @@
 
         return {
           eligible: true, reason: '', availPoints, maxPointsAllowed, pointsUsed,
-          discountAmount, finalCodePrice, valPerPt, maxPct, minPts
+          discountAmount, finalCodePrice, valPerPt, maxPct, maxCombPct, minPts, cappedByCombined
         };
       }
 
@@ -7609,7 +7652,7 @@
 
       function awardReferralBonus(referrerId, newMemberName) {
         const r = getPointsRules();
-        const pts = Math.max(0, Math.round(Number(r.pointsPerReferral) || 50));
+        const pts = Math.max(0, Math.round(Number(r.pointsPerReferral ?? 25)));
         if (!referrerId || pts <= 0) return { ok: false };
         return addLoyaltyPoints(referrerId, {
           activityType: 'referral',
@@ -7859,7 +7902,10 @@
         }
 
         const ptsInfo = (codeObj && netCodePrice > 0 && window.VipEngine)
-          ? window.VipEngine.calculatePointsRedemption(customer, netCodePrice, usePoints ? pointsAmount : 0)
+          ? window.VipEngine.calculatePointsRedemption(customer, netCodePrice, usePoints ? pointsAmount : 0, {
+              baseCodePrice: rawCodePrice,
+              priorDiscount: codeTierDiscount
+            })
           : { eligible: false, availPoints: Number(customer?.loyaltyPoints) || 0, maxPointsAllowed: 0, pointsUsed: 0, discountAmount: 0, finalCodePrice: netCodePrice };
 
         const finalCodePrice = (usePoints && ptsInfo.eligible) ? ptsInfo.finalCodePrice : netCodePrice;
@@ -8105,7 +8151,7 @@
           });
         }
         if (cust && window.VipEngine) {
-          const stgPts = Number(window.VipEngine.getPointsRules().pointsPerStageComplete) || 20;
+          const stgPts = Math.max(0, Math.round(Number(window.VipEngine.getPointsRules().pointsPerStageComplete ?? 5)));
           if (stgPts > 0) {
             window.VipEngine.addLoyaltyPoints(cust.id, {
               activityType: 'stage_complete',
@@ -9763,7 +9809,7 @@
         if (ev === 'club_rules') {
           const ab = window.AntiAbuseEngine.getConfig();
           const sch = window.ScheduleEngine.getConfig();
-          const pr = window.VipEngine ? window.VipEngine.getPointsRules() : { pointValueAmount: 1000, pointsPerReferral: 50, pointsPerStageComplete: 20, maxCodeDiscountByPointsPct: 50, minPointsToRedeem: 20 };
+          const pr = window.VipEngine ? window.VipEngine.getPointsRules() : { pointValueAmount: 100, pointsPerReferral: 25, pointsPerStageComplete: 5, maxCodeDiscountByPointsPct: 30, maxCombinedCodeDiscountPct: 40, minPointsToRedeem: 10 };
           const amb = window.SponsorEngine ? window.SponsorEngine.getAmbassadorConfig() : { codeRevenueSharePoolPct: 40 };
           const maxBatchTxt = Number(ab.maxBatchTotalDeposit) > 0 ? ME.formatMoney(ab.maxBatchTotalDeposit) : 'طبق ظرفیت';
           return {
@@ -9782,7 +9828,7 @@
               { lbl: 'کارمزد خروج زودهنگام', val: `${ME.formatPct(ab.earlyExitFeePct)} (پیش از تکمیل تعهد)`, col: th.accent },
               { lbl: 'کد تخفیف و وفاداری دائمی', val: `سقف ${ME.toFa(ab.maxDiscountUsesPerMonth)}/ماه • ${ME.formatPct(ab.loyaltyDiscountPct)} تخفیف از دور ${ME.toFa(ab.loyaltyDiscountAfterCycles)}`, col: th.primary },
               { lbl: 'کسب امتیاز (معرفی / تکمیل دور)', val: `معرفی +${ME.toFa(pr.pointsPerReferral)} • هر دور +${ME.toFa(pr.pointsPerStageComplete)} امتیاز`, col: th.positive },
-              { lbl: 'مصرف امتیاز در خرید کدها', val: `هر امتیاز ${ME.formatMoney(pr.pointValueAmount)} • تا ${ME.formatPct(pr.maxCodeDiscountByPointsPct)} کد (حداقل ${ME.toFa(pr.minPointsToRedeem)})`, col: th.positive, highlight: true },
+              { lbl: 'مصرف امتیاز در خرید کدها', val: `هر امتیاز ${ME.formatMoney(pr.pointValueAmount)} • تا ${ME.formatPct(pr.maxCodeDiscountByPointsPct)} کد (سقف ترکیبی ${ME.formatPct(pr.maxCombinedCodeDiscountPct ?? 40)} • حداقل ${ME.toFa(pr.minPointsToRedeem)})`, col: th.positive, highlight: true },
               { lbl: 'سفیران وورتکس (شراکت کد)', val: `شراکت در ${ME.formatPct(amb.codeRevenueSharePoolPct)} درآمد فروش کدها`, col: th.accent }
             ],
             note: p.footerNote || 'عضویت در کلاب به منزله مطالعه و پذیرش تمامی بندهای منشور فوق است'
@@ -13486,11 +13532,13 @@
         setC('abBlockDupRef', abCfg.blockDuplicateDepositRef !== false);
 
         const pr = window.VipEngine ? window.VipEngine.getPointsRules() : {};
-        setV('ptsValueAmt', pr.pointValueAmount ?? 1000);
-        setV('ptsPerReferral', pr.pointsPerReferral ?? 50);
-        setV('ptsPerStage', pr.pointsPerStageComplete ?? 20);
-        setV('ptsMaxCodePct', pr.maxCodeDiscountByPointsPct ?? 50);
-        setV('ptsMinRedeem', pr.minPointsToRedeem ?? 20);
+        setV('ptsValueAmt', pr.pointValueAmount ?? 100);
+        setV('ptsPerReferral', pr.pointsPerReferral ?? 25);
+        setV('ptsPerStage', pr.pointsPerStageComplete ?? 5);
+        setV('ptsMaxCodePct', pr.maxCodeDiscountByPointsPct ?? 30);
+        setV('ptsMaxCombinedPct', pr.maxCombinedCodeDiscountPct ?? 40);
+        setV('ptsMinRedeem', pr.minPointsToRedeem ?? 10);
+        renderPointsCalibrationPreview();
 
         const histBox = document.getElementById('schBatchHistoryBox');
         if (histBox) {
@@ -13527,6 +13575,89 @@
         toast('سانس حذف شد', 'gold');
       }
 
+      function applyPointsPreset(presetKey) {
+        const presets = {
+          balanced: { val: 100, ref: 25, stg: 5, maxPct: 30, combPct: 40, minPts: 10, label: 'متعادل و استاندارد' },
+          strict:   { val: 100, ref: 20, stg: 3, maxPct: 25, combPct: 35, minPts: 10, label: 'محافظه‌کارانه' },
+          growth:   { val: 100, ref: 30, stg: 8, maxPct: 35, combPct: 45, minPts: 15, label: 'رشد سریع' }
+        };
+        const p = presets[presetKey] || presets.balanced;
+        const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        setV('ptsValueAmt', p.val);
+        setV('ptsPerReferral', p.ref);
+        setV('ptsPerStage', p.stg);
+        setV('ptsMaxCodePct', p.maxPct);
+        setV('ptsMaxCombinedPct', p.combPct);
+        setV('ptsMinRedeem', p.minPts);
+        renderPointsCalibrationPreview();
+        toast(`پیش‌تنظیم «${p.label}» اعمال شد — برای ثبت در Firebase دکمه ذخیره را بزنید ⭐`);
+      }
+
+      function renderPointsCalibrationPreview() {
+        const box = document.getElementById('ptsCalibrationPreview');
+        if (!box) return;
+        const ME = window.MathEngine;
+        const st = window.StateStore.get();
+        const val = Math.max(10, Math.round(Number(document.getElementById('ptsValueAmt')?.value) || 100));
+        const refPts = Math.max(0, parseInt(document.getElementById('ptsPerReferral')?.value, 10) || 0);
+        const stgPts = Math.max(0, parseInt(document.getElementById('ptsPerStage')?.value, 10) || 0);
+        const maxPct = Math.max(5, Math.min(100, Number(document.getElementById('ptsMaxCodePct')?.value) || 30));
+        const combPct = Math.max(maxPct, Math.min(95, Number(document.getElementById('ptsMaxCombinedPct')?.value) || 40));
+        const minPts = Math.max(1, parseInt(document.getElementById('ptsMinRedeem')?.value, 10) || 10);
+
+        // Read actual Stage 1 deposit & sample active code price from live panel config
+        const stg1 = window.StageEngine ? window.StageEngine.getStage(1) : { depositAmount: 100000 };
+        const dep1 = Number(stg1.depositAmount) || 100000;
+        const activeCodes = (st.codes || []).filter(c => c && c.active !== false && c.sellable !== false);
+        let sampleCodeName = 'میانگین کدها';
+        let sampleCodePrice = Math.round(dep1 * 0.027);
+        if (activeCodes.length && window.PromoEngine) {
+          const prices = activeCodes.map(c => window.PromoEngine.evaluateCode(c, 1, dep1).suggestedPrice).filter(x => x > 0);
+          if (prices.length) {
+            sampleCodePrice = Math.round(prices.reduce((a, b) => a + b, 0) / prices.length);
+            sampleCodeName = activeCodes.length === 1 ? activeCodes[0].code : `میانگین ${ME.toFa(prices.length)} کد فعال`;
+          }
+        }
+        const ambPct = Number(window.SponsorEngine?.getAmbassadorConfig()?.codeRevenueSharePoolPct ?? 40);
+
+        const refMoney = refPts * val;
+        const stgMoney = stgPts * val;
+        const minMoney = minPts * val;
+        const maxOff1 = Math.round(sampleCodePrice * (maxPct / 100));
+        const maxPts1 = Math.floor(maxOff1 / val);
+        const realOff1 = maxPts1 * val;
+        const netCode1 = Math.max(0, sampleCodePrice - realOff1);
+        const ambFull1 = Math.round(sampleCodePrice * (ambPct / 100));
+        const ambNet1 = Math.round(netCode1 * (ambPct / 100));
+        const minFloorCash1 = Math.max(0, sampleCodePrice - Math.round(sampleCodePrice * (combPct / 100)));
+        const stgUnlock = stgPts > 0 ? Math.ceil(minPts / stgPts) : 0;
+
+        let healthBadge = '<span class="badge badge-emerald">🟢 تراز مالی بهینه و ایمن</span>';
+        let healthNote = '';
+        if (stgMoney >= sampleCodePrice * 0.6 || combPct > 55) {
+          healthBadge = '<span class="badge badge-ruby">🔴 هشدار: پاداش/تخفیف نسبت به قیمت کد خیلی بالاست</span>';
+          healthNote = 'پیشنهاد: ارزش هر امتیاز یا امتیاز تکمیل مرحله را پایین‌تر بیاورید تا حاشیه درآمد کد و سهم سفیران حفظ شود.';
+        } else if (maxPts1 <= 0) {
+          healthBadge = '<span class="badge badge-gold">🟡 هشدار: ارزش ۱ امتیاز از سقف تخفیف کد مرحله ۱ بزرگ‌تر است</span>';
+          healthNote = `روی کد ${ME.formatMoney(sampleCodePrice)} با سقف ${ME.formatPct(maxPct)}، سقف تخفیف ${ME.formatMoney(maxOff1)} است؛ ارزش هر امتیاز باید کمتر یا مساوی این عدد باشد.`;
+        } else if (refPts < minPts && refPts > 0) {
+          healthBadge = '<span class="badge badge-gold">🟡 توجه: ۱ معرفی به تنهایی مصرف امتیاز را باز نمی‌کند</span>';
+          healthNote = `کاربر پس از ۱ معرفی (${ME.toFa(refPts)} امتیاز) هنوز به حداقل مصرف (${ME.toFa(minPts)} امتیاز) نمی‌رسد.`;
+        }
+
+        box.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:900;color:var(--gold-light);">🧮 پیش‌نمایش زنده اقتصاد امتیاز روی کد مرحله ۱ (${esc(sampleCodeName)}: ${ME.formatMoney(sampleCodePrice)})</span>
+            ${healthBadge}
+          </div>
+          <div class="calc-row"><span style="color:var(--text-muted);">ارزش ۱ معرفی موفق (${ME.toFa(refPts)} امتیاز):</span><b style="color:var(--emerald);">${ME.formatMoney(refMoney)} (${sampleCodePrice > 0 ? ME.toFa(Math.round((refMoney / sampleCodePrice) * 100)) : '۰'}٪ قیمت کد مرحله ۱)</b></div>
+          <div class="calc-row"><span style="color:var(--text-muted);">ارزش تکمیل ۱ مرحله (${ME.toFa(stgPts)} امتیاز):</span><b>${ME.formatMoney(stgMoney)} • ${stgUnlock > 0 ? `باز شدن مصرف بدون معرفی پس از ${ME.toFa(stgUnlock)} مرحله` : 'فقط با معرفی باز می‌شود'}</b></div>
+          <div class="calc-row"><span style="color:var(--text-muted);">حداکثر تخفیف امتیازی روی کد مرحله ۱ (سقف ${ME.formatPct(maxPct)}):</span><b style="color:var(--gold-light);">-${ME.formatMoney(realOff1)} (${ME.toFa(maxPts1)} امتیاز) ← پرداخت نقدی: ${ME.formatMoney(netCode1)}</b></div>
+          <div class="calc-row"><span style="color:var(--text-muted);">تضمین کف نقدی کد (با سقف ترکیبی ${ME.formatPct(combPct)}) و سهم ${ME.formatPct(ambPct)} سفیران:</span><b style="color:var(--info);">کف نقدی ${ME.formatMoney(minFloorCash1)} • سهم سفیر ${ME.formatMoney(ambNet1)} (از ${ME.formatMoney(ambFull1)})</b></div>
+          ${healthNote ? `<div style="font-size:11px;color:var(--gold-light);margin-top:6px;">💡 ${healthNote}</div>` : ''}
+        `;
+      }
+
       function saveScheduleAndAntiAbuse() {
         const sch = window.ScheduleEngine.getConfig();
         const ab = window.AntiAbuseEngine.getConfig();
@@ -13547,11 +13678,19 @@
 
         if (window.VipEngine) {
           const pr = window.VipEngine.getPointsRules();
-          pr.pointValueAmount = Math.max(100, Math.round(Number(document.getElementById('ptsValueAmt')?.value) || 1000));
-          pr.pointsPerReferral = Math.max(0, parseInt(document.getElementById('ptsPerReferral')?.value, 10) || 0);
-          pr.pointsPerStageComplete = Math.max(0, parseInt(document.getElementById('ptsPerStage')?.value, 10) || 0);
-          pr.maxCodeDiscountByPointsPct = Math.max(5, Math.min(100, Number(document.getElementById('ptsMaxCodePct')?.value) || 50));
-          pr.minPointsToRedeem = Math.max(1, parseInt(document.getElementById('ptsMinRedeem')?.value, 10) || 20);
+          const rawVal = Number(document.getElementById('ptsValueAmt')?.value);
+          const rawRef = parseInt(document.getElementById('ptsPerReferral')?.value, 10);
+          const rawStg = parseInt(document.getElementById('ptsPerStage')?.value, 10);
+          const rawMax = Number(document.getElementById('ptsMaxCodePct')?.value);
+          const rawComb = Number(document.getElementById('ptsMaxCombinedPct')?.value);
+          const rawMin = parseInt(document.getElementById('ptsMinRedeem')?.value, 10);
+
+          pr.pointValueAmount = Math.max(10, Math.round(Number.isFinite(rawVal) && rawVal > 0 ? rawVal : 100));
+          pr.pointsPerReferral = Number.isFinite(rawRef) ? Math.max(0, rawRef) : 25;
+          pr.pointsPerStageComplete = Number.isFinite(rawStg) ? Math.max(0, rawStg) : 5;
+          pr.maxCodeDiscountByPointsPct = Math.max(5, Math.min(100, Number.isFinite(rawMax) && rawMax > 0 ? rawMax : 30));
+          pr.maxCombinedCodeDiscountPct = Math.max(pr.maxCodeDiscountByPointsPct, Math.min(95, Number.isFinite(rawComb) && rawComb > 0 ? rawComb : 40));
+          pr.minPointsToRedeem = Number.isFinite(rawMin) ? Math.max(1, rawMin) : 10;
         }
 
         window.StateStore.save();
@@ -13733,7 +13872,7 @@
           `۲. 🛡️ *احراز هویت، تک‌اکانتی و رسید یکتا:* ${ab.blockDuplicateContact ? 'هر شخص صرفاً مجاز به داشتن *یک حساب کاربری* است و حساب‌های تکراری مسدود می‌شوند.' : 'ثبت عضویت بر اساس اطلاعات تاییدشده انجام می‌شود.'} ${ab.blockDuplicateDepositRef ? 'تمام واریزها با *کد پیگیری یکتا* تطبیق و ثبت می‌شوند.' : ''}`,
           `۳. 💸 *شرایط برداشت بانکی و خروج زودهنگام:* برای حفظ پایداری صندوق، برداشت بانکی پس از تکمیل حداقل *${ME.toFa(ab.minStagesBeforeBankWithdraw)} مرحله* و با فاصله مجاز *${ME.toFa(ab.withdrawCooldownHours)} ساعت* بین دو برداشت انجام می‌شود. کارمزد خروج زودهنگام پیش از تکمیل تعهد مراحل *${ME.formatPct(ab.earlyExitFeePct)}* است.`,
           `۴. 🎟️ *کدهای ویژه و تخفیف وفاداری:* سقف استفاده از کدهای ویژه *${ME.toFa(ab.maxDiscountUsesPerMonth)} بار در ماه* است. برای اعضای متعهد پس از تکمیل *${ME.toFa(ab.loyaltyDiscountAfterCycles)} دوره*، *${ME.formatPct(ab.loyaltyDiscountPct)} تخفیف وفاداری* روی خرید کدها فعال می‌شود.`,
-          `۵. ⭐ *سیستم امتیازدهی هدفمند و مصرف امتیاز:* بابت هر معرفی موفق *+${ME.toFa(pr.pointsPerReferral)} امتیاز* و بابت تکمیل هر دوره *+${ME.toFa(pr.pointsPerStageComplete)} امتیاز* ثبت می‌شود. هر امتیاز معادل *${ME.formatMoney(pr.pointValueAmount)}* ارزش دارد و از حداقل *${ME.toFa(pr.minPointsToRedeem)} امتیاز* می‌توانید تا *${ME.formatPct(pr.maxCodeDiscountByPointsPct)} قیمت کدهای ویژه* را با امتیاز پرداخت کنید.`,
+          `۵. ⭐ *سیستم امتیازدهی هدفمند و مصرف امتیاز:* بابت هر معرفی موفق *+${ME.toFa(pr.pointsPerReferral)} امتیاز* و بابت تکمیل هر دوره *+${ME.toFa(pr.pointsPerStageComplete)} امتیاز* ثبت می‌شود. هر امتیاز معادل *${ME.formatMoney(pr.pointValueAmount)}* ارزش دارد و از حداقل *${ME.toFa(pr.minPointsToRedeem)} امتیاز* می‌توانید تا *${ME.formatPct(pr.maxCodeDiscountByPointsPct)} قیمت کدهای ویژه* (و حداکثر *${ME.formatPct(pr.maxCombinedCodeDiscountPct ?? 40)} تخفیف ترکیبی* با وفاداری/کمپین) را با امتیاز پرداخت کنید.`,
           `۶. 🤝 *سفیران وورتکس (شراکت اعضای عمده):* اعضای فعال که در پشتوانه مالی و توسعه کلاب مشارکت می‌کنند به عنوان «سفیر وورتکس» ثبت شده و در *${ME.formatPct(amb.codeRevenueSharePoolPct)} درآمد فروش کدهای ویژه* شریک می‌شوند.`,
           `۷. ⚖️ *شفافیت استخر هوشمند و VIP:* نسخه قوانین فعال *${st.ruleVersion || 'v13.1'}* است؛ تمام دوره‌ها دارای سقف ظرفیت مشخص و حسابداری شفاف هستند و عضویت در کلاب به منزله پذیرش کامل منشور فوق است.`
         ].join('\n');
@@ -14277,7 +14416,7 @@
           معرفی‌های تاییدشده: <b>${ME.toFa(c.referralsCount || 0)} نفر</b> • قانون فعلی: معرفی +${ME.toFa(pr.pointsPerReferral)} | تکمیل دور +${ME.toFa(pr.pointsPerStageComplete)} | حداقل مصرف ${ME.toFa(pr.minPointsToRedeem)} امتیاز
         `;
         document.getElementById('vpActivityType').value = 'referral';
-        document.getElementById('vpPointsVal').value = pr.pointsPerReferral || 50;
+        document.getElementById('vpPointsVal').value = pr.pointsPerReferral ?? 25;
         document.getElementById('vpNote').value = '';
 
         const hist = Array.isArray(c.loyaltyLog) ? c.loyaltyLog : [];
@@ -14299,10 +14438,10 @@
       }
 
       function onVpActivityChange() {
-        const pr = window.VipEngine ? window.VipEngine.getPointsRules() : { pointsPerReferral: 50, pointsPerStageComplete: 20 };
+        const pr = window.VipEngine ? window.VipEngine.getPointsRules() : { pointsPerReferral: 25, pointsPerStageComplete: 5 };
         const valMap = {
-          streak: pr.pointsPerStageComplete || 20,
-          referral: pr.pointsPerReferral || 50,
+          streak: pr.pointsPerStageComplete ?? 5,
+          referral: pr.pointsPerReferral ?? 25,
           process: 30,
           community: 20,
           custom: 25
@@ -14616,7 +14755,8 @@
         if (ptsInfo.eligible) {
           if (pChk) pChk.disabled = false;
           if (pLbl) pLbl.textContent = `⭐ خرج امتیاز عضو برای تخفیف کد ${codeObj.code} (موجودی: ${ME.formatNum(ptsInfo.availPoints)} امتیاز)`;
-          if (pHint) pHint.textContent = `حداکثر مجاز برای این کد: ${ME.formatNum(ptsInfo.maxPointsAllowed)} امتیاز (= ${ME.formatMoney(ptsInfo.maxPointsAllowed * ptsInfo.valPerPt)} تخفیف • سقف ${ME.formatPct(ptsInfo.maxPct)})`;
+          const combTag = ptsInfo.cappedByCombined ? ` • کنترل‌شده با سقف ترکیبی ${ME.formatPct(ptsInfo.maxCombPct)}` : ` • سقف ${ME.formatPct(ptsInfo.maxPct)}`;
+          if (pHint) pHint.textContent = `حداکثر مجاز برای این کد: ${ME.formatNum(ptsInfo.maxPointsAllowed)} امتیاز (= ${ME.formatMoney(ptsInfo.maxPointsAllowed * ptsInfo.valPerPt)} تخفیف${combTag})`;
           if (pAmt && (!Number(pAmt.value) || Number(pAmt.value) > ptsInfo.maxPointsAllowed)) {
             pAmt.value = ptsInfo.maxPointsAllowed;
           }
@@ -15490,7 +15630,7 @@
         openFundModal, submitFundAction,
         renderSponsors, openSponsorModal, updateSponsorPreview, saveSponsorModal,
         openSponsorInjectModal, submitSponsorInjection, toggleSponsorStatus, deleteSponsor,
-        openSponsorPoster, openSponsorsOverviewPoster, saveAmbassadorConfig, openAmbassadorPayoutModal, fillFullAmbassadorPayout, submitAmbassadorPayout, onReqPointsToggle, fillMaxReqPoints,
+        openSponsorPoster, openSponsorsOverviewPoster, saveAmbassadorConfig, openAmbassadorPayoutModal, fillFullAmbassadorPayout, submitAmbassadorPayout, onReqPointsToggle, fillMaxReqPoints, applyPointsPreset, renderPointsCalibrationPreview,
         renderScheduleAndGrowth, addScheduleSlot, removeScheduleSlot, saveScheduleAndAntiAbuse,
         launchAllQueuedBatch, runGoalPlanner, openGoalRoadmapPoster, openClubRulesPoster,
         renderV13CoreUI, switchActorRole, toggleSandboxMode, verifyCycleSettlement,
