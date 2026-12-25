@@ -3276,6 +3276,7 @@
             <button type="button" id="btnStudioSendChannel" class="btn btn-telegram btn-sm" onclick="window.TelegramBotEngine.sendFromStudio('channel')">✈️ ارسال به کانال</button>
             <button type="button" id="btnStudioSendPv" class="btn btn-emerald btn-sm" onclick="window.TelegramBotEngine.sendFromStudio('pv')">📩 ارسال به پی‌وی عضو</button>
           </div>
+          <div id="studioSendFeedback" style="display:none;font-size:11.5px;line-height:1.65;padding:7px 10px;border-radius:9px;"></div>
         </div>
         <div class="footer-row">
           <button type="button" class="btn btn-emerald btn-sm" onclick="window.TelegramStudio.downloadPng()">⬇️ دانلود عکس (PNG)</button>
@@ -10419,25 +10420,59 @@
       }
 
       function dataUrlToBlob(dataUrl) {
-        const parts = String(dataUrl).split(',');
+        const parts = String(dataUrl || '').split(',');
+        if (parts.length < 2 || !parts[1]) throw new Error('تصویر آماده ارسال نیست');
         const mimeMatch = parts[0].match(/:(.*?);/);
         const mime = mimeMatch ? mimeMatch[1] : 'image/png';
-        const bin = atob(parts[1] || '');
+        const bin = atob(parts[1]);
         const u8 = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
         return new Blob([u8], { type: mime });
       }
 
+      async function prepareTelegramPhoto(dataUrl, fallbackName = 'vortex-club.jpg') {
+        const cleanName = String(fallbackName || 'vortex-club.jpg').replace(/\.png$/i, '.jpg');
+        try {
+          const img = new Image();
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = dataUrl;
+          });
+          const maxDim = 1600;
+          let w = img.naturalWidth || 1280;
+          let h = img.naturalHeight || 720;
+          if (w > maxDim || h > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#0f0d12';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const jpgUrl = c.toDataURL('image/jpeg', 0.90);
+          return { blob: dataUrlToBlob(jpgUrl), filename: cleanName };
+        } catch {
+          return { blob: dataUrlToBlob(dataUrl), filename: fallbackName || 'vortex-club.png' };
+        }
+      }
+
       function translateError(rawMsg) {
         const m = String(rawMsg || '').toLowerCase();
-        if (m.includes('proxy_returned_html')) return 'پروکسی کلودفلر به جای پاسخ تلگرام، صفحه HTML برگرداند (توکن داخل Worker کلودفلر با توکن جدید یکی نیست یا مسیر پروکسی فعال نیست).';
-        if (m.includes('timeout') || m.includes('abort')) return 'زمان اتصال به سرور تمام شد (Timeout). وضعیت اینترنت، فیلترشکن یا پروکسی را بررسی کنید.';
+        if (m.includes('token_mismatch_with_worker')) return 'توکن ربات در پنل با BOT_TOKEN داخل Worker کلودفلر یکی نیست! توکن را در هر دو یکسان کنید یا نسخه جدید worker-v6.js را Deploy کنید.';
+        if (m.includes('worker_proxy_error')) return 'ورکر کلودفلر نتوانست به سرور تلگرام متصل شود. چند ثانیه بعد دوباره تلاش کنید یا با فیلترشکن حالت اتصال مستقیم را بزنید.';
+        if (m.includes('proxy_returned_html')) return 'پروکسی کلودفلر به جای پاسخ تلگرام، صفحه HTML برگرداند (توکن داخل Worker کلودفلر با توکن جدید یکی نیست یا worker-v6.js هنوز Deploy نشده است).';
+        if (m.includes('timeout') || m.includes('abort')) return 'زمان ارسال تمام شد (Timeout). اینترنت یا فیلترشکن را چک کنید و مجدد بزنید.';
         if (m.includes('unauthorized') || m.includes('401')) return 'توکن ربات نامعتبر یا باطل شده است. توکن جدید را از @BotFather بررسی کنید.';
         if (m.includes('chat not found')) return 'کانال یا چت پیدا نشد! مطمئن شوید ربات در کانال عضو و ادمین است و آیدی کانال صحیح وارد شده است.';
         if (m.includes('not enough rights') || m.includes('need administrator') || m.includes('have no rights')) return 'ربات در کانال ادمین نیست یا دسترسی ارسال پیام (Post Messages) ندارد.';
         if (m.includes("can't initiate conversation") || m.includes('bot was blocked')) return 'کاربر هنوز ربات را Start نکرده یا ربات را بلاک کرده است.';
-        if (m.includes('conflict') && m.includes('webhook')) return 'وب‌هوک ربات فعال است، بنابراین متد getUpdates غیرفعال است (آیدی عددی اعضا از طریق ربات به پی‌وی مدیر ارسال می‌شود).';
-        if (m.includes('failed to fetch') || m.includes('networkerror') || m.includes('load failed')) return 'خطای اتصال شبکه یا CORS! اگر پروکسی وصل نمی‌شود، فیلترشکن را روشن کرده و دکمه «اتصال مستقیم» را بزنید.';
+        if (m.includes('conflict') && m.includes('webhook')) return 'وب‌هوک ربات فعال است، بنابراین متد getUpdates غیرفعال است (آیدی عددی اعضا از طریق Firebase خوانده می‌شود).';
+        if (m.includes('failed to fetch') || m.includes('networkerror') || m.includes('load failed')) return 'خطای اتصال شبکه یا CORS! اگر Worker قدیمی است worker-v6.js را Deploy کنید، یا با فیلترشکن روشن روی «اتصال مستقیم» در تنظیمات ربات بزنید.';
         return rawMsg || 'خطای ناشناخته در ارسال به تلگرام';
       }
 
@@ -10450,12 +10485,13 @@
         renderLogs();
       }
 
-      async function singleRequest(baseUrl, token, method, payload, isFormData) {
+      async function singleRequest(baseUrl, token, method, payloadOrFactory, isFormData, timeoutMs = 15000) {
         const url = `${baseUrl}/bot${token}/${method}`;
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
 
         try {
+          const payload = typeof payloadOrFactory === 'function' ? payloadOrFactory() : payloadOrFactory;
           const fetchOpts = { method: payload ? 'POST' : 'GET' };
           if (ctrl) fetchOpts.signal = ctrl.signal;
 
@@ -10489,13 +10525,14 @@
           }
 
           if (!resp.ok || !data.ok) {
-            // Genuine Telegram API error (e.g. 401 unauthorized, 400 chat not found) — do NOT blame network
+            const desc = data.description || `HTTP ${resp.status}`;
+            const isWorkerMismatch = /token_mismatch_with_worker|worker_proxy_error/i.test(desc);
             return {
               ok: false,
-              canFallback: resp.status >= 500 || resp.status === 404,
-              telegramError: true,
-              rawError: data.description || `HTTP ${resp.status}`,
-              error: translateError(data.description || `HTTP ${resp.status}`),
+              canFallback: isWorkerMismatch || resp.status >= 500 || resp.status === 404,
+              telegramError: !isWorkerMismatch,
+              rawError: desc,
+              error: translateError(desc),
               raw: data
             };
           }
@@ -10509,22 +10546,23 @@
         }
       }
 
-      async function apiCall(method, payload, { isFormData = false, tokenOverride, proxyOverride } = {}) {
+      async function apiCall(method, payloadOrFactory, { isFormData = false, tokenOverride, proxyOverride, timeoutMs } = {}) {
         const cfg = getConfig();
         const token = (tokenOverride !== undefined ? tokenOverride : cfg.token || '').trim();
         if (!token) return { ok: false, error: 'توکن ربات تلگرام هنوز تنظیم نشده است.' };
 
         const primaryBase = getApiBase(proxyOverride);
         const isProxy = primaryBase !== 'https://api.telegram.org';
+        const tMs = timeoutMs || (isFormData ? 30000 : 15000);
 
-        const primaryRes = await singleRequest(primaryBase, token, method, payload, isFormData);
+        const primaryRes = await singleRequest(primaryBase, token, method, payloadOrFactory, isFormData, tMs);
         if (primaryRes.ok) {
           return { ...primaryRes, via: isProxy ? 'proxy' : 'direct' };
         }
 
         // Automatic Fallback: if custom proxy failed due to Worker/CORS/HTML/network, retry directly against api.telegram.org
         if (isProxy && primaryRes.canFallback) {
-          const directRes = await singleRequest('https://api.telegram.org', token, method, payload, isFormData);
+          const directRes = await singleRequest('https://api.telegram.org', token, method, payloadOrFactory, isFormData, tMs);
           if (directRes.ok) {
             return { ...directRes, via: 'direct_fallback', proxyWarning: primaryRes.error };
           }
@@ -10573,22 +10611,33 @@
         if (!target) return { ok: false, error: 'آیدی مقصد خالی است.' };
         const htmlText = mdToTelegramHtml(text);
         const replyMarkup = buildInlineKeyboard(target);
+        const preparedPhoto = (sendPhoto && dataUrl)
+          ? await prepareTelegramPhoto(dataUrl, filename || 'vortex-club.jpg')
+          : null;
 
         async function execSend(useMarkup) {
           const rm = useMarkup ? replyMarkup : null;
-          if (sendPhoto && dataUrl) {
-            const blob = dataUrlToBlob(dataUrl);
-            const fd = new FormData();
-            fd.append('chat_id', target);
-            fd.append('photo', blob, filename || 'vortex-club.png');
-
+          if (preparedPhoto) {
             if (htmlText && htmlText.length <= 1000) {
-              fd.append('caption', htmlText);
-              fd.append('parse_mode', 'HTML');
-              if (rm) fd.append('reply_markup', JSON.stringify(rm));
-              return await apiCall('sendPhoto', fd, { isFormData: true });
+              const fdFactory = () => {
+                const fd = new FormData();
+                fd.append('chat_id', target);
+                fd.append('photo', preparedPhoto.blob, preparedPhoto.filename);
+                fd.append('caption', htmlText);
+                fd.append('parse_mode', 'HTML');
+                if (rm) fd.append('reply_markup', JSON.stringify(rm));
+                return fd;
+              };
+              return await apiCall('sendPhoto', fdFactory, { isFormData: true, timeoutMs: 30000 });
             } else {
-              const photoRes = await apiCall('sendPhoto', fd, { isFormData: true });
+              const fdFactory = () => {
+                const fd = new FormData();
+                fd.append('chat_id', target);
+                fd.append('photo', preparedPhoto.blob, preparedPhoto.filename);
+                if (!htmlText && rm) fd.append('reply_markup', JSON.stringify(rm));
+                return fd;
+              };
+              const photoRes = await apiCall('sendPhoto', fdFactory, { isFormData: true, timeoutMs: 30000 });
               if (!photoRes.ok) return photoRes;
               if (htmlText) {
                 const payload = { chat_id: target, text: htmlText, parse_mode: 'HTML', disable_web_page_preview: true };
@@ -10599,7 +10648,7 @@
             }
           }
 
-          if (!htmlText) return { ok: false, error: 'متن پیام خالی است.' };
+          if (!htmlText) return { ok: false, error: 'متن پیام یا تصویر برای ارسال آماده نیست.' };
           const payload = { chat_id: target, text: htmlText, parse_mode: 'HTML', disable_web_page_preview: true };
           if (rm) payload.reply_markup = rm;
           return await apiCall('sendMessage', payload);
@@ -10784,10 +10833,20 @@
         }
       }
 
+      function setStudioFeedback(type, msg) {
+        const box = document.getElementById('studioSendFeedback');
+        if (!box) return;
+        if (!msg) { box.style.display = 'none'; box.textContent = ''; return; }
+        box.style.display = 'block';
+        box.className = `alert-box ${type === 'ok' ? 'alert-emerald' : (type === 'info' ? 'alert-info' : 'alert-ruby')}`;
+        box.textContent = msg;
+      }
+
       function updateStudioBotBar(payload) {
         const cfg = getConfig();
         const lbl = document.getElementById('studioBotStatusLbl');
         const pvBtn = document.getElementById('btnStudioSendPv');
+        setStudioFeedback('', '');
         if (lbl) {
           if (cfg.token && cfg.channelId) { lbl.style.color = 'var(--emerald)'; lbl.textContent = `متصل (${cfg.channelId})`; }
           else if (cfg.token) { lbl.style.color = 'var(--gold-light)'; lbl.textContent = 'ربات آماده (آیدی کانال خالی)'; }
@@ -10801,21 +10860,46 @@
 
       async function sendFromStudio(targetType) {
         const cfg = getConfig();
-        if (!cfg.token) { window.UIRenderer.toast('ابتدا توکن ربات را در «بایگانی و تنظیمات» وارد کنید', 'ruby'); return; }
+        if (!cfg.token) {
+          setStudioFeedback('err', '❌ ابتدا توکن ربات را در بخش «بایگانی و تنظیمات ← اتصال VORTEX BOT» وارد کنید.');
+          window.UIRenderer.toast('ابتدا توکن ربات را در تنظیمات وارد کنید', 'ruby');
+          return;
+        }
         const ctx = window.TelegramStudio.getStudioContext();
         const withPhoto = Boolean(document.getElementById('studioSendWithPhoto')?.checked);
         const imageOnly = Boolean(document.getElementById('studioImageOnlyChk')?.checked);
         const sendText = (withPhoto && imageOnly) ? '' : ctx.text;
 
         if (targetType === 'channel') {
-          if (!cfg.channelId) { window.UIRenderer.toast('آیدی کانال مقصد وارد نشده است', 'ruby'); return; }
+          if (!cfg.channelId) {
+            setStudioFeedback('err', '❌ آیدی کانال مقصد در تنظیمات ربات وارد نشده است.');
+            window.UIRenderer.toast('آیدی کانال مقصد وارد نشده است', 'ruby');
+            return;
+          }
           const btn = document.getElementById('btnStudioSendChannel');
           if (btn) btn.classList.add('is-loading');
+          setStudioFeedback('info', `⏳ در حال فشرده‌سازی و ارسال پست به کانال ${cfg.channelId}...`);
           window.UIRenderer.toast('در حال ارسال به کانال...', 'gold');
-          const res = await sendContent({ chatId: cfg.channelId, text: sendText, dataUrl: ctx.dataUrl, filename: ctx.filename, sendPhoto: withPhoto });
-          if (btn) btn.classList.remove('is-loading');
-          if (res.ok) { addLog(true, cfg.channelId, `ارسال دستی استودیو (${ctx.payload?.eventType || 'post'})`); window.UIRenderer.toast('با موفقیت در کانال ارسال شد ✈️✅'); }
-          else { addLog(false, cfg.channelId, res.error); window.UIRenderer.toast(res.error, 'ruby'); }
+          try {
+            const res = await sendContent({ chatId: cfg.channelId, text: sendText, dataUrl: ctx.dataUrl, filename: ctx.filename, sendPhoto: withPhoto });
+            if (res.ok) {
+              const viaTxt = res.via === 'direct_fallback' ? ' (از مسیر مستقیم جایگزین)' : '';
+              addLog(true, cfg.channelId, `ارسال دستی استودیو (${ctx.payload?.eventType || 'post'})${viaTxt}`);
+              setStudioFeedback('ok', `✅ پست با موفقیت در کانال ${cfg.channelId} منتشر شد${viaTxt}!`);
+              window.UIRenderer.toast('با موفقیت در کانال ارسال شد ✈️✅');
+            } else {
+              addLog(false, cfg.channelId, res.error);
+              setStudioFeedback('err', `❌ ارسال ناموفق: ${res.error}`);
+              window.UIRenderer.toast(res.error, 'ruby');
+            }
+          } catch (err) {
+            const msg = translateError(err?.message);
+            addLog(false, cfg.channelId, msg);
+            setStudioFeedback('err', `❌ خطای ارسال: ${msg}`);
+            window.UIRenderer.toast(msg, 'ruby');
+          } finally {
+            if (btn) btn.classList.remove('is-loading');
+          }
           return;
         }
 
@@ -10824,11 +10908,27 @@
         if (cust && cust.tgChatId) {
           const btn = document.getElementById('btnStudioSendPv');
           if (btn) btn.classList.add('is-loading');
+          setStudioFeedback('info', `⏳ در حال ارسال به پی‌وی ${cust.name}...`);
           window.UIRenderer.toast(`در حال ارسال به پی‌وی ${cust.name}...`, 'gold');
-          const res = await sendContent({ chatId: cust.tgChatId, text: sendText, dataUrl: ctx.dataUrl, filename: ctx.filename, sendPhoto: withPhoto });
-          if (btn) btn.classList.remove('is-loading');
-          if (res.ok) { addLog(true, `PV: ${cust.name}`, `ارسال دستی پی‌وی`); window.UIRenderer.toast(`به پی‌وی ${cust.name} ارسال شد 📩✅`); }
-          else { addLog(false, `PV: ${cust.name}`, res.error); window.UIRenderer.toast(res.error, 'ruby'); }
+          try {
+            const res = await sendContent({ chatId: cust.tgChatId, text: sendText, dataUrl: ctx.dataUrl, filename: ctx.filename, sendPhoto: withPhoto });
+            if (res.ok) {
+              addLog(true, `PV: ${cust.name}`, `ارسال دستی پی‌وی`);
+              setStudioFeedback('ok', `✅ با موفقیت به پی‌وی ${cust.name} ارسال شد!`);
+              window.UIRenderer.toast(`به پی‌وی ${cust.name} ارسال شد 📩✅`);
+            } else {
+              addLog(false, `PV: ${cust.name}`, res.error);
+              setStudioFeedback('err', `❌ ارسال پی‌وی ناموفق: ${res.error}`);
+              window.UIRenderer.toast(res.error, 'ruby');
+            }
+          } catch (err) {
+            const msg = translateError(err?.message);
+            addLog(false, `PV: ${cust.name}`, msg);
+            setStudioFeedback('err', `❌ خطای ارسال پی‌وی: ${msg}`);
+            window.UIRenderer.toast(msg, 'ruby');
+          } finally {
+            if (btn) btn.classList.remove('is-loading');
+          }
         } else {
           const info = document.getElementById('pvModalInfo');
           const saveWrap = document.getElementById('pvSaveChatIdWrap');
@@ -10862,11 +10962,27 @@
 
         const btn = document.getElementById('btnPvConfirmSend');
         if (btn) btn.classList.add('is-loading');
-        const imageOnly = Boolean(document.getElementById('studioImageOnlyChk')?.checked);
-        const res = await sendContent({ chatId, text: (withPhoto && imageOnly) ? '' : ctx.text, dataUrl: ctx.dataUrl, filename: ctx.filename, sendPhoto: withPhoto });
-        if (btn) btn.classList.remove('is-loading');
-        if (res.ok) { window.UIRenderer.closeModal('pvSendModal'); addLog(true, `PV: ${cust ? cust.name : chatId}`, 'ارسال مستقیم پی‌وی'); window.UIRenderer.toast('به پی‌وی ارسال شد 📩✅'); }
-        else { addLog(false, `PV: ${chatId}`, res.error); window.UIRenderer.toast(res.error, 'ruby'); }
+        try {
+          const imageOnly = Boolean(document.getElementById('studioImageOnlyChk')?.checked);
+          const res = await sendContent({ chatId, text: (withPhoto && imageOnly) ? '' : ctx.text, dataUrl: ctx.dataUrl, filename: ctx.filename, sendPhoto: withPhoto });
+          if (res.ok) {
+            window.UIRenderer.closeModal('pvSendModal');
+            addLog(true, `PV: ${cust ? cust.name : chatId}`, 'ارسال مستقیم پی‌وی');
+            setStudioFeedback('ok', `✅ با موفقیت به پی‌وی ${cust ? cust.name : chatId} ارسال شد!`);
+            window.UIRenderer.toast('به پی‌وی ارسال شد 📩✅');
+          } else {
+            addLog(false, `PV: ${chatId}`, res.error);
+            setStudioFeedback('err', `❌ ارسال پی‌وی ناموفق: ${res.error}`);
+            window.UIRenderer.toast(res.error, 'ruby');
+          }
+        } catch (err) {
+          const msg = translateError(err?.message);
+          addLog(false, `PV: ${chatId}`, msg);
+          setStudioFeedback('err', `❌ خطای ارسال پی‌وی: ${msg}`);
+          window.UIRenderer.toast(msg, 'ruby');
+        } finally {
+          if (btn) btn.classList.remove('is-loading');
+        }
       }
 
       async function autoDispatch(payload) {
