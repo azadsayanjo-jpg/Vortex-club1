@@ -1871,6 +1871,17 @@
         <div id="fund-sub-sponsors" class="subtab-pane">
           <div id="sponsorsSummaryHero" class="sponsor-hero-strip"></div>
 
+          <div class="card" style="margin-bottom:14px;border-color:rgba(255,193,59,0.48);">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div>
+                <h3 style="font-size:14.5px;font-weight:900;color:var(--gold-light);">📥 درخواست‌های عضویت سفیر وورتکس (ارسالی از مینی‌اپ) <span id="cntAmbRequests" class="badge badge-vortex">۰ در انتظار</span></h3>
+                <p style="font-size:11.5px;color:var(--text-muted);">مناسب صاحبان کسب‌وکار و ارائه‌دهندگان کالا و خدمات جهت معرفی در شبکه کلاب و شراکت در فروش کدها. با یک کلیک تایید و به لیست سفیران اضافه کنید.</p>
+              </div>
+              <button type="button" class="btn btn-info btn-sm" onclick="window.UIRenderer.refreshAmbassadorRequests(true)">🔄 بروزرسانی درخواست‌ها</button>
+            </div>
+            <div id="ambassadorRequestsList"><div class="empty-state" style="padding:14px;">در حال بررسی درخواست‌های ارسالی از مینی‌اپ...</div></div>
+          </div>
+
           <div class="card" style="margin-bottom:14px;border-color:rgba(0,217,132,0.42);">
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
               <div>
@@ -1941,7 +1952,8 @@
         <div class="pill-tabs">
           <button type="button" class="pill-tab-btn active" data-sub="codes" onclick="window.UIRenderer.switchSubtab('promos', 'codes')">🎟️ کدها و قیمت ۳سطحی</button>
           <button type="button" class="pill-tab-btn" data-sub="campaigns" onclick="window.UIRenderer.switchSubtab('promos', 'campaigns')">📣 کمپین و Discount Sim <span id="cntCampaigns" class="pill-count">0</span></button>
-          <button type="button" class="pill-tab-btn" data-sub="stages" onclick="window.UIRenderer.switchSubtab('promos', 'stages')">🪜 دوره‌های استاندارد <span id="cntStages" class="pill-count">0</span></button>
+          <button type="button" class="pill-tab-btn" data-sub="stages" onclick="window.UIRenderer.switchSubtab('promos', 'stages')">🪜 مراحل روزانه (یک‌بارمصرف) <span id="cntStages" class="pill-count">0</span></button>
+          <button type="button" class="pill-tab-btn" data-sub="periodic" onclick="window.UIRenderer.switchSubtab('promos', 'periodic')">📦 پکیج‌های دوره‌ای (یکجا) <span id="cntPeriodic" class="pill-count">5</span></button>
           <button type="button" class="pill-tab-btn" data-sub="future" onclick="window.UIRenderer.switchSubtab('promos', 'future')">🔮 VORTEX FUTURE</button>
           <button type="button" class="pill-tab-btn" data-sub="modeling" onclick="window.UIRenderer.switchSubtab('promos', 'modeling')">🧠 مدل‌سازی</button>
           <button type="button" class="pill-tab-btn" data-sub="growth" onclick="window.UIRenderer.switchSubtab('promos', 'growth')">🎯 سانس‌ها و قوانین</button>
@@ -2150,6 +2162,30 @@
           </div>
 
           <div id="stagesGrid" class="cards-grid"></div>
+        </div>
+
+        <!-- SUBTAB 5.2.5: PERIODIC LUMP-SUM PACKAGES (1M, 3M, 6M, 1Y, 2Y) -->
+        <div id="promos-sub-periodic" class="subtab-pane">
+          <div class="card" style="margin-bottom:14px;border-color:rgba(77,168,245,0.45);">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div>
+                <h3 style="font-size:15px;font-weight:900;color:var(--info);">📦 پکیج‌های دوره‌ای یکجا (ماهانه، ۳ ماهه، ۶ ماهه، ۱ ساله و ۲ ساله)</h3>
+                <p style="font-size:12px;color:var(--text-muted);">مناسب اعضای بلندمدت: کل مبلغ پکیج به‌صورت یکجا پرداخت می‌شود و تا پایان دوره (مثلاً پایان ۳ ماه) منتظر تسویه می‌مانند. <b>دسترسی و تعداد دفعات مجاز هر عضو فقط با تایید دستی مدیریت (از کارت مشتری ← دکمه «📦 دسترسی دوره‌ای») فعال می‌شود.</b></p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openPeriodicPkgModal()">➕ ساخت پکیج دوره‌ای جدید</button>
+                <button type="button" class="btn btn-emerald btn-sm" onclick="window.UIRenderer.switchTab('customers')">👥 مدیریت دسترسی اعضا</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert-box alert-vortex" style="margin-bottom:14px;font-size:12px;">
+            ⚖️ <b>تفاوت کلیدی دو مسیر کلاب:</b><br/>
+            • <b>🪜 پکیج‌های روزانه و تکی (مراحل ۱ تا N):</b> مناسب دید کوتاه‌مدت، <b>الزاماً به ترتیب پله‌ای و پشت‌سرهم</b> (امکان پرش از مرحله ۱ به ۵ مسدود است) و <b>هر مرحله فقط یک‌بار</b> قابل استفاده است.<br/>
+            • <b>📦 پکیج‌های دوره‌ای یکجا (ماهانه تا ۲ ساله):</b> مناسب دید بلندمدت با پرداخت کامل فاکتور در شروع و صبر تا پایان دوره؛ دسترسی و سقف دفعات استفاده هر کاربر به‌صورت دستی توسط مدیریت کنترل می‌شود.
+          </div>
+
+          <div id="periodicPkgsGrid" class="cards-grid"></div>
         </div>
 
         <!-- SUBTAB 5.3: SYSTEM MODELING -->
@@ -3028,8 +3064,28 @@
           <label class="form-label">انتخاب عضو *</label>
           <select id="reqCustId" class="select" onchange="window.UIRenderer.onReqCustChange()"></select>
         </div>
-        <div id="reqCustStatusBox" style="margin-bottom:12px;"></div>
         <div class="form-group">
+          <label class="form-label">نوع دوره / پکیج</label>
+          <div class="seg-group" id="reqPlanTypeSeg">
+            <button type="button" class="seg-btn active-gold" data-val="single" onclick="window.UIRenderer.setReqPlanType('single')">🪜 مرحله روزانه (پله‌ای یک‌بارمصرف)</button>
+            <button type="button" class="seg-btn" data-val="periodic" onclick="window.UIRenderer.setReqPlanType('periodic')">📦 پکیج دوره‌ای یکجا (ماهانه تا ۲ ساله)</button>
+          </div>
+        </div>
+        <div id="reqCustStatusBox" style="margin-bottom:12px;"></div>
+        <div id="reqPeriodicWrap" style="display:none;">
+          <div class="form-group">
+            <label class="form-label">انتخاب پکیج دوره‌ای یکجا *</label>
+            <select id="reqPeriodicId" class="select" onchange="window.UIRenderer.onReqPeriodicChange()"></select>
+          </div>
+          <div id="reqPeriodicAccessBox" style="margin-bottom:10px;"></div>
+          <div id="reqPeriodicOverrideWrap" class="form-group" style="display:none;">
+            <label class="bot-check-row" style="border-color:rgba(77,168,245,0.5);background:rgba(77,168,245,0.09);">
+              <span>🔓 تایید دستی مدیر برای همین سفارش (و فعال‌سازی دسترسی دوره‌ای برای این عضو)</span>
+              <input id="reqPeriodicAdminGrant" type="checkbox" onchange="window.UIRenderer.updateReqPreview()" />
+            </label>
+          </div>
+        </div>
+        <div id="reqTimeModeGroup" class="form-group">
           <label class="form-label">انتخاب حالت زمان دوره</label>
           <div class="seg-group" id="reqTimeSeg">
             <button type="button" class="seg-btn active" data-val="normal" onclick="window.UIRenderer.setReqTimeMode('normal')">⏱️ عادی</button>
@@ -3750,8 +3806,12 @@
         </div>
 
         <div class="form-group">
+          <label class="form-label">🛍️ کالا یا خدمات قابل معرفی کسب‌وکار سفیر (پیشنهادی برای صاحبان کسب‌وکار)</label>
+          <input id="spBusinessOffer" class="input" type="text" placeholder="مثلاً: فروشگاه لوازم دیجیتال / خدمات طراحی / آموزش آنلاین / تولیدی..." />
+        </div>
+        <div class="form-group">
           <label class="form-label">شرح قرارداد / یادداشت (اختیاری)</label>
-          <textarea id="spNotes" class="textarea" rows="2" placeholder="مثلاً: پوشش سود مراحل ۱ تا ۵ و تأمین هزینه تبلیغات جذب عضو جدید"></textarea>
+          <textarea id="spNotes" class="textarea" rows="2" placeholder="مثلاً: پوشش سود مراحل ۱ تا ۵ و معرفی خدمات کسب‌وکار در شبکه وورتکس"></textarea>
         </div>
 
         <div id="spPreviewBox" class="calc-preview-box"></div>
@@ -4011,6 +4071,112 @@
         <div class="footer-row">
           <button type="button" class="btn btn-emerald" onclick="window.UIRenderer.submitAmbassadorPayout()">💸 تایید و ثبت تسویه سود</button>
           <button type="button" class="btn btn-ghost" onclick="window.UIRenderer.closeModal('ambassadorPayoutModal')">انصراف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL 21: CREATE / EDIT PERIODIC LUMP-SUM PACKAGE -->
+  <div id="periodicPkgModal" class="modal-backdrop" onclick="if(event.target===this) window.UIRenderer.closeModal('periodicPkgModal')">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 id="ppModalTitle" class="modal-title">📦 تنظیمات پکیج دوره‌ای یکجا</h3>
+        <button type="button" class="modal-close" onclick="window.UIRenderer.closeModal('periodicPkgModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="ppId" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">کد استاندارد پکیج *</label>
+            <input id="ppCode" class="input" type="text" dir="ltr" style="text-align:left;font-weight:800;" placeholder="VX-P3M" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">عنوان فارسی پکیج *</label>
+            <input id="ppTitle" class="input" type="text" placeholder="پکیج دوره‌ای ۳ ماهه" />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label">مبلغ یکجای پکیج (<span class="currency-lbl">تومان</span>) *</label>
+            <input id="ppDeposit" class="input" type="number" step="100000" min="10000" oninput="window.UIRenderer.updatePeriodicPkgPreview()" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">مدت دوره (روز) *</label>
+            <input id="ppDays" class="input" type="number" min="7" max="1500" oninput="window.UIRenderer.updatePeriodicPkgPreview()" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">درصد سود کل دوره (%) *</label>
+            <input id="ppProfit" class="input" type="number" step="0.5" min="0" oninput="window.UIRenderer.updatePeriodicPkgPreview()" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">سقف ظرفیت کل پکیج (<span class="currency-lbl">تومان</span>)</label>
+            <input id="ppCapacity" class="input" type="number" step="1000000" min="0" value="100000000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">وضعیت پکیج</label>
+            <label class="bot-check-row" style="min-height:42px;">
+              <span>🟢 فعال برای نمایش در پنل و مینی‌اپ</span>
+              <input id="ppActive" type="checkbox" checked />
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">توضیح شرایط پکیج</label>
+          <input id="ppDesc" class="input" type="text" placeholder="پرداخت یکجای کل فاکتور در شروع و تسویه کامل در پایان دوره" />
+        </div>
+        <div id="ppPreviewBox" class="calc-preview-box"></div>
+      </div>
+      <div class="modal-footer">
+        <div class="footer-row">
+          <button type="button" class="btn btn-gold" onclick="window.UIRenderer.savePeriodicPkgModal()">💾 ذخیره پکیج دوره‌ای</button>
+          <button type="button" class="btn btn-ghost" onclick="window.UIRenderer.closeModal('periodicPkgModal')">انصراف</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 22: PER-CUSTOMER MANUAL PERIODIC ACCESS CONTROL -->
+  <div id="periodicAccessModal" class="modal-backdrop" onclick="if(event.target===this) window.UIRenderer.closeModal('periodicAccessModal')">
+    <div class="modal-box" style="max-width:500px;">
+      <div class="modal-header">
+        <h3 id="paModalTitle" class="modal-title">📦 کنترل دستی دسترسی دوره‌های بلندمدت</h3>
+        <button type="button" class="modal-close" onclick="window.UIRenderer.closeModal('periodicAccessModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="paCustId" />
+        <div id="paCustHero" class="alert-box alert-info" style="margin-bottom:12px;"></div>
+        <div class="form-group">
+          <label class="bot-check-row" style="border-color:rgba(0,217,132,0.45);background:rgba(0,217,132,0.08);">
+            <span>🔓 فعال‌سازی دسترسی پکیج‌های دوره‌ای (ماهانه تا ۲ ساله) برای این عضو</span>
+            <input id="paEnabled" type="checkbox" />
+          </label>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label">سقف دفعات استفاده مجاز (۰ = نامحدود)</label>
+            <input id="paMaxUses" class="input" type="number" min="0" max="100" value="1" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">تعداد دفعات استفاده‌شده تاکنون</label>
+            <input id="paUsedCount" class="input" type="number" min="0" max="100" value="0" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">پکیج‌های مجاز برای این عضو (اگر هیچ‌کدام تیک نخورد = همه پکیج‌های فعال)</label>
+          <div id="paAllowedPlansWrap" class="bot-steps-grid"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">یادداشت مدیریت (اختیاری)</label>
+          <input id="paNote" class="input" type="text" placeholder="مثلاً: تایید دستی برای پکیج ۳ ماهه پس از تکمیل مراحل اولیه" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="footer-row">
+          <button type="button" class="btn btn-emerald" onclick="window.UIRenderer.savePeriodicAccessModal()">💾 ذخیره دسترسی عضو (همگام با مینی‌اپ)</button>
+          <button type="button" class="btn btn-ghost" onclick="window.UIRenderer.closeModal('periodicAccessModal')">انصراف</button>
         </div>
       </div>
     </div>
@@ -4371,6 +4537,7 @@
           if (!sp.status) sp.status = 'active';
           if (sp.showOnReports === undefined) sp.showOnReports = true;
           if (typeof sp.linkedCustomerId !== 'string') sp.linkedCustomerId = '';
+          if (typeof sp.businessOffer !== 'string') sp.businessOffer = '';
           if (!Number.isFinite(Number(sp.customCodeSharePct))) sp.customCodeSharePct = 10;
           if (!Number.isFinite(Number(sp.monthlyTargetPct))) sp.monthlyTargetPct = 0;
           if (!Number.isFinite(Number(sp.earnedCodeProfit))) sp.earnedCodeProfit = 0;
@@ -4410,6 +4577,27 @@
         };
         st.antiAbuse = { ...defAb, ...(st.antiAbuse || {}) };
 
+        // Periodic Lump-Sum Packages (1m, 3m, 6m, 1y, 2y — Admin-Controlled Long-Term Plans)
+        const defaultPeriodic = [
+          { id: 'pkg_1m', code: 'VX-P1M', title: 'پکیج دوره‌ای ۱ ماهه (ماهانه)', durationDays: 30, depositAmount: 1000000, profitPct: 15, capacityCap: 50000000, active: true, desc: 'پرداخت یکجای کل فاکتور در شروع و انتظار تا پایان ۳۰ روز جهت تسویه' },
+          { id: 'pkg_3m', code: 'VX-P3M', title: 'پکیج دوره‌ای ۳ ماهه', durationDays: 90, depositAmount: 3000000, profitPct: 35, capacityCap: 100000000, active: true, desc: 'پرداخت یکجای کل فاکتور ۳ ماهه در شروع و تسویه کامل در پایان ۹۰ روز' },
+          { id: 'pkg_6m', code: 'VX-P6M', title: 'پکیج دوره‌ای ۶ ماهه', durationDays: 180, depositAmount: 6000000, profitPct: 65, capacityCap: 150000000, active: true, desc: 'مناسب دید میان‌مدت با پرداخت یکجا و تسویه کامل در پایان ۶ ماه' },
+          { id: 'pkg_1y', code: 'VX-P1Y', title: 'پکیج دوره‌ای ۱ ساله', durationDays: 365, depositAmount: 12000000, profitPct: 120, capacityCap: 250000000, active: true, desc: 'پکیج بلندمدت یک‌ساله با پرداخت یکجا و تسویه پایان ۳۶۵ روز' },
+          { id: 'pkg_2y', code: 'VX-P2Y', title: 'پکیج دوره‌ای ۲ ساله', durationDays: 730, depositAmount: 20000000, profitPct: 220, capacityCap: 400000000, active: true, desc: 'پکیج ویژه دوساله برای اعضای بلندمدت و VIP با تایید مدیریت' }
+        ];
+        if (!Array.isArray(st.periodicPackages) || !st.periodicPackages.length) {
+          st.periodicPackages = defaultPeriodic;
+        } else {
+          st.periodicPackages.forEach((p, idx) => {
+            if (!p.id) p.id = `pkg_${idx + 1}`;
+            if (!p.code) p.code = `VX-P${idx + 1}`;
+            if (!Number.isFinite(Number(p.durationDays))) p.durationDays = 30;
+            if (!Number.isFinite(Number(p.depositAmount))) p.depositAmount = 1000000;
+            if (!Number.isFinite(Number(p.profitPct))) p.profitPct = 15;
+            if (p.active === undefined) p.active = true;
+          });
+        }
+
         // Customers
         if (Array.isArray(st.customers)) {
           st.customers.forEach(c => {
@@ -4418,6 +4606,16 @@
             if (!Array.isArray(c.walletLedger)) c.walletLedger = [];
             if (!c.goalHorizon) c.goalHorizon = '1y';
             if (!Number.isFinite(Number(c.goalTarget))) c.goalTarget = 0;
+            if (!c.periodicAccess || typeof c.periodicAccess !== 'object') {
+              c.periodicAccess = { enabled: false, allowedPlans: [], maxUses: 1, usedCount: 0, note: '' };
+            } else {
+              c.periodicAccess.enabled = Boolean(c.periodicAccess.enabled);
+              if (!Array.isArray(c.periodicAccess.allowedPlans)) c.periodicAccess.allowedPlans = [];
+              if (!Number.isFinite(Number(c.periodicAccess.maxUses))) c.periodicAccess.maxUses = 1;
+              if (!Number.isFinite(Number(c.periodicAccess.usedCount))) c.periodicAccess.usedCount = 0;
+              if (typeof c.periodicAccess.note !== 'string') c.periodicAccess.note = '';
+            }
+            if (!Array.isArray(c.completedPeriodicPlans)) c.completedPeriodicPlans = [];
           });
         }
 
@@ -5557,12 +5755,47 @@
         return { ok: true, configured: true, users };
       }
 
+      async function fetchAmbassadorRequests() {
+        const c = loadConfig();
+        const base = normalizeDbUrl(c.dbUrl);
+        if (!base) {
+          return { ok: false, configured: false, error: 'آدرس Firebase در پنل تنظیم نشده است.', requests: [] };
+        }
+        const node = normalizeNodePath(c.nodePath);
+        const authQ = c.authSecret ? `?auth=${encodeURIComponent(c.authSecret)}` : '';
+        const url = `${base}/${node}_ambassador_requests.json${authQ}`;
+        const res = await fbFetch(url, { method: 'GET' });
+        if (!res.ok) {
+          return { ok: false, configured: true, error: res.error, requests: [] };
+        }
+        const raw = res.data || {};
+        const requests = Object.values(raw)
+          .filter(r => r && r.id)
+          .sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0))
+          .slice(0, 80);
+        return { ok: true, configured: true, requests };
+      }
+
+      async function updateAmbassadorRequestStatus(reqId, status, extra = {}) {
+        const c = loadConfig();
+        const base = normalizeDbUrl(c.dbUrl);
+        if (!base || !reqId) return { ok: false, error: 'آدرس Firebase تنظیم نشده است.' };
+        const node = normalizeNodePath(c.nodePath);
+        const authQ = c.authSecret ? `?auth=${encodeURIComponent(c.authSecret)}` : '';
+        const url = `${base}/${node}_ambassador_requests/${encodeURIComponent(String(reqId))}.json${authQ}`;
+        return fbFetch(url, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status, reviewedAt: Date.now(), ...extra })
+        });
+      }
+
       return {
         init, connect, schedulePush, pushNow, pullNow,
         saveAndConnect, testConnection, forcePush, forcePull,
         copyQuickConnectLink, toggleAuthVisibility, populateSettingsForm,
         openSettingsCard, flushPendingUiRefresh, getDeviceId,
-        getConfig, fetchBotUsers
+        getConfig, fetchBotUsers, fetchAmbassadorRequests, updateAmbassadorRequestStatus
       };
     })();
 
@@ -5710,6 +5943,155 @@
       }
 
       return { getAll, getStage, computeFromModel, saveStage, toggleStage, deleteStage, regenerateFromModel, getNextStageNumber };
+    })();
+
+    /* =========================================================================
+       MODULE 1.8: PeriodicEngine (LUMP-SUM PERIODIC PACKAGES + MANUAL ACCESS)
+       ========================================================================= */
+    window.PeriodicEngine = (() => {
+      function getAll() {
+        const st = window.StateStore.get();
+        if (!Array.isArray(st.periodicPackages)) st.periodicPackages = [];
+        return st.periodicPackages;
+      }
+
+      function getActive() {
+        return getAll().filter(p => p && p.active !== false);
+      }
+
+      function getById(id) {
+        if (!id) return null;
+        return getAll().find(p => p.id === id || p.code === id) || null;
+      }
+
+      function savePackage(data) {
+        const st = window.StateStore.get();
+        if (!Array.isArray(st.periodicPackages)) st.periodicPackages = [];
+        const title = String(data.title || '').trim();
+        const code = String(data.code || '').trim().toUpperCase();
+        if (!title || !code) return { ok: false, error: 'کد و عنوان پکیج دوره‌ای الزامی است' };
+        const depositAmount = Math.max(10000, Math.round(Number(data.depositAmount) || 0));
+        const durationDays = Math.max(7, Math.round(Number(data.durationDays) || 30));
+        const profitPct = Math.max(0, Number(data.profitPct) || 0);
+        const capacityCap = Math.max(0, Math.round(Number(data.capacityCap) || 0));
+        const desc = String(data.desc || '').trim();
+        const active = data.active !== false;
+
+        if (data.id) {
+          const pkg = st.periodicPackages.find(x => x.id === data.id);
+          if (!pkg) return { ok: false, error: 'پکیج یافت نشد' };
+          Object.assign(pkg, { code, title, depositAmount, durationDays, profitPct, capacityCap, desc, active });
+          if (window.VortexCore) window.VortexCore.audit('CYCLE', 'PERIODIC_PKG_UPDATE', `ویرایش پکیج دوره‌ای ${code} (${title})`);
+          window.StateStore.save();
+          return { ok: true, pkg, isNew: false };
+        }
+
+        const pkg = {
+          id: window.StateStore.uid('pkg'),
+          code, title, depositAmount, durationDays, profitPct, capacityCap, desc, active
+        };
+        st.periodicPackages.push(pkg);
+        if (window.VortexCore) window.VortexCore.audit('CYCLE', 'PERIODIC_PKG_CREATE', `ایجاد پکیج دوره‌ای ${code} (${title})`);
+        window.StateStore.save();
+        return { ok: true, pkg, isNew: true };
+      }
+
+      function removePackage(id) {
+        const st = window.StateStore.get();
+        st.periodicPackages = (st.periodicPackages || []).filter(p => p.id !== id);
+        window.StateStore.save();
+      }
+
+      function getCustomerAccess(customer) {
+        const raw = (customer && customer.periodicAccess && typeof customer.periodicAccess === 'object')
+          ? customer.periodicAccess
+          : { enabled: false, allowedPlans: [], maxUses: 1, usedCount: 0, note: '' };
+        const enabled = Boolean(raw.enabled);
+        const allowedPlans = Array.isArray(raw.allowedPlans) ? raw.allowedPlans : [];
+        const maxUses = Math.max(0, parseInt(raw.maxUses, 10) || 0);
+        const usedCount = Math.max(0, parseInt(raw.usedCount, 10) || 0);
+        const st = window.StateStore.get();
+        const openPeriodicCount = customer
+          ? (st.cycles || []).filter(c => c.customerId === customer.id && c.planType === 'periodic' && c.status !== 'archived').length
+          : 0;
+        const effectiveUsed = usedCount + openPeriodicCount;
+        const remainingUses = maxUses === 0 ? 999 : Math.max(0, maxUses - effectiveUsed);
+        return { enabled, allowedPlans, maxUses, usedCount, openPeriodicCount, remainingUses, note: raw.note || '' };
+      }
+
+      function checkCustomerAccess(customer, pkgId = '') {
+        if (!customer) return { allowed: false, reason: 'عضو یافت نشد', access: getCustomerAccess(null) };
+        const acc = getCustomerAccess(customer);
+        if (!acc.enabled) {
+          return { allowed: false, reason: 'دسترسی پکیج‌های دوره‌ای (بلندمدت) هنوز توسط مدیریت برای این عضو فعال نشده است.', access: acc };
+        }
+        if (acc.maxUses > 0 && acc.remainingUses <= 0) {
+          return { allowed: false, reason: `سقف مجاز استفاده از پکیج‌های دوره‌ای برای این عضو (${window.MathEngine.toFa(acc.maxUses)} بار) تکمیل شده است.`, access: acc };
+        }
+        if (pkgId && acc.allowedPlans.length > 0 && !acc.allowedPlans.includes(pkgId)) {
+          return { allowed: false, reason: 'این پکیج در لیست پکیج‌های مجاز تاییدشده توسط مدیریت برای این عضو نیست.', access: acc };
+        }
+        return { allowed: true, reason: '', access: acc };
+      }
+
+      function updateCustomerAccess(customerId, { enabled, allowedPlans = [], maxUses = 1, usedCount = 0, note = '' }) {
+        const st = window.StateStore.get();
+        const c = (st.customers || []).find(x => x.id === customerId);
+        if (!c) return { ok: false, error: 'عضو یافت نشد' };
+        c.periodicAccess = {
+          enabled: Boolean(enabled),
+          allowedPlans: Array.isArray(allowedPlans) ? allowedPlans.filter(Boolean) : [],
+          maxUses: Math.max(0, parseInt(maxUses, 10) || 0),
+          usedCount: Math.max(0, parseInt(usedCount, 10) || 0),
+          note: String(note || '').trim()
+        };
+        if (window.VortexCore) {
+          window.VortexCore.audit('VIP', 'PERIODIC_ACCESS_UPDATE', `بروزرسانی دسترسی دوره‌ای ${c.name}: ${c.periodicAccess.enabled ? 'فعال' : 'غیرفعال'} (سقف: ${c.periodicAccess.maxUses === 0 ? 'نامحدود' : c.periodicAccess.maxUses})`);
+        }
+        window.StateStore.save();
+        return { ok: true, customer: c };
+      }
+
+      function calculatePeriodic({ pkg, codeObj = null }) {
+        const baseDeposit = Math.max(10000, Math.round(Number(pkg?.depositAmount) || 1000000));
+        const baseDays = Math.max(7, Math.round(Number(pkg?.durationDays) || 30));
+        const baseProfitPct = Math.max(0, Number(pkg?.profitPct) || 15);
+        const ev = codeObj && window.PromoEngine ? window.PromoEngine.evaluateCode(codeObj, 1, baseDeposit) : { discountPct: 0, profitBonusPct: 0, timeReductionPct: 0, pricePct: 0, suggestedPrice: 0, pricingSource: '' };
+        const discountAmount = Math.round(baseDeposit * ((ev.discountPct || 0) / 100));
+        const payableDeposit = Math.max(0, baseDeposit - discountAmount);
+        const effectiveProfitPct = Number((baseProfitPct + (ev.profitBonusPct || 0)).toFixed(2));
+        const netProfit = Math.round(payableDeposit * (effectiveProfitPct / 100));
+        const totalPayout = payableDeposit + netProfit;
+        const finalDays = Math.max(1, Number((baseDays * (1 - (ev.timeReductionPct || 0) / 100)).toFixed(1)));
+        const codePrice = Number(ev.suggestedPrice) || 0;
+
+        return {
+          planType: 'periodic',
+          periodicPlanId: pkg?.id || '',
+          stage: 0,
+          stageCode: pkg?.code || 'VX-PKG',
+          stageTitle: pkg?.title || 'پکیج دوره‌ای یکجا',
+          baseDeposit,
+          discountPct: ev.discountPct || 0,
+          discountAmount,
+          payableDeposit,
+          baseDays,
+          finalDays,
+          timeTag: 'پکیج یکجا',
+          timeMode: 'periodic',
+          effectiveProfitPct,
+          netProfit,
+          totalPayout,
+          codeUsed: codeObj ? codeObj.code : '',
+          codeId: codeObj ? codeObj.id : null,
+          codePrice,
+          codePricePct: ev.pricePct || 0,
+          codePricingSource: ev.pricingSource || '',
+          totalDue: payableDeposit + codePrice
+        };
+      }
+
+      return { getAll, getActive, getById, savePackage, removePackage, getCustomerAccess, checkCustomerAccess, updateCustomerAccess, calculatePeriodic };
     })();
 
     /* =========================================================================
@@ -6381,6 +6763,7 @@
           sp.linkedCustomerId = linkedCustomerId;
           sp.customCodeSharePct = customCodeSharePct;
           sp.monthlyTargetPct = monthlyTargetPct;
+          sp.businessOffer = String(data.businessOffer || '').trim();
           sp.showOnReports = data.showOnReports !== false;
           sp.notes = String(data.notes || '').trim();
           window.StateStore.save();
@@ -6404,6 +6787,7 @@
           linkedCustomerId,
           customCodeSharePct,
           monthlyTargetPct,
+          businessOffer: String(data.businessOffer || '').trim(),
           profitBudget: profitAmt,
           infraBudget: infraAmt,
           earnedCodeProfit: 0,
@@ -6675,13 +7059,14 @@
         const ids = [];
 
         queued.forEach(cy => {
-          const stgCfg = window.StageEngine ? window.StageEngine.getStage(cy.stage) : null;
+          const isPer = cy.planType === 'periodic';
+          const stgCfg = !isPer && window.StageEngine ? window.StageEngine.getStage(cy.stage) : null;
           cy.status = 'active';
           cy.startedAt = nowTs;
           cy.endsAt = nowTs + (Number(cy.calcSnapshot?.finalDays) || 1) * 86400000;
           cy.batchTag = slotLabel;
           cy.ruleVersion = st.ruleVersion || 'v13.1';
-          cy.stageCode = stgCfg?.code || `VX-${String(cy.stage).padStart(3, '0')}`;
+          cy.stageCode = isPer ? (cy.stageCode || cy.calcSnapshot?.stageCode || 'VX-PKG') : (stgCfg?.code || `VX-${String(cy.stage).padStart(3, '0')}`);
           ids.push(cy.id);
         });
 
@@ -7867,8 +8252,36 @@
         return n;
       }
 
-      function computeRequestCalculation({ customer, stage, timeMode, codeObj, usePoints = false, pointsAmount = null }) {
-        const calc = window.MathEngine.calculateStage({ stage, timeMode, codeObj });
+      function validateSingleStageOrder(customer, requestedStage) {
+        const nextAllowed = getNextAllowedStage(customer);
+        const reqStg = parseInt(requestedStage, 10) || nextAllowed;
+        const exp = Array.isArray(customer?.expiredStages) ? customer.expiredStages : [];
+        if (exp.includes(reqStg)) {
+          return {
+            ok: false,
+            nextAllowed,
+            error: `⛔ پکیج‌های روزانه و تکی برای هر مرحله فقط یک‌بار قابل استفاده هستند. مرحله ${window.MathEngine.toFa(reqStg)} قبلاً تکمیل شده؛ مرحله مجاز بعدی مرحله ${window.MathEngine.toFa(nextAllowed)} است.`
+          };
+        }
+        if (reqStg !== nextAllowed) {
+          return {
+            ok: false,
+            nextAllowed,
+            error: `⛔ طبق قوانین کلاب، مراحل باید دقیقاً پشت‌سرهم تکمیل شوند. امکان ورود مستقیم به مرحله ${window.MathEngine.toFa(reqStg)} وجود ندارد؛ ابتدا باید مرحله ${window.MathEngine.toFa(nextAllowed)} تکمیل شود.`
+          };
+        }
+        return { ok: true, nextAllowed };
+      }
+
+      function computeRequestCalculation({ customer, stage, timeMode, codeObj, usePoints = false, pointsAmount = null, planType = 'single', periodicPlanId = '' }) {
+        let calc;
+        if (planType === 'periodic' && window.PeriodicEngine) {
+          const pkg = window.PeriodicEngine.getById(periodicPlanId) || window.PeriodicEngine.getActive()[0];
+          calc = window.PeriodicEngine.calculatePeriodic({ pkg, codeObj });
+        } else {
+          calc = window.MathEngine.calculateStage({ stage, timeMode, codeObj });
+          calc.planType = 'single';
+        }
         const rawCodePrice = Math.max(0, Math.round(Number(calc.codePrice) || 0));
         let netCodePrice = rawCodePrice;
         let codeTierDiscount = 0;
@@ -7923,16 +8336,52 @@
         return { calc, ptsInfo };
       }
 
-      function createRequest({ customerId, timeMode, codeId, useWallet = false, walletAmount = 0, usePoints = false, pointsAmount = null }) {
+      function createRequest({ customerId, timeMode, codeId, useWallet = false, walletAmount = 0, usePoints = false, pointsAmount = null, planType = 'single', periodicPlanId = '', requestedStage = null, adminGrantPeriodic = false }) {
         const st = window.StateStore.get();
         const cust = st.customers.find(c => c.id === customerId);
         if (!cust) return { ok: false, error: 'عضو یافت نشد' };
         const open = getOpenCycle(customerId);
-        if (open) return { ok: false, error: `این عضو هم‌اکنون مرحله ${window.MathEngine.toFa(open.stage)} باز دارد.` };
+        if (open) {
+          const openLbl = open.planType === 'periodic' ? (open.calcSnapshot?.stageTitle || 'پکیج دوره‌ای') : `مرحله ${window.MathEngine.toFa(open.stage)}`;
+          return { ok: false, error: `این عضو هم‌اکنون ${openLbl} باز دارد.` };
+        }
 
-        const stage = getNextAllowedStage(cust);
+        const isPeriodic = planType === 'periodic';
+        let stage = getNextAllowedStage(cust);
+        let stageCode = '';
+
+        if (isPeriodic) {
+          if (!window.PeriodicEngine) return { ok: false, error: 'موتور پکیج‌های دوره‌ای فعال نیست' };
+          const pkg = window.PeriodicEngine.getById(periodicPlanId);
+          if (!pkg || pkg.active === false) return { ok: false, error: 'پکیج دوره‌ای معتبر انتخاب کنید' };
+          const accCheck = window.PeriodicEngine.checkCustomerAccess(cust, pkg.id);
+          if (!accCheck.allowed) {
+            if (adminGrantPeriodic) {
+              if (!cust.periodicAccess) cust.periodicAccess = { enabled: true, allowedPlans: [], maxUses: 1, usedCount: 0, note: '' };
+              cust.periodicAccess.enabled = true;
+              if (cust.periodicAccess.allowedPlans.length > 0 && !cust.periodicAccess.allowedPlans.includes(pkg.id)) {
+                cust.periodicAccess.allowedPlans.push(pkg.id);
+              }
+              if (cust.periodicAccess.maxUses > 0 && accCheck.access.remainingUses <= 0) {
+                cust.periodicAccess.maxUses = (cust.periodicAccess.usedCount || 0) + 1;
+              }
+            } else {
+              return { ok: false, error: `🔒 ${accCheck.reason}` };
+            }
+          }
+          stage = 0;
+          stageCode = pkg.code || 'VX-PKG';
+        } else {
+          if (requestedStage !== null && requestedStage !== undefined) {
+            const ord = validateSingleStageOrder(cust, requestedStage);
+            if (!ord.ok) return ord;
+          }
+          const stgCfg = window.StageEngine.getStage(stage);
+          stageCode = stgCfg.code || `VX-${String(stage).padStart(3, '0')}`;
+        }
+
         const codeObj = codeId ? st.codes.find(x => x.id === codeId && x.active) : null;
-        const { calc } = computeRequestCalculation({ customer: cust, stage, timeMode, codeObj, usePoints, pointsAmount });
+        const { calc } = computeRequestCalculation({ customer: cust, stage, timeMode, codeObj, usePoints, pointsAmount, planType: isPeriodic ? 'periodic' : 'single', periodicPlanId });
 
         const totalDue = calc.totalDue;
         const availWallet = Number(cust.walletBalance) || 0;
@@ -7945,8 +8394,13 @@
 
         const cycle = {
           id: window.StateStore.uid('cy'),
-          invoiceNo: window.StateStore.genInvoiceNo('VX'),
-          customerId, stage, status: 'pending_deposit',
+          invoiceNo: window.StateStore.genInvoiceNo(isPeriodic ? 'VP' : 'VX'),
+          customerId,
+          planType: isPeriodic ? 'periodic' : 'single',
+          periodicPlanId: isPeriodic ? periodicPlanId : '',
+          stage,
+          stageCode,
+          status: 'pending_deposit',
           calcSnapshot: calc,
           depositRef: '', payoutRef: '', settlementMethod: '',
           createdAt: Date.now(), confirmedAt: null, startedAt: null, endsAt: null, archivedAt: null
@@ -8070,12 +8524,13 @@
         if (!cy) return { ok: false, error: 'موردی در نوبت چرخه یافت نشد' };
 
         const startTs = customStartTs || Date.now();
-        const stgCfg = window.StageEngine.getStage(cy.stage);
+        const isPer = cy.planType === 'periodic';
+        const stgCfg = !isPer ? window.StageEngine.getStage(cy.stage) : null;
         cy.status = 'active';
         cy.startedAt = startTs;
         cy.endsAt = startTs + cy.calcSnapshot.finalDays * 86400000;
         cy.ruleVersion = st.ruleVersion || 'v13.1';
-        cy.stageCode = stgCfg.code || `VX-${String(cy.stage).padStart(3, '0')}`;
+        cy.stageCode = isPer ? (cy.stageCode || cy.calcSnapshot?.stageCode || 'VX-PKG') : (stgCfg.code || `VX-${String(cy.stage).padStart(3, '0')}`);
         if (window.VortexCore) window.VortexCore.audit('CYCLE', 'CYCLE_START', `شروع دوره ${cy.stageCode} (#${cy.invoiceNo}) با نسخه قوانین ${cy.ruleVersion}`);
         window.StateStore.save();
         return { ok: true, cycle: cy };
@@ -8163,10 +8618,24 @@
         }
 
         if (cust) {
-          if (!Array.isArray(cust.expiredStages)) cust.expiredStages = [];
-          if (!cust.expiredStages.includes(cy.stage)) {
-            cust.expiredStages.push(cy.stage);
-            cust.expiredStages.sort((a, b) => a - b);
+          if (cy.planType === 'periodic') {
+            if (!cust.periodicAccess) cust.periodicAccess = { enabled: false, allowedPlans: [], maxUses: 1, usedCount: 0, note: '' };
+            cust.periodicAccess.usedCount = (Number(cust.periodicAccess.usedCount) || 0) + 1;
+            if (!Array.isArray(cust.completedPeriodicPlans)) cust.completedPeriodicPlans = [];
+            cust.completedPeriodicPlans.unshift({
+              planId: cy.periodicPlanId || '',
+              title: cy.calcSnapshot?.stageTitle || 'پکیج دوره‌ای',
+              invoiceNo: cy.invoiceNo,
+              deposit: Number(cy.calcSnapshot?.payableDeposit) || 0,
+              payout: Number(cy.calcSnapshot?.totalPayout) || 0,
+              completedAt: Date.now()
+            });
+          } else {
+            if (!Array.isArray(cust.expiredStages)) cust.expiredStages = [];
+            if (!cust.expiredStages.includes(cy.stage)) {
+              cust.expiredStages.push(cy.stage);
+              cust.expiredStages.sort((a, b) => a - b);
+            }
           }
         }
 
@@ -8174,7 +8643,7 @@
         return { ok: true, cycle: cy };
       }
 
-      return { getOpenCycle, getNextAllowedStage, computeRequestCalculation, createRequest, approveDeposit, startCycle, moveToExit, verifySettlement, settleAndArchive };
+      return { getOpenCycle, getNextAllowedStage, validateSingleStageOrder, computeRequestCalculation, createRequest, approveDeposit, startCycle, moveToExit, verifySettlement, settleAndArchive };
     })();
 
     /* =========================================================================
@@ -8592,7 +9061,7 @@
         const tone = normalizeTone(currentTone);
         const clubName = shortClubBrand(st.settings.brandName);
         const tierClean = cleanTierName(p.tierLabel);
-        const stageFa = ME.toFa(p.stage || 1);
+        const stageFa = p.planType === 'periodic' ? (p.stageTitle || 'دوره‌ای یکجا') : ME.toFa(p.stage || 1);
         const nextStage = (parseInt(p.stage, 10) || 1) + 1;
         const nextCalc = ME.calculateStage({ stage: nextStage });
         const walletUsed = Number(p.walletUsed) || 0;
@@ -9528,7 +9997,7 @@
         const ME = window.MathEngine;
         const st = window.StateStore.get();
         const ev = p.eventType;
-        const stageFa = ME.toFa(p.stage || 1);
+        const stageFa = p.planType === 'periodic' ? (p.stageTitle || 'دوره‌ای یکجا') : ME.toFa(p.stage || 1);
         const codePrice = Number(p.codePrice) || 0;
         const codePct = Number(p.codePricePct) || 0;
 
@@ -9824,12 +10293,12 @@
             heroSideValue: maxBatchTxt,
             heroSideSub: `${ab.blockDuplicateContact ? 'تک‌اکانتی' : 'آزاد'} • ${ab.blockDuplicateDepositRef ? 'رسید یکتا' : 'ثبت آزاد'}`,
             rows: [
-              { lbl: 'برداشت بانکی و فاصله مجاز', val: `حداقل ${ME.toFa(ab.minStagesBeforeBankWithdraw)} مرحله • فاصله ${ME.toFa(ab.withdrawCooldownHours)} ساعت`, col: th.ink },
-              { lbl: 'کارمزد خروج زودهنگام', val: `${ME.formatPct(ab.earlyExitFeePct)} (پیش از تکمیل تعهد)`, col: th.accent },
-              { lbl: 'کد تخفیف و وفاداری دائمی', val: `سقف ${ME.toFa(ab.maxDiscountUsesPerMonth)}/ماه • ${ME.formatPct(ab.loyaltyDiscountPct)} تخفیف از دور ${ME.toFa(ab.loyaltyDiscountAfterCycles)}`, col: th.primary },
-              { lbl: 'کسب امتیاز (معرفی / تکمیل دور)', val: `معرفی +${ME.toFa(pr.pointsPerReferral)} • هر دور +${ME.toFa(pr.pointsPerStageComplete)} امتیاز`, col: th.positive },
-              { lbl: 'مصرف امتیاز در خرید کدها', val: `هر امتیاز ${ME.formatMoney(pr.pointValueAmount)} • تا ${ME.formatPct(pr.maxCodeDiscountByPointsPct)} کد (سقف ترکیبی ${ME.formatPct(pr.maxCombinedCodeDiscountPct ?? 40)} • حداقل ${ME.toFa(pr.minPointsToRedeem)})`, col: th.positive, highlight: true },
-              { lbl: 'سفیران وورتکس (شراکت کد)', val: `شراکت در ${ME.formatPct(amb.codeRevenueSharePoolPct)} درآمد فروش کدها`, col: th.accent }
+              { lbl: 'مراحل روزانه (الزام پله‌ای)', val: 'شروع از مرحله ۱ • پشت‌سرهم بدون پرش • هر مرحله ۱ بار', col: th.positive, highlight: true },
+              { lbl: 'پکیج دوره‌ای یکجا (بلندمدت)', val: 'ماهانه تا ۲ ساله • پرداخت یکجا • با تایید مدیریت', col: th.primary },
+              { lbl: 'برداشت بانکی و خروج زودهنگام', val: `حداقل ${ME.toFa(ab.minStagesBeforeBankWithdraw)} مرحله • فاصله ${ME.toFa(ab.withdrawCooldownHours)} ساعت • کارمزد ${ME.formatPct(ab.earlyExitFeePct)}`, col: th.ink },
+              { lbl: 'کد ویژه و تخفیف وفاداری', val: `سقف ${ME.toFa(ab.maxDiscountUsesPerMonth)}/ماه • ${ME.formatPct(ab.loyaltyDiscountPct)} تخفیف از دور ${ME.toFa(ab.loyaltyDiscountAfterCycles)}`, col: th.primary },
+              { lbl: 'امتیازدهی و مصرف در کدها', val: `معرفی +${ME.toFa(pr.pointsPerReferral)} • هر دور +${ME.toFa(pr.pointsPerStageComplete)} (هر امتیاز ${ME.formatMoney(pr.pointValueAmount)} تا ${ME.formatPct(pr.maxCodeDiscountByPointsPct)})`, col: th.positive },
+              { lbl: 'سفیران وورتکس (کسب‌وکارها)', val: `ویژه صاحبان کالا/خدمات • شراکت ${ME.formatPct(amb.codeRevenueSharePoolPct)} فروش کد`, col: th.accent }
             ],
             note: p.footerNote || 'عضویت در کلاب به منزله مطالعه و پذیرش تمامی بندهای منشور فوق است'
           };
@@ -11887,6 +12356,8 @@
         if (parent === 'promos' && sub === 'infinite') renderInfiniteStages();
         if (parent === 'promos' && sub === 'modeling') renderSystemModeling();
         if (parent === 'promos' && sub === 'stages') renderStagesManager();
+        if (parent === 'promos' && sub === 'periodic') renderPeriodicPackages();
+        if (parent === 'fund' && sub === 'sponsors') refreshAmbassadorRequests(false);
       }
 
       function getCust(id) { return window.StateStore.get().customers.find(x => x.id === id); }
@@ -11977,6 +12448,7 @@
         renderScheduleAndGrowth();
         renderPromos();
         renderStagesManager();
+        renderPeriodicPackages();
         renderSystemModeling();
         renderInfiniteStages();
         renderArchive();
@@ -12125,7 +12597,7 @@
             <div class="entity-head">
               <div>
                 <div class="entity-name">${name} <span style="font-size:12px;">${tier.icon}</span></div>
-                <div class="entity-meta">#${cy.invoiceNo} • <span dir="ltr">${esc(cy.stageCode || ('VX-' + String(cy.stage).padStart(3, '0')))}</span> • مرحله ${ME.toFa(cy.stage)}${cy.ruleVersion ? ` • ${esc(cy.ruleVersion)}` : ''}${snap.codeUsed ? ` • 🎟️ ${esc(snap.codeUsed)}` : ''}</div>
+                <div class="entity-meta">#${cy.invoiceNo} • <span dir="ltr">${esc(cy.stageCode || ('VX-' + String(cy.stage).padStart(3, '0')))}</span> • ${cy.planType === 'periodic' ? `📦 ${esc(snap.stageTitle || 'پکیج دوره‌ای یکجا')}` : `مرحله ${ME.toFa(cy.stage)}`}${cy.ruleVersion ? ` • ${esc(cy.ruleVersion)}` : ''}${snap.codeUsed ? ` • 🎟️ ${esc(snap.codeUsed)}` : ''}</div>
               </div>
               ${badge}
             </div>
@@ -12166,12 +12638,17 @@
           const expCount = (c.expiredStages || []).length;
 
           let statusBadge = '<span class="badge badge-emerald">✅ بدون دوره باز</span>';
+          const pAcc = window.PeriodicEngine ? window.PeriodicEngine.getCustomerAccess(c) : { enabled: false, maxUses: 1, usedCount: 0, remainingUses: 0 };
+          const pAccBadge = pAcc.enabled
+            ? `<span class="badge badge-info">📦 دوره‌ای فعال (${pAcc.maxUses === 0 ? 'نامحدود' : `${ME.toFa(pAcc.usedCount)}/${ME.toFa(pAcc.maxUses)}`})</span>`
+            : `<span class="badge badge-ruby" style="opacity:0.75;">🔒 دوره‌ای قفل</span>`;
           if (open) {
-            if (open.status === 'pending_deposit') statusBadge = `<span class="badge badge-gold">⏳ در انتظار واریز مرحله ${ME.toFa(open.stage)}</span>`;
-            else if (open.status === 'deposit_confirmed') statusBadge = `<span class="badge badge-info">💳 نوبت چرخه مرحله ${ME.toFa(open.stage)}</span>`;
-            else if (open.status === 'active') statusBadge = `<span class="badge badge-emerald">⚡ وارد چرخه مرحله ${ME.toFa(open.stage)}</span>`;
-            else if (open.status === 'exit_queue') statusBadge = `<span class="badge badge-purple">💸 منتظر تسویه مرحله ${ME.toFa(open.stage)}</span>`;
-            else if (open.status === 'settlement_verified') statusBadge = `<span class="badge badge-emerald">✅ تسویه تاییدشده (آماده پرداخت) مرحله ${ME.toFa(open.stage)}</span>`;
+            const oLbl = open.planType === 'periodic' ? (open.calcSnapshot?.stageTitle || 'پکیج دوره‌ای') : `مرحله ${ME.toFa(open.stage)}`;
+            if (open.status === 'pending_deposit') statusBadge = `<span class="badge badge-gold">⏳ در انتظار واریز ${esc(oLbl)}</span>`;
+            else if (open.status === 'deposit_confirmed') statusBadge = `<span class="badge badge-info">💳 نوبت چرخه ${esc(oLbl)}</span>`;
+            else if (open.status === 'active') statusBadge = `<span class="badge badge-emerald">⚡ وارد چرخه ${esc(oLbl)}</span>`;
+            else if (open.status === 'exit_queue') statusBadge = `<span class="badge badge-purple">💸 منتظر تسویه ${esc(oLbl)}</span>`;
+            else if (open.status === 'settlement_verified') statusBadge = `<span class="badge badge-emerald">✅ تسویه تاییدشده ${esc(oLbl)}</span>`;
           }
 
           return `
@@ -12183,7 +12660,7 @@
                 </div>
                 <span class="badge ${tier.badge}">${tier.icon} سطح ${tier.name}</span>
               </div>
-              <div>${statusBadge}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">${statusBadge}${pAccBadge}</div>
               <div class="wallet-banner ${(Number(c.walletBalance) || 0) > 0 ? '' : 'zero'}">
                 <div>
                   <div style="font-size:11px;color:var(--text-muted);">👛 موجودی کیف پول اختصاصی</div>
@@ -12199,6 +12676,7 @@
                 🎁 مزایای خدماتی ${tier.name}: ${window.VipEngine.getPerks(tier.key).join(' • ')}
               </div>
               <div class="card-actions">
+                <button type="button" class="btn btn-emerald btn-sm" onclick="window.UIRenderer.openPeriodicAccessModal('${c.id}')">📦 دسترسی دوره‌ای</button>
                 <button type="button" class="btn btn-info btn-sm" onclick="window.UIRenderer.openVipPointsModal('${c.id}')">⭐ امتیاز VIP</button>
                 <button type="button" class="btn btn-purple btn-sm" onclick="window.UIRenderer.openDigitalVipCard('${c.id}')">🪪 کارت VIP</button>
                 <button type="button" class="btn btn-gold btn-sm" ${open ? 'disabled' : ''} onclick="window.UIRenderer.openRequestModal('${c.id}')">➕ دوره ${ME.toFa(next)}</button>
@@ -13200,6 +13678,7 @@
                 </div>
               </div>
 
+              ${sp.businessOffer ? `<div style="font-size:11.5px;color:var(--gold-light);background:rgba(255,193,59,0.09);padding:7px 10px;border-radius:9px;border:1px solid rgba(255,193,59,0.34);">🛍️ <b>کالا/خدمات قابل معرفی:</b> ${esc(sp.businessOffer)}</div>` : ''}
               ${sp.notes ? `<div style="font-size:11.5px;color:var(--text-muted);background:var(--bg-surface);padding:7px 10px;border-radius:9px;border:1px solid var(--border);">${esc(sp.notes)}</div>` : ''}
 
               <div class="card-actions">
@@ -13287,6 +13766,7 @@
         document.getElementById('spInfraBudget').value = sp ? sp.infraBudget : 2000000;
         document.getElementById('spInjectFund').checked = !sp;
         document.getElementById('spShowReports').checked = sp ? sp.showOnReports !== false : true;
+        const boEl = document.getElementById('spBusinessOffer'); if (boEl) boEl.value = sp ? (sp.businessOffer || '') : '';
         document.getElementById('spNotes').value = sp ? (sp.notes || '') : '';
         document.getElementById('spInitialBudgetsWrap').style.display = sp ? 'none' : 'block';
         updateSponsorPreview();
@@ -13321,6 +13801,7 @@
           linkedCustomerId: document.getElementById('spLinkedCustomerId')?.value || '',
           customCodeSharePct: Number(document.getElementById('spCustomCodeSharePct')?.value) || 0,
           monthlyTargetPct: Number(document.getElementById('spMonthlyTargetPct')?.value) || 0,
+          businessOffer: document.getElementById('spBusinessOffer')?.value || '',
           profitBudget: Number(document.getElementById('spProfitBudget').value) || 0,
           infraBudget: Number(document.getElementById('spInfraBudget').value) || 0,
           injectProfitToFund: document.getElementById('spInjectFund').checked,
@@ -13868,13 +14349,14 @@
           ? ` | سقف ظرفیت کل هر سانس: *${ME.formatMoney(ab.maxBatchTotalDeposit)}*`
           : '';
         const rulesText = [
-          `۱. ⏰ *سانس‌های رسمی استارت همگانی:* چرخه‌ها رأس ساعت‌های *${slotsStr}* آغاز می‌شوند (مهلت ثبت و تایید واریز: *${ME.toFa(sch.cutoffMinutes ?? 10)} دقیقه* پیش از شروع سانس${maxBatchLine}).`,
-          `۲. 🛡️ *احراز هویت، تک‌اکانتی و رسید یکتا:* ${ab.blockDuplicateContact ? 'هر شخص صرفاً مجاز به داشتن *یک حساب کاربری* است و حساب‌های تکراری مسدود می‌شوند.' : 'ثبت عضویت بر اساس اطلاعات تاییدشده انجام می‌شود.'} ${ab.blockDuplicateDepositRef ? 'تمام واریزها با *کد پیگیری یکتا* تطبیق و ثبت می‌شوند.' : ''}`,
-          `۳. 💸 *شرایط برداشت بانکی و خروج زودهنگام:* برای حفظ پایداری صندوق، برداشت بانکی پس از تکمیل حداقل *${ME.toFa(ab.minStagesBeforeBankWithdraw)} مرحله* و با فاصله مجاز *${ME.toFa(ab.withdrawCooldownHours)} ساعت* بین دو برداشت انجام می‌شود. کارمزد خروج زودهنگام پیش از تکمیل تعهد مراحل *${ME.formatPct(ab.earlyExitFeePct)}* است.`,
-          `۴. 🎟️ *کدهای ویژه و تخفیف وفاداری:* سقف استفاده از کدهای ویژه *${ME.toFa(ab.maxDiscountUsesPerMonth)} بار در ماه* است. برای اعضای متعهد پس از تکمیل *${ME.toFa(ab.loyaltyDiscountAfterCycles)} دوره*، *${ME.formatPct(ab.loyaltyDiscountPct)} تخفیف وفاداری* روی خرید کدها فعال می‌شود.`,
-          `۵. ⭐ *سیستم امتیازدهی هدفمند و مصرف امتیاز:* بابت هر معرفی موفق *+${ME.toFa(pr.pointsPerReferral)} امتیاز* و بابت تکمیل هر دوره *+${ME.toFa(pr.pointsPerStageComplete)} امتیاز* ثبت می‌شود. هر امتیاز معادل *${ME.formatMoney(pr.pointValueAmount)}* ارزش دارد و از حداقل *${ME.toFa(pr.minPointsToRedeem)} امتیاز* می‌توانید تا *${ME.formatPct(pr.maxCodeDiscountByPointsPct)} قیمت کدهای ویژه* (و حداکثر *${ME.formatPct(pr.maxCombinedCodeDiscountPct ?? 40)} تخفیف ترکیبی* با وفاداری/کمپین) را با امتیاز پرداخت کنید.`,
-          `۶. 🤝 *سفیران وورتکس (شراکت اعضای عمده):* اعضای فعال که در پشتوانه مالی و توسعه کلاب مشارکت می‌کنند به عنوان «سفیر وورتکس» ثبت شده و در *${ME.formatPct(amb.codeRevenueSharePoolPct)} درآمد فروش کدهای ویژه* شریک می‌شوند.`,
-          `۷. ⚖️ *شفافیت استخر هوشمند و VIP:* نسخه قوانین فعال *${st.ruleVersion || 'v13.1'}* است؛ تمام دوره‌ها دارای سقف ظرفیت مشخص و حسابداری شفاف هستند و عضویت در کلاب به منزله پذیرش کامل منشور فوق است.`
+          `۱. 🪜 *الزام پله‌ای و یک‌بارمصرف بودن مراحل روزانه:* ورود به مراحل روزانه و تکی الزاماً از *مرحله ۱* و دقیقاً به‌صورت *پشت‌سرهم* انجام می‌شود. امکان پرش از یک مرحله به مراحل بالاتر (مثلاً از ۱ به ۵) وجود ندارد و هر مرحله تکی صرفاً *یک‌بار* قابل استفاده است.`,
+          `۲. 📦 *پکیج‌های دوره‌ای یکجا (ماهانه تا ۲ ساله):* ویژه اعضای بلندمدت؛ کل مبلغ فاکتور در شروع به‌صورت یکجا پرداخت شده و تا پایان دوره (۱، ۳، ۶، ۱۲ یا ۲۴ ماه) صبر می‌شود. دسترسی و تعداد دفعات مجاز استفاده از دوره‌های بلندمدت با *تایید دستی مدیریت* فعال می‌گردد.`,
+          `۳. ⏰ *سانس‌های رسمی استارت همگانی:* چرخه‌ها رأس ساعت‌های *${slotsStr}* آغاز می‌شوند (مهلت ثبت و تایید واریز: *${ME.toFa(sch.cutoffMinutes ?? 10)} دقیقه* پیش از شروع سانس${maxBatchLine}).`,
+          `۴. 🛡️ *احراز هویت، تک‌اکانتی و رسید یکتا:* ${ab.blockDuplicateContact ? 'هر شخص صرفاً مجاز به داشتن *یک حساب کاربری* است و حساب‌های تکراری مسدود می‌شوند.' : 'ثبت عضویت بر اساس اطلاعات تاییدشده انجام می‌شود.'} ${ab.blockDuplicateDepositRef ? 'تمام واریزها با *کد پیگیری یکتا* تطبیق و ثبت می‌شوند.' : ''}`,
+          `۵. 💸 *برداشت بانکی و خروج زودهنگام:* برداشت بانکی پس از تکمیل حداقل *${ME.toFa(ab.minStagesBeforeBankWithdraw)} مرحله* و با فاصله مجاز *${ME.toFa(ab.withdrawCooldownHours)} ساعت* انجام می‌شود. کارمزد خروج زودهنگام پیش از تعهد *${ME.formatPct(ab.earlyExitFeePct)}* است.`,
+          `۶. ⭐ *کدهای ویژه، وفاداری و امتیازدهی:* سقف کد ویژه *${ME.toFa(ab.maxDiscountUsesPerMonth)} بار در ماه* و تخفیف وفاداری *${ME.formatPct(ab.loyaltyDiscountPct)}* از دور ${ME.toFa(ab.loyaltyDiscountAfterCycles)} است. بابت هر معرفی *+${ME.toFa(pr.pointsPerReferral)}* و تکمیل هر دور *+${ME.toFa(pr.pointsPerStageComplete)} امتیاز* (ارزش هر امتیاز *${ME.formatMoney(pr.pointValueAmount)}*) ثبت می‌شود که از حداقل *${ME.toFa(pr.minPointsToRedeem)} امتیاز* تا *${ME.formatPct(pr.maxCodeDiscountByPointsPct)} قیمت کد* (سقف ترکیبی *${ME.formatPct(pr.maxCombinedCodeDiscountPct ?? 40)}*) قابل خرج است.`,
+          `۷. 🤝 *سفیران وورتکس (ویژه صاحبان کسب‌وکار، کالا و خدمات):* صاحبان کسب‌وکار و ارائه‌دهندگان کالا و خدمات می‌توانند از داخل مینی‌اپ درخواست عضویت به عنوان «سفیر وورتکس» ثبت کنند و پس از تایید، در *${ME.formatPct(amb.codeRevenueSharePoolPct)} درآمد فروش کدهای ویژه* شریک شوند.`,
+          `۸. ⚖️ *نسخه قوانین و شفافیت:* نسخه قوانین فعال *${st.ruleVersion || 'v13.1'}* است و عضویت در کلاب به منزله پذیرش کامل منشور فوق است.`
         ].join('\n');
 
         window.TelegramStudio.open({
@@ -14687,15 +15169,287 @@
       /* -----------------------------------------------------------------------
          REQUEST MODAL (DYNAMIC PERSONALIZED CODE PRICING PER CUSTOMER & STAGE)
          ----------------------------------------------------------------------- */
+      /* -----------------------------------------------------------------------
+         PERIODIC LUMP-SUM PACKAGES & MANUAL ACCESS CONTROL + AMBASSADOR INBOX
+         ----------------------------------------------------------------------- */
+      let _ambRequestsCache = [];
+      let reqPlanType = 'single';
+
+      async function refreshAmbassadorRequests(showToast = false) {
+        const listEl = document.getElementById('ambassadorRequestsList');
+        if (!listEl || !window.FirebaseSyncEngine || !window.FirebaseSyncEngine.fetchAmbassadorRequests) return;
+        listEl.innerHTML = '<div class="empty-state" style="padding:12px;">⏳ در حال دریافت درخواست‌های سفیران از Firebase...</div>';
+        const res = await window.FirebaseSyncEngine.fetchAmbassadorRequests();
+        if (!res.ok) {
+          listEl.innerHTML = `<div class="alert-box alert-ruby" style="font-size:12px;">⚠️ ${esc(res.error || 'خطا در خواندن درخواست‌ها')}</div>`;
+          return;
+        }
+        _ambRequestsCache = res.requests || [];
+        renderAmbassadorRequestsList();
+        if (showToast) toast(`لیست درخواست‌های سفیران بروزرسانی شد (${window.MathEngine.toFa(_ambRequestsCache.length)} مورد) ✅`);
+      }
+
+      function renderAmbassadorRequestsList() {
+        const listEl = document.getElementById('ambassadorRequestsList');
+        const cntEl = document.getElementById('cntAmbRequests');
+        const ME = window.MathEngine;
+        if (!listEl) return;
+        const pending = _ambRequestsCache.filter(r => (r.status || 'pending') === 'pending');
+        if (cntEl) cntEl.textContent = `${ME.toFa(pending.length)} در انتظار`;
+        if (!_ambRequestsCache.length) {
+          listEl.innerHTML = '<div class="empty-state" style="padding:14px;">هنوز درخواستی برای عضویت سفیر وورتکس از مینی‌اپ ثبت نشده است.</div>';
+          return;
+        }
+        listEl.innerHTML = _ambRequestsCache.slice(0, 20).map(r => {
+          const st = r.status || 'pending';
+          const bdg = st === 'approved'
+            ? '<span class="badge badge-emerald">✅ تایید و ثبت‌شده</span>'
+            : (st === 'rejected' ? '<span class="badge badge-ruby">❌ رد شده</span>' : '<span class="badge badge-gold">⏳ در انتظار بررسی</span>');
+          return `
+            <div class="wallet-ledger-item" style="flex-direction:column;align-items:stretch;gap:7px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                <div>
+                  <b style="font-size:13.5px;color:var(--text-main);">🤝 ${esc(r.businessName || r.fullName || 'متقاضی سفیر')}</b>
+                  <span style="font-size:11px;color:var(--text-muted);margin-right:6px;">${esc(r.fullName || '')} ${r.username ? `(<span dir="ltr">${esc(r.username)}</span>)` : ''}</span>
+                </div>
+                ${bdg}
+              </div>
+              <div style="font-size:12px;color:var(--gold-light);">🛍️ <b>کالا/خدمات قابل معرفی:</b> ${esc(r.offerDesc || 'ثبت نشده')}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);display:flex;flex-wrap:wrap;gap:10px;">
+                ${r.phone ? `<span>📞 <span dir="ltr">${esc(r.phone)}</span></span>` : ''}
+                ${r.businessLink ? `<span>🔗 <span dir="ltr">${esc(r.businessLink)}</span></span>` : ''}
+                ${Number(r.proposedBudget) > 0 ? `<span>💰 بودجه پیشنهادی: <b>${ME.formatMoney(r.proposedBudget)}</b></span>` : ''}
+                <span>🕒 ${ME.formatDateFa(r.createdAt)}</span>
+              </div>
+              ${r.note ? `<div style="font-size:11px;color:var(--text-dim);">📝 ${esc(r.note)}</div>` : ''}
+              ${st === 'pending' ? `
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+                  <button type="button" class="btn btn-emerald btn-sm" onclick="window.UIRenderer.approveAmbassadorRequest('${esc(r.id)}')">✅ تایید و ثبت به عنوان سفیر وورتکس</button>
+                  <button type="button" class="btn btn-ruby btn-sm" onclick="window.UIRenderer.rejectAmbassadorRequest('${esc(r.id)}')">❌ رد درخواست</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function approveAmbassadorRequest(reqId) {
+        const req = _ambRequestsCache.find(x => x.id === reqId);
+        if (!req) return;
+        const st = window.StateStore.get();
+        const linkedCust = (st.customers || []).find(c => req.chatId && String(c.tgChatId || '').trim() === String(req.chatId).trim()) || null;
+        const res = window.SponsorEngine.saveSponsor({
+          name: req.businessName || req.fullName || 'سفیر وورتکس',
+          category: 'سفیر وورتکس (کسب‌وکار و حامی)',
+          contact: req.businessLink || req.username || req.phone || '',
+          linkedCustomerId: linkedCust ? linkedCust.id : '',
+          customCodeSharePct: 10,
+          profitBudget: Math.max(0, Math.round(Number(req.proposedBudget) || 0)),
+          infraBudget: 0,
+          injectProfitToFund: false,
+          showOnReports: true,
+          businessOffer: req.offerDesc || '',
+          notes: [req.note, req.phone ? `تلفن: ${req.phone}` : '', req.chatId ? `ChatID: ${req.chatId}` : ''].filter(Boolean).join(' | ')
+        });
+        if (!res.ok) { toast(res.error, 'ruby'); return; }
+        await window.FirebaseSyncEngine.updateAmbassadorRequestStatus(reqId, 'approved', { sponsorId: res.sponsor.id });
+        req.status = 'approved';
+        renderAmbassadorRequestsList();
+        renderAll();
+        toast(`✅ «${res.sponsor.name}» با موفقیت به عنوان سفیر وورتکس ثبت شد 🤝`);
+      }
+
+      async function rejectAmbassadorRequest(reqId) {
+        const req = _ambRequestsCache.find(x => x.id === reqId);
+        if (!req) return;
+        await window.FirebaseSyncEngine.updateAmbassadorRequestStatus(reqId, 'rejected');
+        req.status = 'rejected';
+        renderAmbassadorRequestsList();
+        toast('درخواست سفیر رد شد', 'gold');
+      }
+
+      function renderPeriodicPackages() {
+        const PE = window.PeriodicEngine;
+        const ME = window.MathEngine;
+        if (!PE) return;
+        const list = PE.getAll();
+        const cntEl = document.getElementById('cntPeriodic');
+        if (cntEl) cntEl.textContent = ME.toFa(list.filter(p => p.active !== false).length);
+        const grid = document.getElementById('periodicPkgsGrid');
+        if (!grid) return;
+        if (!list.length) {
+          grid.innerHTML = '<div class="empty-state">پکیج دوره‌ای تعریف نشده است.</div>';
+          return;
+        }
+        grid.innerHTML = list.map(p => {
+          const calc = PE.calculatePeriodic({ pkg: p });
+          return `
+            <div class="entity-card" style="${p.active === false ? 'opacity:0.6;' : ''}">
+              <div class="entity-head">
+                <div>
+                  <div class="entity-name">📦 ${esc(p.title)}</div>
+                  <div class="entity-meta"><span dir="ltr">${esc(p.code)}</span> • پرداخت یکجا و انتظار تا پایان دوره</div>
+                </div>
+                <span class="badge ${p.active !== false ? 'badge-info' : 'badge-ruby'}">${p.active !== false ? '🟢 فعال (کنترل دستی)' : '⛔ غیرفعال'}</span>
+              </div>
+              <div class="stats-mini-grid">
+                <div class="stat-mini"><div class="lbl">💳 مبلغ یکجا</div><div class="val">${ME.formatMoney(calc.payableDeposit)}</div></div>
+                <div class="stat-mini"><div class="lbl">⏳ مدت دوره</div><div class="val" style="color:var(--vortex-light);">${ME.formatDuration(calc.finalDays)}</div></div>
+                <div class="stat-mini"><div class="lbl">📈 سود کل (${ME.formatPct(calc.effectiveProfitPct)})</div><div class="val" style="color:var(--emerald);">+${ME.formatMoney(calc.netProfit)}</div></div>
+                <div class="stat-mini"><div class="lbl">🏆 دریافتی پایان دوره</div><div class="val" style="color:var(--gold-light);">${ME.formatMoney(calc.totalPayout)}</div></div>
+              </div>
+              ${p.desc ? `<div style="font-size:11.5px;color:var(--text-muted);">${esc(p.desc)}</div>` : ''}
+              <div class="card-actions">
+                <button type="button" class="btn btn-gold btn-sm" onclick="window.UIRenderer.openPeriodicPkgModal('${p.id}')">✏️ ویرایش</button>
+                <button type="button" class="btn btn-ruby btn-sm" onclick="window.UIRenderer.deletePeriodicPkg('${p.id}')">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function openPeriodicPkgModal(id = null) {
+        const pkg = id ? window.PeriodicEngine.getById(id) : null;
+        document.getElementById('ppId').value = pkg ? pkg.id : '';
+        document.getElementById('ppModalTitle').textContent = pkg ? `✏️ ویرایش ${pkg.title}` : '📦 ساخت پکیج دوره‌ای یکجا جدید';
+        document.getElementById('ppCode').value = pkg ? pkg.code : 'VX-P3M';
+        document.getElementById('ppTitle').value = pkg ? pkg.title : 'پکیج دوره‌ای جدید';
+        document.getElementById('ppDeposit').value = pkg ? pkg.depositAmount : 3000000;
+        document.getElementById('ppDays').value = pkg ? pkg.durationDays : 90;
+        document.getElementById('ppProfit').value = pkg ? pkg.profitPct : 35;
+        document.getElementById('ppCapacity').value = pkg ? (pkg.capacityCap || 0) : 100000000;
+        document.getElementById('ppActive').checked = pkg ? pkg.active !== false : true;
+        document.getElementById('ppDesc').value = pkg ? (pkg.desc || '') : 'پرداخت یکجای کل فاکتور در شروع و تسویه کامل در پایان دوره';
+        updatePeriodicPkgPreview();
+        openModal('periodicPkgModal');
+      }
+
+      function updatePeriodicPkgPreview() {
+        const ME = window.MathEngine;
+        const dep = Math.max(0, Math.round(Number(document.getElementById('ppDeposit')?.value) || 0));
+        const days = Math.max(1, Math.round(Number(document.getElementById('ppDays')?.value) || 30));
+        const pct = Math.max(0, Number(document.getElementById('ppProfit')?.value) || 0);
+        const prof = Math.round(dep * (pct / 100));
+        const box = document.getElementById('ppPreviewBox');
+        if (!box) return;
+        box.innerHTML = `
+          <div class="calc-row"><span>مبلغ یکجای فاکتور شروع:</span><b>${ME.formatMoney(dep)}</b></div>
+          <div class="calc-row"><span>مدت انتظار تا پایان دوره:</span><b style="color:var(--info);">${ME.formatDuration(days)}</b></div>
+          <div class="calc-row"><span>سود کل دوره (${ME.formatPct(pct)}):</span><b style="color:var(--emerald);">+${ME.formatMoney(prof)}</b></div>
+          <div class="calc-row"><span>جمع دریافتی در پایان دوره:</span><b style="color:var(--gold-light);">${ME.formatMoney(dep + prof)}</b></div>
+        `;
+      }
+
+      function savePeriodicPkgModal() {
+        const res = window.PeriodicEngine.savePackage({
+          id: document.getElementById('ppId').value || null,
+          code: document.getElementById('ppCode').value,
+          title: document.getElementById('ppTitle').value,
+          depositAmount: Number(document.getElementById('ppDeposit').value) || 0,
+          durationDays: Number(document.getElementById('ppDays').value) || 30,
+          profitPct: Number(document.getElementById('ppProfit').value) || 0,
+          capacityCap: Number(document.getElementById('ppCapacity').value) || 0,
+          active: document.getElementById('ppActive').checked,
+          desc: document.getElementById('ppDesc').value
+        });
+        if (!res.ok) { toast(res.error, 'ruby'); return; }
+        closeModal('periodicPkgModal');
+        renderAll();
+        toast('پکیج دوره‌ای ذخیره شد 📦✅');
+      }
+
+      function deletePeriodicPkg(id) {
+        confirm('حذف پکیج دوره‌ای', 'آیا این پکیج دوره‌ای حذف شود؟', () => {
+          window.PeriodicEngine.removePackage(id);
+          renderAll();
+          toast('پکیج دوره‌ای حذف شد', 'gold');
+        });
+      }
+
+      function openPeriodicAccessModal(cid) {
+        const c = getCust(cid);
+        if (!c) return;
+        const ME = window.MathEngine;
+        const acc = window.PeriodicEngine.getCustomerAccess(c);
+        const pkgs = window.PeriodicEngine.getAll();
+        document.getElementById('paCustId').value = c.id;
+        document.getElementById('paModalTitle').textContent = `📦 دسترسی دوره‌های بلندمدت — ${c.name}`;
+        document.getElementById('paCustHero').innerHTML = `
+          عضو: <b>${esc(c.name)}</b> • مراحل روزانه تکمیل‌شده: <b>${ME.toFa((c.expiredStages || []).length)} مرحله</b><br/>
+          وضعیت فعلی دوره‌ای: <b>${acc.enabled ? '🟢 فعال' : '🔒 غیرفعال (قفل)'}</b> • استفاده‌شده: <b>${ME.toFa(acc.usedCount)} بار</b> • باقی‌مانده: <b>${acc.maxUses === 0 ? 'نامحدود' : `${ME.toFa(acc.remainingUses)} بار`}</b>
+        `;
+        document.getElementById('paEnabled').checked = acc.enabled;
+        document.getElementById('paMaxUses').value = acc.maxUses;
+        document.getElementById('paUsedCount').value = acc.usedCount;
+        document.getElementById('paNote').value = acc.note || '';
+        const wrap = document.getElementById('paAllowedPlansWrap');
+        if (wrap) {
+          wrap.innerHTML = pkgs.map(p => `
+            <label class="bot-step-chip">
+              <input type="checkbox" name="paPlanChk" value="${esc(p.id)}" ${acc.allowedPlans.includes(p.id) ? 'checked' : ''} />
+              <span>${esc(p.title)}</span>
+            </label>
+          `).join('');
+        }
+        openModal('periodicAccessModal');
+      }
+
+      function savePeriodicAccessModal() {
+        const cid = document.getElementById('paCustId').value;
+        const allowedPlans = Array.from(document.querySelectorAll('input[name="paPlanChk"]:checked')).map(el => el.value);
+        const res = window.PeriodicEngine.updateCustomerAccess(cid, {
+          enabled: Boolean(document.getElementById('paEnabled')?.checked),
+          allowedPlans,
+          maxUses: Number(document.getElementById('paMaxUses')?.value) || 0,
+          usedCount: Number(document.getElementById('paUsedCount')?.value) || 0,
+          note: document.getElementById('paNote')?.value || ''
+        });
+        if (!res.ok) { toast(res.error, 'ruby'); return; }
+        closeModal('periodicAccessModal');
+        renderAll();
+        toast('تنظیمات دسترسی دوره‌های بلندمدت عضو ذخیره شد (و با مینی‌اپ همگام شد) 📦✅');
+      }
+
       function openRequestModal(cid) {
         const st = window.StateStore.get();
         if (!st.customers.length) { toast('ابتدا یک عضو ثبت کنید', 'ruby'); openCustomerModal(); return; }
         const sel = document.getElementById('reqCustId');
         sel.innerHTML = st.customers.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
         if (cid) sel.value = cid;
+        reqPlanType = 'single';
+        document.querySelectorAll('#reqPlanTypeSeg .seg-btn').forEach(b => b.classList.toggle('active-gold', b.dataset.val === 'single'));
+        const perWrap = document.getElementById('reqPeriodicWrap');
+        const tmWrap = document.getElementById('reqTimeModeGroup');
+        if (perWrap) perWrap.style.display = 'none';
+        if (tmWrap) tmWrap.style.display = 'block';
+        populateReqPeriodicSelect();
         setReqTimeMode('normal');
         onReqCustChange();
         openModal('requestModal');
+      }
+
+      function populateReqPeriodicSelect() {
+        const sel = document.getElementById('reqPeriodicId');
+        if (!sel || !window.PeriodicEngine) return;
+        const ME = window.MathEngine;
+        const pkgs = window.PeriodicEngine.getActive();
+        sel.innerHTML = pkgs.map(p => `<option value="${p.id}">📦 ${esc(p.title)} (${ME.formatMoney(p.depositAmount)} • ${ME.formatDuration(p.durationDays)} • ${ME.formatPct(p.profitPct)})</option>`).join('');
+      }
+
+      function setReqPlanType(val) {
+        reqPlanType = val === 'periodic' ? 'periodic' : 'single';
+        document.querySelectorAll('#reqPlanTypeSeg .seg-btn').forEach(b => b.classList.toggle('active-gold', b.dataset.val === reqPlanType));
+        const perWrap = document.getElementById('reqPeriodicWrap');
+        const tmWrap = document.getElementById('reqTimeModeGroup');
+        if (perWrap) perWrap.style.display = reqPlanType === 'periodic' ? 'block' : 'none';
+        if (tmWrap) tmWrap.style.display = reqPlanType === 'periodic' ? 'none' : 'block';
+        const gChk = document.getElementById('reqPeriodicAdminGrant');
+        if (gChk) gChk.checked = false;
+        onReqCustChange();
+      }
+
+      function onReqPeriodicChange() {
+        onReqCustChange();
       }
 
       function populateReqCodesForCustomer(cust) {
@@ -14703,11 +15457,19 @@
         const ME = window.MathEngine;
         const sel = document.getElementById('reqCodeId');
         const prev = sel.value;
-        const stage = window.WorkflowEngine.getNextAllowedStage(cust);
-        const stgCfg = window.StageEngine.getStage(stage);
+        let depAmt = 100000;
+        let stage = 1;
+        if (reqPlanType === 'periodic' && window.PeriodicEngine) {
+          const pkg = window.PeriodicEngine.getById(document.getElementById('reqPeriodicId')?.value) || window.PeriodicEngine.getActive()[0];
+          depAmt = Number(pkg?.depositAmount) || 1000000;
+          stage = 1;
+        } else {
+          stage = window.WorkflowEngine.getNextAllowedStage(cust);
+          depAmt = window.StageEngine.getStage(stage).depositAmount;
+        }
 
         sel.innerHTML = `<option value="">بدون خرید کد ویژه</option>` + st.codes.filter(c => c.active).map(c => {
-          const ev = window.PromoEngine.evaluateCode(c, stage, stgCfg.depositAmount);
+          const ev = window.PromoEngine.evaluateCode(c, stage, depAmt);
           return `<option value="${c.id}">${esc(c.code)} — ${esc(c.title)} | قیمت: ${ME.formatMoney(ev.suggestedPrice)} (${ME.formatPct(ev.pricePct)}) • ${ev.label}</option>`;
         }).join('');
         if (prev && st.codes.some(c => c.id === prev && c.active)) sel.value = prev;
@@ -14718,12 +15480,14 @@
         const cust = getCust(document.getElementById('reqCustId').value);
         if (!cust) return null;
         const stage = window.WorkflowEngine.getNextAllowedStage(cust);
+        const periodicPlanId = document.getElementById('reqPeriodicId')?.value || '';
         const codeObj = st.codes.find(c => c.id === document.getElementById('reqCodeId').value) || null;
         const usePoints = Boolean(document.getElementById('reqUsePoints')?.checked);
         const rawPts = document.getElementById('reqPointsAmt')?.value;
         const pointsAmount = rawPts === '' || rawPts === undefined ? null : Number(rawPts);
         const { calc, ptsInfo } = window.WorkflowEngine.computeRequestCalculation({
-          customer: cust, stage, timeMode: reqTimeMode, codeObj, usePoints, pointsAmount
+          customer: cust, stage, timeMode: reqTimeMode, codeObj, usePoints, pointsAmount,
+          planType: reqPlanType, periodicPlanId
         });
         return { cust, codeObj, calc, ptsInfo };
       }
@@ -14747,8 +15511,10 @@
           return;
         }
         const stage = window.WorkflowEngine.getNextAllowedStage(cust);
+        const periodicPlanId = document.getElementById('reqPeriodicId')?.value || '';
         const { ptsInfo } = window.WorkflowEngine.computeRequestCalculation({
-          customer: cust, stage, timeMode: reqTimeMode, codeObj, usePoints: true, pointsAmount: null
+          customer: cust, stage, timeMode: reqTimeMode, codeObj, usePoints: true, pointsAmount: null,
+          planType: reqPlanType, periodicPlanId
         });
         const ME = window.MathEngine;
         pWrap.style.display = 'block';
@@ -14783,8 +15549,10 @@
         const codeObj = st.codes.find(c => c.id === document.getElementById('reqCodeId').value) || null;
         if (!cust || !codeObj) return;
         const stage = window.WorkflowEngine.getNextAllowedStage(cust);
+        const periodicPlanId = document.getElementById('reqPeriodicId')?.value || '';
         const { ptsInfo } = window.WorkflowEngine.computeRequestCalculation({
-          customer: cust, stage, timeMode: reqTimeMode, codeObj, usePoints: true, pointsAmount: null
+          customer: cust, stage, timeMode: reqTimeMode, codeObj, usePoints: true, pointsAmount: null,
+          planType: reqPlanType, periodicPlanId
         });
         document.getElementById('reqPointsAmt').value = ptsInfo.maxPointsAllowed || 0;
         const wChk = document.getElementById('reqUseWallet');
@@ -14807,13 +15575,35 @@
         const wBal = Number(cust.walletBalance) || 0;
         const pts = Number(cust.loyaltyPoints) || 0;
 
+        const perBox = document.getElementById('reqPeriodicAccessBox');
+        const perOvWrap = document.getElementById('reqPeriodicOverrideWrap');
+        const perOvChk = document.getElementById('reqPeriodicAdminGrant');
+
         if (open) {
-          box.innerHTML = `<div class="alert-box alert-ruby">⚠️ این عضو هم‌اکنون مرحله ${window.MathEngine.toFa(open.stage)} باز دارد.</div>`;
+          const oLbl = open.planType === 'periodic' ? (open.calcSnapshot?.stageTitle || 'پکیج دوره‌ای') : `مرحله ${window.MathEngine.toFa(open.stage)}`;
+          box.innerHTML = `<div class="alert-box alert-ruby">⚠️ این عضو هم‌اکنون ${esc(oLbl)} باز دارد.</div>`;
           btn.disabled = true;
+        } else if (reqPlanType === 'periodic' && window.PeriodicEngine) {
+          const pkgId = document.getElementById('reqPeriodicId')?.value || '';
+          const pkg = window.PeriodicEngine.getById(pkgId);
+          const accChk = window.PeriodicEngine.checkCustomerAccess(cust, pkgId);
+          box.innerHTML = `<div class="alert-box alert-info">📦 <b>پکیج دوره‌ای یکجا:</b> ${esc(pkg ? pkg.title : '—')} — پرداخت کامل فاکتور در شروع و صبر تا پایان دوره${wBal > 0 ? ` • 👛 کیف پول: <b>${window.MathEngine.formatMoney(wBal)}</b>` : ''}</div>`;
+          if (perBox) {
+            if (accChk.allowed) {
+              perBox.innerHTML = `<div class="alert-box alert-emerald">✅ دسترسی دوره‌ای این عضو فعال است (استفاده‌شده: ${window.MathEngine.toFa(accChk.access.usedCount)} • باقی‌مانده: ${accChk.access.maxUses === 0 ? 'نامحدود' : window.MathEngine.toFa(accChk.access.remainingUses)} بار)</div>`;
+              if (perOvWrap) perOvWrap.style.display = 'none';
+              btn.disabled = false;
+            } else {
+              perBox.innerHTML = `<div class="alert-box alert-ruby">🔒 ${esc(accChk.reason)}</div>`;
+              if (perOvWrap) perOvWrap.style.display = 'block';
+              btn.disabled = !(perOvChk && perOvChk.checked);
+            }
+          }
         } else {
           const next = window.WorkflowEngine.getNextAllowedStage(cust);
           const stg = window.StageEngine.getStage(next);
-          box.innerHTML = `<div class="alert-box alert-emerald">✅ مرحله مجاز بعدی: <b>${esc(stg.title)}</b> (پکیج ${window.MathEngine.formatMoney(stg.depositAmount)})${wBal > 0 ? ` • 👛 کیف پول: <b>${window.MathEngine.formatMoney(wBal)}</b>` : ''}${pts > 0 ? ` • ⭐ امتیاز: <b>${window.MathEngine.formatNum(pts)}</b>` : ''}</div>`;
+          box.innerHTML = `<div class="alert-box alert-emerald">✅ مرحله مجاز بعدی (الزام پله‌ای و یک‌بارمصرف): <b>${esc(stg.title)}</b> (پکیج ${window.MathEngine.formatMoney(stg.depositAmount)})${wBal > 0 ? ` • 👛 کیف پول: <b>${window.MathEngine.formatMoney(wBal)}</b>` : ''}${pts > 0 ? ` • ⭐ امتیاز: <b>${window.MathEngine.formatNum(pts)}</b>` : ''}</div>`;
+          if (perOvWrap) perOvWrap.style.display = 'none';
           btn.disabled = false;
         }
 
@@ -14895,6 +15685,13 @@
         const open = window.WorkflowEngine.getOpenCycle(cust.id);
         const btn = document.getElementById('reqSubmitBtn');
         if (!open && btn) {
+          if (reqPlanType === 'periodic' && window.PeriodicEngine) {
+            const accChk = window.PeriodicEngine.checkCustomerAccess(cust, document.getElementById('reqPeriodicId')?.value || '');
+            const grantOn = Boolean(document.getElementById('reqPeriodicAdminGrant')?.checked);
+            btn.disabled = !accChk.allowed && !grantOn;
+          } else {
+            btn.disabled = false;
+          }
           if (walletUsed > 0 && cashToPay === 0) btn.textContent = '👛 ثبت و پرداخت کامل از کیف پول (ورود به نوبت چرخه)';
           else if (walletUsed > 0) btn.textContent = `✅ ثبت درخواست (مابه‌تفاوت: ${ME.formatMoney(cashToPay)})`;
           else btn.textContent = `✅ ثبت درخواست (قابل واریز: ${ME.formatMoney(cashToPay)})`;
@@ -14929,7 +15726,10 @@
           useWallet,
           walletAmount,
           usePoints,
-          pointsAmount
+          pointsAmount,
+          planType: reqPlanType,
+          periodicPlanId: document.getElementById('reqPeriodicId')?.value || '',
+          adminGrantPeriodic: Boolean(document.getElementById('reqPeriodicAdminGrant')?.checked)
         });
         if (!res.ok) { toast(res.error, 'ruby'); return; }
         closeModal('requestModal');
@@ -14975,7 +15775,7 @@
         document.getElementById('appCycleId').value = id;
         document.getElementById('appRef').value = '';
         document.getElementById('appSummary').innerHTML =
-          `عضو: <b>${esc(cust ? cust.name : '')}</b> • سرمایه مرحله ${ME.toFa(cy.stage)}: <b>${ME.formatMoney(dep)}</b>` +
+          `عضو: <b>${esc(cust ? cust.name : '')}</b> • ${cy.planType === 'periodic' ? `📦 ${esc(snap.stageTitle || 'پکیج دوره‌ای')}` : `سرمایه مرحله ${ME.toFa(cy.stage)}`}: <b>${ME.formatMoney(dep)}</b>` +
           (cPrice > 0 ? `<br/>🎟️ هزینه کد ${esc(snap.codeUsed)} (${ME.formatPct(snap.codePricePct)}): <b>${ME.formatMoney(cPrice)}</b>` : '') +
           (wUsed > 0 ? `<br/>👛 کسر از کیف پول: <b>${ME.formatMoney(wUsed)}</b>` : '') +
           `<br/>💳 مبلغ نقدی ورودی به صندوق: <b>${ME.formatMoney(cPay)}</b>`;
@@ -15004,7 +15804,7 @@
         const nowLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
         document.getElementById('startCycleTime').value = nowLocal;
         document.getElementById('startCycleSummary').innerHTML =
-          `چرخه <b>مرحله ${ME.toFa(cy.stage)}</b> برای <b>${esc(cust ? cust.name : '')}</b> با مدت <b>${ME.formatDuration(cy.calcSnapshot.finalDays)}</b> رسماً آغاز می‌شود.`;
+          `چرخه <b>${cy.planType === 'periodic' ? esc(cy.calcSnapshot.stageTitle || 'پکیج دوره‌ای یکجا') : `مرحله ${ME.toFa(cy.stage)}`}</b> برای <b>${esc(cust ? cust.name : '')}</b> با مدت <b>${ME.formatDuration(cy.calcSnapshot.finalDays)}</b> رسماً آغاز می‌شود.`;
         openModal('startCycleModal');
       }
 
@@ -15051,12 +15851,12 @@
         const cust = getCust(cy.customerId);
         const curWallet = cust ? (Number(cust.walletBalance) || 0) : 0;
         const newWallet = curWallet + snap.totalPayout;
-        const nextStage = cy.stage + 1;
+        const nextStage = cy.planType === 'periodic' ? window.WorkflowEngine.getNextAllowedStage(cust) : (cy.stage + 1);
         const nextCalc = ME.calculateStage({ stage: nextStage });
         const nextDiff = Math.max(0, nextCalc.payableDeposit - newWallet);
 
         document.getElementById('settleDetails').innerHTML = `
-          <div class="calc-row"><span style="color:var(--text-muted);">سرمایه دوره (مرحله ${ME.toFa(cy.stage)}):</span><b>${ME.formatMoney(snap.payableDeposit)}</b></div>
+          <div class="calc-row"><span style="color:var(--text-muted);">سرمایه دوره (${cy.planType === 'periodic' ? esc(snap.stageTitle || 'پکیج دوره‌ای') : `مرحله ${ME.toFa(cy.stage)}`}):</span><b>${ME.formatMoney(snap.payableDeposit)}</b></div>
           <div class="calc-row"><span style="color:var(--text-muted);">مدت دوره:</span><b>${ME.formatDuration(snap.finalDays)}</b></div>
           <div class="calc-row"><span style="color:var(--emerald);">مبلغ سود خالص:</span><b style="color:var(--emerald);">+${ME.formatMoney(snap.netProfit)}</b></div>
           <div class="calc-row"><span style="color:var(--gold-light);font-weight:800;">جمع اصل + سود این مرحله:</span><b style="color:var(--gold-light);font-size:15px;">${ME.formatMoney(snap.totalPayout)}</b></div>
@@ -15133,6 +15933,8 @@
           memberName: cust ? cust.name : 'عضو VIP',
           tierLabel: `${tier.icon} سطح ${tier.name}`,
           stage: cy.stage,
+          planType: cy.planType || 'single',
+          stageTitle: snap.stageTitle || '',
           payableDeposit: snap.payableDeposit,
           effectiveProfitPct: Number(snap.effectiveProfitPct) || 0,
           codePrice: Number(snap.codePrice) || 0,
@@ -15630,7 +16432,7 @@
         openFundModal, submitFundAction,
         renderSponsors, openSponsorModal, updateSponsorPreview, saveSponsorModal,
         openSponsorInjectModal, submitSponsorInjection, toggleSponsorStatus, deleteSponsor,
-        openSponsorPoster, openSponsorsOverviewPoster, saveAmbassadorConfig, openAmbassadorPayoutModal, fillFullAmbassadorPayout, submitAmbassadorPayout, onReqPointsToggle, fillMaxReqPoints, applyPointsPreset, renderPointsCalibrationPreview,
+        openSponsorPoster, openSponsorsOverviewPoster, saveAmbassadorConfig, openAmbassadorPayoutModal, fillFullAmbassadorPayout, submitAmbassadorPayout, onReqPointsToggle, fillMaxReqPoints, applyPointsPreset, renderPointsCalibrationPreview, refreshAmbassadorRequests, approveAmbassadorRequest, rejectAmbassadorRequest, renderPeriodicPackages, openPeriodicPkgModal, updatePeriodicPkgPreview, savePeriodicPkgModal, deletePeriodicPkg, openPeriodicAccessModal, savePeriodicAccessModal, setReqPlanType, onReqPeriodicChange,
         renderScheduleAndGrowth, addScheduleSlot, removeScheduleSlot, saveScheduleAndAntiAbuse,
         launchAllQueuedBatch, runGoalPlanner, openGoalRoadmapPoster, openClubRulesPoster,
         renderV13CoreUI, switchActorRole, toggleSandboxMode, verifyCycleSettlement,
@@ -15660,6 +16462,7 @@
         window.StateStore.load();
         window.UIRenderer.renderAll();
         if (window.FirebaseSyncEngine) window.FirebaseSyncEngine.init();
+      setTimeout(() => { if (window.UIRenderer && window.UIRenderer.refreshAmbassadorRequests) window.UIRenderer.refreshAmbassadorRequests(false); }, 1800);
         setInterval(window.UIRenderer.tickTimers, 1000);
       } catch (err) {
         console.error('VORTEX CLUB v7 Init Error:', err);
